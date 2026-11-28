@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="obsidian">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   
   <!-- PWA & Mobile Web App Meta Tags (Android APK & iOS) -->
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -10,25 +10,44 @@
   <meta name="apple-mobile-web-app-title" content="Fiscc">
   <meta name="application-name" content="Fiscc Money Logs">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#07090e">
+  <meta name="theme-color" id="tc-light" media="(prefers-color-scheme: light)" content="#f5f7f9">
+  <meta name="theme-color" id="tc-dark" media="(prefers-color-scheme: dark)" content="#07090e">
+  <meta name="color-scheme" content="dark light">
   <meta name="description" content="Fiscc Money Logs — Minimal Daily Log with Automated Backups & APK Standalone Packaging.">
 
+
+  <script>
+    /* Apply the saved theme before first paint (no flash). */
+    (function () {
+      try {
+        var t = "auto", r = localStorage.getItem("fiscc_ledger") || localStorage.getItem("exp-agent");
+        if (r) { var p = JSON.parse(r); if (p && p.theme) t = p.theme; }
+        var legacy = { obsidian: "dark", slate: "dark", emerald: "dark", white: "light", cream: "light" };
+        if (legacy[t]) t = legacy[t];
+        if (t !== "light" && t !== "dark") t = "auto";
+        var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var res = t === "auto" ? (dark ? "dark" : "light") : t;
+        document.documentElement.setAttribute("data-theme", res);
+        if (t !== "auto") {
+          var c = res === "dark" ? "#07090e" : "#f5f7f9";
+          document.getElementById("tc-light").setAttribute("content", c);
+          document.getElementById("tc-dark").setAttribute("content", c);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
   <!-- Favicon & PWA Icons -->
-  <link rel="apple-touch-icon" id="apple-touch-icon" href="Logo.png">
+  <link rel="apple-touch-icon" id="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" id="favicon-link" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 110'%3E%3Cpath d='M22 14H68L84 30V68L50 96L16 68V20L22 14Z' stroke='%23006466' stroke-width='8' fill='%2307090e'/%3E%3Cpath d='M16 48L30 62L62 30' stroke='%23006466' stroke-width='9' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
 
   <!-- Embedded Web App Manifest for Android APK / TWA -->
-  <link rel="manifest" id="manifest-placeholder">
+  <link rel="manifest" href="manifest.json">
 
-  <title>Fiscc Money Logs v3.8 — Message Decoder & Smarter Parsing</title>
+  <title>Fiscc Money Logs v4.0.1</title>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- Google Fonts: Inter, Newsreader & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
 
   <script>
     tailwind.config = {
@@ -46,269 +65,414 @@
   </script>
 
   <style>
-    :root, [data-theme="obsidian"] {
-      --bg-base: #07090e;
-      --bg-surface: #0f131c;
-      --bg-card: rgba(18, 23, 34, 0.82);
-      --bg-subtle: #161c2a;
-      --bg-input: #0b0e15;
-      --text-main: #f4f4f6;
-      --text-muted: #8b92a5;
-      --text-faint: #525a70;
-      --border-subtle: rgba(255, 255, 255, 0.07);
-      --border-highlight: rgba(255, 255, 255, 0.16);
+    /* =====================================================================
+       Fiscc v4.0.1: Mobile Core design system
+       Tokens -> components. Accent stays the Fiscc teal (#006466).
+       ===================================================================== */
+    :root {
+      color-scheme: dark;
+      --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px; --s8: 32px;
+      --r1: 8px; --r2: 12px; --r3: 20px; --r-pill: 999px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, system-ui, sans-serif;
+      --nav-h: 64px;
+      --appbar-h: 56px;
+      --vv-h: 100dvh;
+      --vv-top: 0px;
+      --rail: 0px;
+    }
+
+    /* Dark (default) */
+    :root, html[data-theme="dark"] {
+      --bg: #07090e;
+      --surface: #0f131c;
+      --surface-2: #171d2b;
+      --border: #252d40;
+      --border-strong: #46506a;
+      --ink: #f4f5f8;
+      --ink-muted: #a9b0c3;
       --accent: #006466;
-      --accent-hover: #065a60;
-      --accent-soft: rgba(0, 100, 102, 0.16);
-      --gold: #d4af37;
-      --gold-soft: rgba(212, 175, 55, 0.14);
-      --danger: #ef4444;
-      --danger-soft: rgba(239, 68, 68, 0.12);
-      --success: #10b981;
-      --success-soft: rgba(16, 185, 129, 0.12);
-      --glass-glow: radial-gradient(circle at 50% 0%, rgba(0, 100, 102, 0.08) 0%, transparent 60%);
-    }
-
-    [data-theme="white"] {
-      --bg-base: #f8f8fa;
-      --bg-surface: #ffffff;
-      --bg-card: rgba(255, 255, 255, 0.94);
-      --bg-subtle: #f1f2f5;
-      --bg-input: #ffffff;
-      --text-main: #090a0d;
-      --text-muted: #5e6473;
-      --text-faint: #989eaf;
-      --border-subtle: #e4e6eb;
-      --border-highlight: #c8cbd4;
-      --accent: #0b525b;
-      --accent-hover: #003f47;
-      --accent-soft: rgba(11, 82, 91, 0.10);
-      --gold: #b48a1c;
-      --gold-soft: rgba(180, 138, 28, 0.12);
-      --danger: #dc2626;
-      --danger-soft: #fee2e2;
-      --success: #059669;
-      --success-soft: #d1fae5;
-      --glass-glow: radial-gradient(circle at 50% 0%, rgba(11, 82, 91, 0.03) 0%, transparent 60%);
-    }
-
-    [data-theme="cream"] {
-      --bg-base: #f4efe6;
-      --bg-surface: #fbf8f2;
-      --bg-card: rgba(251, 248, 242, 0.92);
-      --bg-subtle: #ece5d8;
-      --bg-input: #ffffff;
-      --text-main: #1f1d1a;
-      --text-muted: #736c62;
-      --text-faint: #a69f94;
-      --border-subtle: #e2dbce;
-      --border-highlight: #cfc6b5;
-      --accent: #1b4965;
-      --accent-hover: #133a52;
-      --accent-soft: rgba(27, 73, 101, 0.12);
-      --gold: #aa7c11;
-      --gold-soft: rgba(170, 124, 17, 0.12);
-      --danger: #c0392b;
-      --danger-soft: #fadbd8;
-      --success: #0d9488;
-      --success-soft: #ccfbf1;
-      --glass-glow: radial-gradient(circle at 50% 0%, rgba(27, 73, 101, 0.04) 0%, transparent 60%);
-    }
-
-    [data-theme="slate"] {
-      --bg-base: #0b101b;
-      --bg-surface: #121a2b;
-      --bg-card: rgba(18, 26, 43, 0.88);
-      --bg-subtle: #19243b;
-      --bg-input: #0d1320;
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --text-faint: #64748b;
-      --border-subtle: rgba(255, 255, 255, 0.08);
-      --border-highlight: rgba(56, 189, 248, 0.25);
-      --accent: #38bdf8;
-      --accent-hover: #7dd3fc;
-      --accent-soft: rgba(56, 189, 248, 0.12);
-      --gold: #f59e0b;
-      --gold-soft: rgba(245, 158, 11, 0.12);
-      --danger: #f43f5e;
-      --danger-soft: rgba(244, 63, 94, 0.12);
-      --success: #10b981;
-      --success-soft: rgba(16, 185, 129, 0.12);
-      --glass-glow: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.06) 0%, transparent 60%);
-    }
-
-    [data-theme="emerald"] {
-      --bg-base: #04120e;
-      --bg-surface: #0a1f19;
-      --bg-card: rgba(10, 31, 25, 0.88);
-      --bg-subtle: #102d24;
-      --bg-input: #061712;
-      --text-main: #f0fdf4;
-      --text-muted: #86efac;
-      --text-faint: #4ade80;
-      --border-subtle: rgba(255, 255, 255, 0.09);
-      --border-highlight: rgba(52, 211, 153, 0.3);
-      --accent: #34d399;
-      --accent-hover: #6ee7b7;
-      --accent-soft: rgba(52, 211, 153, 0.14);
-      --gold: #fbbf24;
-      --gold-soft: rgba(251, 191, 36, 0.14);
+      --on-accent: #ffffff;
+      --accent-soft: #0e3a3c;
+      --accent-ink: #5fd6d1;
       --danger: #f87171;
-      --danger-soft: rgba(248, 113, 113, 0.14);
       --success: #34d399;
-      --success-soft: rgba(52, 211, 153, 0.14);
-      --glass-glow: radial-gradient(circle at 50% 0%, rgba(52, 211, 153, 0.08) 0%, transparent 60%);
+      --warning: #fbbf24;
+      --focus: #5fd6d1;
+      --toast-bg: #f4f5f8;
+      --toast-ink: #0b0e15;
+      --scrim: rgba(0, 0, 0, 0.62);
+    }
+    /* Light */
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f5f7f9;
+      --surface: #ffffff;
+      --surface-2: #edf0f3;
+      --border: #dde2e9;
+      --border-strong: #b9c0cc;
+      --ink: #0b0f17;
+      --ink-muted: #4a5163;
+      --accent: #006466;
+      --on-accent: #ffffff;
+      --accent-soft: #d6eeed;
+      --accent-ink: #00494b;
+      --danger: #b91c1c;
+      --success: #047857;
+      --warning: #8a5300;
+      --focus: #006466;
+      --toast-bg: #0b0f17;
+      --toast-ink: #ffffff;
+      --scrim: rgba(10, 14, 22, 0.5);
     }
 
+    /* Legacy variable names used all through the markup map onto the tokens */
+    :root {
+      --bg-base: var(--bg);
+      --bg-surface: var(--surface);
+      --bg-card: var(--surface);
+      --bg-subtle: var(--surface-2);
+      --bg-input: var(--surface);
+      --text-main: var(--ink);
+      --text-muted: var(--ink-muted);
+      --text-faint: var(--ink-muted);
+      --border-subtle: var(--border);
+      --border-highlight: var(--border-strong);
+      --accent-hover: var(--accent);
+      --gold: var(--warning);
+      --gold-soft: var(--surface-2);
+      --danger-soft: var(--surface-2);
+      --success-soft: var(--surface-2);
+      --glass-glow: none;
+    }
+
+    /* ---------- Base ---------- */
+    *, *::before, *::after { box-sizing: border-box; }
+    .hidden { display: none !important; }
+    *, *::before, *::after { -webkit-tap-highlight-color: transparent; }
+    html { -webkit-text-size-adjust: 100%; }
     body {
-      background-color: var(--bg-base);
-      color: var(--text-main);
-      padding-top: max(16px, env(safe-area-inset-top));
-      padding-bottom: max(32px, env(safe-area-inset-bottom));
-      padding-left: max(12px, env(safe-area-inset-left));
-      padding-right: max(12px, env(safe-area-inset-right));
-      transition: background-color 0.25s ease, color 0.25s ease;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font) !important;
+      font-size: 16px;
+      line-height: 1.45;
+      min-height: 100dvh;
+      margin: 0;
+      padding: 0 !important;
       touch-action: manipulation;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
+    .font-sans, .font-serif, .font-mono, input, select, textarea, button { font-family: var(--font) !important; }
+    .font-mono, #total-spend-display, .num { font-variant-numeric: tabular-nums; letter-spacing: 0; }
+    h1, h2, h3 { font-family: var(--font) !important; }
+    /* Nothing below 12px */
+    .text-\[10px\], .text-\[11px\] { font-size: 12px !important; line-height: 1.35 !important; }
+    .text-xs { font-size: 13px !important; line-height: 1.4 !important; }
+    .text-sm { font-size: 15px !important; }
+    .uppercase { letter-spacing: 0.04em !important; }
+    .tracking-widest { letter-spacing: 0.06em !important; }
 
-    @media screen and (max-width: 768px) {
-      input, select, textarea {
-        font-size: 16px !important;
-      }
-    }
+    /* Old hard-coded Tailwind colours follow the tokens (contrast safe in both themes) */
+    .text-teal-400, .text-teal-300, .text-sky-400, .text-emerald-300 { color: var(--accent-ink) !important; }
+    .text-emerald-400 { color: var(--success) !important; }
+    .text-rose-400, .text-rose-300 { color: var(--danger) !important; }
+    .text-zinc-400, .text-zinc-500 { color: var(--ink-muted) !important; }
+    .text-white { color: var(--on-accent); }
+    .selection\:bg-teal-500\/20 ::selection { background: var(--accent-soft); }
+    ::selection { background: var(--accent-soft); }
 
-    .fiscc-card {
-      background: var(--bg-card);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--border-subtle);
-      border-radius: 18px;
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-    }
-    .fiscc-card:hover {
-      border-color: var(--border-highlight);
-    }
-
-    @keyframes pulseGlow {
-      0%, 100% { opacity: 0.6; transform: scale(1); }
-      50% { opacity: 1; transform: scale(1.18); }
-    }
-    .pulse-glow { animation: pulseGlow 2.4s infinite ease-in-out; }
-
+    :focus { outline: none; }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--r1); }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: var(--text-faint); }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: var(--r-pill); }
 
+    /* ---------- Controls: 48px targets, 16px inputs ---------- */
+    button, summary, select, .pill-btn,
+    input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]) { min-height: 48px; }
+    button { min-width: 48px; touch-action: manipulation; cursor: pointer; }
+    button:active:not(:disabled), .pressable:active { transform: scale(0.97); opacity: 0.9; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    input, select, textarea, input[class], select[class], textarea[class] {
+      font-size: 16px !important;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r2);
+      padding: 10px 14px;
+    }
+    textarea { line-height: 1.5; }
+    input::placeholder, textarea::placeholder { color: var(--ink-muted); opacity: 0.85; }
+    input:focus, select:focus, textarea:focus { border-color: var(--focus); box-shadow: 0 0 0 1px var(--focus); }
+    input[aria-invalid="true"] { border-color: var(--danger); }
+    .field-err { color: var(--danger); font-size: 13px; margin-top: 4px; }
+    .field-help { color: var(--ink-muted); font-size: 13px; margin-top: 4px; }
+    label { color: var(--ink-muted); font-size: 13px; }
+
+    /* Switch (replaces tiny checkboxes, 56x48 hit area) */
+    input[type="checkbox"] {
+      -webkit-appearance: none; appearance: none;
+      width: 56px; height: 48px; min-height: 0; flex-shrink: 0;
+      border: 11px solid transparent; border-width: 11px 6px; border-radius: 20px;
+      background-color: var(--border-strong);
+      background-image: radial-gradient(circle at 13px 50%, #ffffff 9px, transparent 10px);
+      background-clip: padding-box; background-origin: padding-box; padding: 0;
+      transition: background-color 0.18s ease;
+      cursor: pointer;
+    }
+    input[type="checkbox"]:checked {
+      background-color: var(--accent);
+      background-image: radial-gradient(circle at 31px 50%, #ffffff 9px, transparent 10px);
+    }
+    input[type="checkbox"]:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+
+    /* Primary / secondary buttons */
+    .btn-primary {
+      background: var(--accent); color: var(--on-accent); border: 1px solid var(--accent);
+      border-radius: var(--r-pill); font-weight: 600; font-size: 16px; padding: 0 24px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-primary, .btn-ghost, .pill-btn { white-space: nowrap; }
+    .btn-ghost {
+      background: transparent; color: var(--ink); border: 1px solid var(--border-strong);
+      border-radius: var(--r-pill); font-size: 15px; padding: 0 16px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-danger { color: var(--danger); }
+    .pill-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 0 16px; border-radius: var(--r-pill); border: 1px solid var(--border-strong);
+      background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 500;
+    }
+    /* Saving state: disabled + spinner */
+    .is-saving { pointer-events: none; opacity: 0.85; position: relative; }
+    .is-saving::after {
+      content: ""; width: 16px; height: 16px; border-radius: 50%;
+      border: 2px solid currentColor; border-right-color: transparent;
+      animation: spin 0.7s linear infinite; margin-left: 8px; display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ---------- Cards and list rows ---------- */
+    .fiscc-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--r2); box-shadow: none; transition: none;
+    }
+    .rows { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r2); overflow: hidden; }
+    .rows > * + * { border-top: 1px solid var(--border); }
+    .row {
+      display: flex; align-items: center; gap: var(--s3); width: 100%; text-align: left;
+      min-height: 64px; padding: 10px var(--s4); background: transparent; color: var(--ink); border: 0; border-radius: 0;
+    }
+    .row:active { background: var(--surface-2); transform: none; opacity: 1; }
+    .row-ic {
+      width: 40px; height: 40px; flex-shrink: 0; border-radius: var(--r2);
+      background: var(--surface-2); display: inline-flex; align-items: center; justify-content: center; font-size: 20px;
+    }
+    .row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .row-title { font-size: 16px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .row-sub { font-size: 13px; color: var(--ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .row-val { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .row-chev { width: 20px; height: 20px; color: var(--ink-muted); flex-shrink: 0; }
+    .row-static { cursor: default; }
+    .group-title { font-size: 13px; font-weight: 600; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.06em; margin: var(--s6) var(--s2) var(--s2); }
+
+    /* Segmented control */
+    .seg { display: flex; padding: 4px; gap: 4px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-pill); }
+    .seg button {
+      flex: 1; min-height: 48px; border-radius: var(--r-pill); border: 0; background: transparent;
+      color: var(--ink-muted); font-size: 15px; font-weight: 500; padding: 0 12px;
+    }
+    .seg button[aria-pressed="true"], .seg button.active {
+      background: var(--accent-soft); color: var(--accent-ink); font-weight: 700;
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    /* Banners */
+    .banner {
+      display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4);
+      font-size: 14px; border-bottom: 1px solid var(--border);
+    }
+    .banner.warn { background: var(--surface-2); color: var(--ink); border-left: 4px solid var(--warning); }
+    .banner.err  { background: var(--surface-2); color: var(--ink); border-left: 4px solid var(--danger); }
+    .banner[hidden] { display: none; }
+
+    /* ---------- Layout shell ---------- */
+    #app { min-height: 100dvh; }
+    #shell { min-width: 0; }
+    #appbar {
+      position: sticky; top: 0; z-index: 40;
+      padding-top: env(safe-area-inset-top);
+      padding-left: max(var(--s4), env(safe-area-inset-left)); padding-right: max(var(--s4), env(safe-area-inset-right));
+      background: var(--bg); border-bottom: 1px solid var(--border);
+    }
+    #appbar .bar { height: var(--appbar-h); display: flex; align-items: center; justify-content: space-between; gap: var(--s2); max-width: 640px; margin: 0 auto; }
+    #content {
+      max-width: 640px; margin: 0 auto;
+      padding: var(--s4) max(var(--s4), env(safe-area-inset-left)) calc(var(--nav-h) + 96px + env(safe-area-inset-bottom)) max(var(--s4), env(safe-area-inset-right));
+    }
+    .view { display: none; }
+    .view.active { display: block; animation: fadein 0.18s ease; }
+    @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+    .stack > * + * { margin-top: var(--s4); }
+    #monthbar {
+      position: sticky; top: calc(var(--appbar-h) + env(safe-area-inset-top)); z-index: 30;
+      display: flex; align-items: center; justify-content: space-between; gap: var(--s2);
+      background: var(--bg); padding: var(--s2) 0; margin: 0 0 var(--s2);
+    }
+    #monthbar select { width: auto; padding: 0 8px; flex-shrink: 0; }
+    #current-month-display { flex: 1; text-align: center; white-space: nowrap; font-size: 15px !important; letter-spacing: 0.04em !important; }
+    #dues-list > div { flex-wrap: wrap; gap: 8px; padding: 8px 0 !important; }
+    body[data-tab="more"] #monthbar { display: none; }
+    .icon-btn {
+      width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center;
+      border-radius: var(--r-pill); background: var(--surface); border: 1px solid var(--border-strong); color: var(--ink);
+    }
+
+    /* Navigation: bottom tab bar, side rail from 1024px */
+    #nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+      display: flex; justify-content: space-around; gap: var(--s2);
+      padding: var(--s2) max(var(--s2), env(safe-area-inset-left)) calc(var(--s2) + env(safe-area-inset-bottom)) max(var(--s2), env(safe-area-inset-right));
+      background: var(--surface); border-top: 1px solid var(--border);
+    }
+    #nav .brand { display: none; }
+    #nav .tab {
+      flex: 1; max-width: 160px; min-height: 48px; border: 0; background: transparent; color: var(--ink-muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      font-size: 12px; font-weight: 500; border-radius: var(--r-pill); padding: 4px 8px;
+    }
+    #nav .tab svg { width: 24px; height: 24px; }
+    #nav .tab[aria-current="page"] { background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; }
+
+    #fab {
+      position: fixed; z-index: 45;
+      right: max(var(--s4), calc((100vw - var(--rail) - 640px) / 2 + var(--s4)));
+      bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + var(--s4));
+      width: 60px; height: 60px; min-width: 60px; min-height: 60px; border-radius: 20px;
+      background: var(--accent); color: var(--on-accent); border: 1px solid var(--accent-ink);
+      display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      transition: transform 0.18s ease, opacity 0.18s ease;
+    }
+    #fab svg { width: 28px; height: 28px; }
+    body[data-tab="trends"] #fab, body[data-tab="more"] #fab { opacity: 0; pointer-events: none; transform: scale(0.8); }
+    body.sheet-open #fab { opacity: 0; pointer-events: none; }
+
+    @media (min-width: 768px) {
+      #content { padding-top: var(--s6); }
+    }
+    @media (min-width: 1024px) {
+      :root { --rail: 96px; }
+      #app { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); }
+      #nav {
+        position: sticky; top: 0; height: 100dvh; grid-column: 1; grid-row: 1; order: -1;
+        flex-direction: column; justify-content: flex-start; align-items: center; gap: var(--s2);
+        padding: calc(var(--s6) + env(safe-area-inset-top)) var(--s2) var(--s6);
+        border-top: 0; border-right: 1px solid var(--border);
+      }
+      #nav .brand { display: block; margin-bottom: var(--s4); }
+      #nav .tab { flex: none; width: 80px; max-width: none; min-height: 64px; }
+      #shell { grid-column: 2; grid-row: 1; }
+      #content { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+      #fab { bottom: calc(env(safe-area-inset-bottom) + var(--s6)); }
+      #toast { bottom: calc(env(safe-area-inset-bottom) + var(--s6)) !important; }
+    }
+
+    /* ---------- Bottom sheets ---------- */
     .modal-overlay {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75);
-      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-      display: flex; align-items: center; justify-content: center;
-      padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-      z-index: 999; opacity: 0; pointer-events: none;
-      transition: opacity 0.2s ease;
+      position: fixed; left: 0; width: 100%; top: var(--vv-top); height: var(--vv-h); z-index: 999;
+      display: flex; align-items: flex-end; justify-content: center;
+      background: var(--scrim); padding: 0;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+      backdrop-filter: none; -webkit-backdrop-filter: none;
     }
     .modal-overlay.open { opacity: 1; pointer-events: auto; }
     .modal-box {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-highlight);
-      border-radius: 20px;
-      padding: 20px sm:24px;
-      width: 100%;
-      max-width: 520px;
-      max-height: 88vh;
-      overflow-y: auto;
-      box-shadow: 0 25px 60px -15px rgba(0,0,0,0.6);
-      transform: scale(0.96);
-      transition: transform 0.2s ease;
+      background: var(--surface); color: var(--ink);
+      border: 1px solid var(--border-strong); border-bottom: 0;
+      border-radius: var(--r3) var(--r3) 0 0;
+      width: 100%; max-width: 640px; max-height: calc(var(--vv-h) - 24px);
+      overflow-y: auto; overscroll-behavior: contain;
+      padding: var(--s2) var(--s4) 0; box-shadow: none;
+      transform: translateY(100%); transition: transform 0.25s cubic-bezier(0.32, 0.72, 0, 1);
     }
-    .modal-overlay.open .modal-box { transform: scale(1); }
+    .modal-overlay.open .modal-box { transform: translateY(0); }
+    .modal-box::before {
+      content: ""; display: block; width: 40px; height: 4px; border-radius: 4px;
+      background: var(--border-strong); margin: var(--s2) auto var(--s3);
+    }
+    .modal-box > .sticky-foot, .sticky-foot {
+      position: sticky; bottom: 0; z-index: 2; margin: var(--s4) calc(-1 * var(--s4)) 0 !important;
+      padding: var(--s3) var(--s4) calc(var(--s3) + env(safe-area-inset-bottom)) !important;
+      background: var(--surface); border-top: 1px solid var(--border) !important;
+    }
+    .modal-box::after { content: ""; display: block; height: env(safe-area-inset-bottom); }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); margin-bottom: var(--s3); }
+    .sheet-head h3 { font-size: 20px; font-weight: 700; }
 
-    input, select, textarea {
-      background: var(--bg-input);
-      color: var(--text-main);
-      border: 1px solid var(--border-subtle);
-    }
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--accent);
-      outline: none;
-    }
-
-    .category-scroll {
-      -webkit-overflow-scrolling: touch;
-      touch-action: pan-x;
-    }
-
+    /* Toast (bottom, above nav) */
     #toast {
-      position: fixed; bottom: 24px; right: 24px;
-      background: var(--bg-surface); color: var(--text-main);
-      border: 1px solid var(--border-highlight);
-      border-radius: 999px; padding: 10px 20px;
-      font-size: 13px; font-weight: 500;
-      box-shadow: 0 12px 35px -8px rgba(0,0,0,0.4);
-      display: flex; align-items: center; gap: 8px;
-      transform: translateY(30px); opacity: 0; pointer-events: none;
-      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-      z-index: 1050;
+      position: fixed; left: 50%; right: auto; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + var(--s4));
+      transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+      background: var(--toast-bg); color: var(--toast-ink);
+      border: 0; border-radius: var(--r-pill); padding: 0 var(--s4); min-height: 48px; max-width: min(92vw, 560px);
+      font-size: 15px; font-weight: 500; display: flex; align-items: center; gap: var(--s2);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4); z-index: 1100;
+      transition: transform 0.18s ease, opacity 0.18s ease;
     }
-    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+    #toast button { color: var(--toast-ink) !important; background: transparent; border: 0; font-weight: 700; text-decoration: underline; margin-left: var(--s2); }
+    #toast span.w-2 { background: var(--accent-ink) !important; }
+    html[data-theme="dark"] #toast span.w-2 { background: var(--accent) !important; }
+    body.sheet-open #toast { bottom: calc(env(safe-area-inset-bottom) + var(--s4)); }
 
+    /* Lock screen */
     #app-lock-screen {
-      position: fixed; inset: 0;
-      background: var(--bg-base);
-      z-index: 2000;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 24px;
-      opacity: 0; pointer-events: none;
-      transition: opacity 0.25s ease;
+      position: fixed; inset: 0; background: var(--bg); z-index: 2000;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--s6);
+      opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
     }
-    #app-lock-screen.active {
-      opacity: 1; pointer-events: auto;
+    #app-lock-screen.active { opacity: 1; pointer-events: auto; }
+
+    /* Skeleton, empty state */
+    .skeleton { background: linear-gradient(90deg, var(--surface-2), var(--border), var(--surface-2)); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; border-radius: var(--r1); }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+    .sk-row { display: flex; align-items: center; gap: var(--s3); padding: 12px var(--s4); }
+    .skel-wrap { display: none; }
+    body[data-syncing="1"] .skel-wrap { display: block; }
+    body[data-syncing="1"] #empty-state-view, body[data-syncing="1"] #recent-empty { display: none !important; }
+    .empty { text-align: center; padding: var(--s8) var(--s4); }
+    .empty .ic { width: 56px; height: 56px; margin: 0 auto var(--s3); border-radius: var(--r3); background: var(--accent-soft); color: var(--accent-ink); display: flex; align-items: center; justify-content: center; font-size: 28px; }
+    .empty p { color: var(--ink-muted); font-size: 15px; margin: 4px auto var(--s4); max-width: 30ch; }
+    .empty b { font-size: 18px; }
+
+    .category-scroll { -webkit-overflow-scrolling: touch; touch-action: pan-x; gap: var(--s2) !important; }
+    .category-scroll button { border-radius: var(--r-pill) !important; padding: 0 14px !important; font-size: 14px !important; }
+
+    @keyframes pulseGlow { 0%, 100% { opacity: 0.6; transform: scale(1); } 50% { opacity: 1; transform: scale(1.18); } }
+    .pulse-glow { animation: pulseGlow 2.4s infinite ease-in-out; }
+    .fiscc-logo-symbol { width: 32px; height: 36px; display: inline-block; flex-shrink: 0; }
+
+    #sync-status-pill { padding: 0 12px !important; font-size: 13px !important; border-radius: var(--r-pill) !important; border: 1px solid var(--border-strong) !important; background: var(--surface) !important; color: var(--ink) !important; max-width: 46vw; }
+    #sync-status-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #six-months-bars-container > div { min-width: 44px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
     }
 
-    .fiscc-logo-symbol {
-      width: 44px;
-      height: 48px;
-      display: inline-block;
-      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .fiscc-logo-symbol:hover {
-      transform: scale(1.05);
-    }
-
-    .pill-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 9999px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-surface);
-      color: var(--text-main);
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .pill-btn:hover {
-      border-color: var(--border-highlight);
-      transform: translateY(-0.5px);
-    }
-    .pill-btn:active {
-      transform: scale(0.96);
-    }
+    .banner { border-radius: var(--r2); margin-bottom: var(--s2); border: 1px solid var(--border); }
+    input.p-2, select.p-2, textarea.p-2 { padding: 10px 14px; }
+    .chart-tip { opacity: 0; } .chart-tip.sel, .group:hover .chart-tip { opacity: 1; }
+    .modal-box .text-lg { font-size: 20px !important; }
   </style>
 </head>
 
-<body class="font-sans antialiased min-h-screen selection:bg-teal-500/20 relative overflow-x-hidden pb-16">
+<body class="font-sans antialiased" data-tab="home">
 
-  <!-- Ambient Glow Background -->
-  <div class="fixed top-0 left-1/2 -translate-x-1/2 w-[900px] h-[380px] pointer-events-none -z-10" style="background: var(--glass-glow); filter: blur(80px);"></div>
-
-  <!-- Toast Notification -->
-  <div id="toast">
+  <!-- Toast (bottom, above the nav) -->
+  <div id="toast" role="status" aria-live="polite">
     <span class="w-2 h-2 rounded-full" style="background: var(--accent);"></span>
     <span id="toast-text">Message</span>
   </div>
@@ -320,14 +484,14 @@
     <div class="max-w-xs w-full text-center space-y-5">
       <div class="flex flex-col items-center justify-center gap-2 mb-1">
         <svg class="w-14 h-16" viewBox="0 0 100 110" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M22 14H68L84 30V68L50 96L16 68V20L22 14Z" stroke="currentColor" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" style="color: var(--accent);"/>
-          <path d="M68 14V30H84" stroke="currentColor" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" style="color: var(--accent);"/>
-          <path d="M16 48L30 62L62 30H46" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent);"/>
-          <path d="M46 30V44" stroke="currentColor" stroke-width="7" stroke-linecap="round" style="color: var(--accent);"/>
-          <circle cx="50" cy="48" r="3.5" fill="currentColor" style="color: var(--accent);"/>
-          <path d="M57 48H72M72 48L66 43M72 48L66 53" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent);"/>
-          <circle cx="45" cy="65" r="3.5" fill="currentColor" style="color: var(--accent);"/>
-          <path d="M52 65H68M68 65L62 60M68 65L62 70" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent);"/>
+          <path d="M22 14H68L84 30V68L50 96L16 68V20L22 14Z" stroke="currentColor" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" style="color: var(--accent-ink);"/>
+          <path d="M68 14V30H84" stroke="currentColor" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" style="color: var(--accent-ink);"/>
+          <path d="M16 48L30 62L62 30H46" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-ink);"/>
+          <path d="M46 30V44" stroke="currentColor" stroke-width="7" stroke-linecap="round" style="color: var(--accent-ink);"/>
+          <circle cx="50" cy="48" r="3.5" fill="currentColor" style="color: var(--accent-ink);"/>
+          <path d="M57 48H72M72 48L66 43M72 48L66 53" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-ink);"/>
+          <circle cx="45" cy="65" r="3.5" fill="currentColor" style="color: var(--accent-ink);"/>
+          <path d="M52 65H68M68 65L62 60M68 65L62 70" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-ink);"/>
         </svg>
         <div class="text-center">
           <h2 class="text-base font-semibold tracking-tight" style="color: var(--text-main)">Fiscc Money Logs</h2>
@@ -361,197 +525,60 @@
     </div>
   </div>
 
-  <!-- Main Container -->
-  <main class="max-w-4xl lg:max-w-5xl mx-auto px-2 sm:px-6 py-4 sm:py-8 space-y-5 sm:space-y-6">
-
-    <!-- =====================================================================
-         1. FISCC BRAND HEADER & NAVIGATION (APK Ready + Backup Vault)
-         ===================================================================== -->
-    <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b" style="border-color: var(--border-subtle)">
-      <div class="flex items-center gap-3">
-        <div class="flex items-center gap-3 cursor-pointer" onclick="showToast('Fiscc Money Logs v3.8 — Message Decoder')" title="Fiscc v3.8">
-          <svg class="fiscc-logo-symbol flex-shrink-0" viewBox="0 0 100 110" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M22 14H68L84 30V68L50 96L16 68V20L22 14Z" stroke="currentColor" stroke-width="7.5" stroke-linejoin="round" stroke-linecap="round" style="color: var(--accent);"/>
-            <path d="M68 14V30H84" stroke="currentColor" stroke-width="7.5" stroke-linejoin="round" stroke-linecap="round" style="color: var(--accent);"/>
-            <path d="M16 48L30 62L62 30H46" stroke="currentColor" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent);"/>
-            <path d="M46 30V44" stroke="currentColor" stroke-width="7.5" stroke-linecap="round" style="color: var(--accent);"/>
-            <circle cx="50" cy="48" r="3.5" fill="currentColor" style="color: var(--accent);"/>
-            <path d="M57 48H72M72 48L66 43M72 48L66 53" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent);"/>
-            <circle cx="45" cy="65" r="3.5" fill="currentColor" style="color: var(--accent);"/>
-            <path d="M52 65H68M68 65L62 60M68 65L62 70" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent);"/>
-          </svg>
-
-          <div class="flex flex-col">
-            <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight" style="color: var(--text-main);">
-              Fiscc: <span class="font-normal" style="color: var(--text-muted);">Money Logs</span>
-            </h1>
-            <p class="text-xs font-medium tracking-wide flex items-center gap-1.5" style="color: var(--text-faint);">
-              <span>v3.8 Message Decoder</span>
-              <span>&bull;</span>
-              <span id="header-backup-status" class="text-emerald-400 font-mono text-[10px]">Cloud Active</span>
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div class="flex items-center flex-wrap gap-2 self-start md:self-auto">
-        <!-- Live Sync Pill with Click-to-Refresh -->
-        <button id="sync-status-pill" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border cursor-pointer hover:border-teal-500 transition" style="background: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-muted);" title="Click to refresh Cloud Sync">
-          <span class="relative flex h-2 w-2">
-            <span id="sync-pulse" class="pulse-glow absolute inline-flex h-full w-full rounded-full opacity-75" style="background: var(--accent);"></span>
-            <span id="sync-dot" class="relative inline-flex rounded-full h-2 w-2" style="background: var(--accent);"></span>
-          </span>
-          <span id="sync-status-text">Connecting…</span>
-        </button>
-
-        <!-- Quick Lock Button -->
-        <button id="btn-quick-lock" class="hidden items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-full text-xs font-medium border transition duration-200" style="background: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-main);" title="Lock Application Now">
-          <span>🔒</span>
-          <span class="hidden sm:inline">Lock</span>
-        </button>
-
-        <!-- Scan / Receipt Button -->
-        <button id="scan-receipt-btn" class="pill-btn min-h-[36px]" title="Scan or simulate physical receipt">
-          <svg class="w-3.5 h-3.5" style="color: var(--accent)" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-          <span class="hidden xs:inline">Scan</span>
-        </button>
-
-        <!-- Settings Modal Trigger (Houses Backup, PWA/APK & Configuration) -->
-        <button id="btn-open-settings" class="pill-btn min-h-[36px]" title="Settings & Preferences">
-          <span>⚙️</span>
-          <span>Settings</span>
-        </button>
-
-        <!-- Cloud Auth Button / Account Box -->
-        <button id="btn-open-auth" class="px-3.5 py-1.5 min-h-[36px] rounded-full text-xs font-semibold border transition duration-200" style="background: var(--accent); color: #fff; border-color: var(--accent);">
-          Sign In / Cloud
-        </button>
-        <div id="account-box" class="hidden items-center gap-2">
-          <span id="user-badge" class="text-xs truncate max-w-[100px] sm:max-w-[140px] font-mono" style="color: var(--text-muted);">user@mail.com</span>
-          <button id="btn-force-pull-cloud" class="text-xs px-2 py-1 rounded-lg border hover:border-teal-400 text-teal-400" style="background: var(--bg-surface); border-color: var(--border-subtle)" title="Pull latest from Cloud">🔄</button>
-          <button id="btn-sign-out" class="text-xs px-2.5 py-1 rounded-lg border" style="background: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-muted)">Sign Out</button>
-        </div>
-      </div>
-    </header>
-
-    <!-- =====================================================================
-         RECONCILE FLOATING BANNER (v3.7 Non-blocking Smart Merge)
-         ===================================================================== -->
-    <div id="reconcile-banner" class="hidden p-3.5 rounded-xl border transition-all animate-pulse-once" style="background: var(--bg-card); border-color: var(--gold); box-shadow: 0 4px 20px -5px rgba(212,175,55,0.25);">
-      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
-          <span class="text-xl">⚠️</span>
-          <div>
-            <b class="text-xs block" style="color: var(--gold)">Local Entries Found Before Sign-In</b>
-            <span id="reconcile-banner-msg" class="text-[11px]" style="color: var(--text-muted)">
-              Showing all server data now. Choose what to do with your 1 local dummy entry:
-            </span>
-          </div>
-        </div>
-        <div class="flex items-center gap-2 self-end sm:self-auto flex-shrink-0">
-          <button type="button" id="btn-banner-merge" class="px-3 py-1.5 rounded-lg font-medium text-xs text-white shadow" style="background: var(--accent);">
-            ➕ Add Local to Cloud
-          </button>
-          <button type="button" id="btn-banner-discard" class="px-3 py-1.5 rounded-lg border text-xs" style="border-color: var(--border-subtle); color: var(--text-muted);" title="Keep only cloud data">
-            Keep Cloud Only
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- =====================================================================
-         2. OMNI NATURAL LANGUAGE INPUT CARD
-         ===================================================================== -->
-    <section class="fiscc-card p-3.5 sm:p-5 relative">
-      <div class="flex items-center justify-between mb-2">
-        <label for="expense-omni-input" class="text-xs font-medium uppercase tracking-wider flex items-center gap-1.5" style="color: var(--text-muted);">
-          <svg class="w-3.5 h-3.5" style="color: var(--accent)" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-          </svg>
-          Smart Natural Omniparser (Dates, Modes, Dues & Reimbursements)
-        </label>
-        <div class="flex items-center gap-2 text-[11px]" style="color: var(--text-faint);">
-          <span class="hidden sm:inline font-mono">Press ⌘/Ctrl + Enter to add</span>
-          <button id="btn-open-sms" type="button" class="hover:underline p-1 font-medium" style="color: var(--accent)" title="Paste a bank / UPI / card message">📋 Paste message</button>
-          <button id="clear-input-btn" class="hover:underline p-1">Clear</button>
-        </div>
-      </div>
-
-      <div class="flex flex-col sm:flex-row gap-2.5 sm:gap-3">
-        <div class="relative flex-1">
-          <textarea 
-            id="expense-omni-input" 
-            rows="3"
-            placeholder="e.g. Spent Rs 601 on 1st Nov on Patrol via UPI, Salary 75000 yesterday, lent 500 to Rahul, or Received 300 against Patrol"
-            class="w-full text-base sm:text-base rounded-xl p-3 sm:p-4 pr-10 resize-none transition-all leading-relaxed"
-          ></textarea>
-          
-          <button 
-            type="button" 
-            id="btn-voice-dictate" 
-            class="absolute top-3 right-3 p-1.5 rounded-lg border transition hover:scale-105 active:scale-95" 
-            style="background: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-muted);" 
-            title="Speak your expense (Voice Dictation)"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+  <div id="app">
+    <div id="shell">
+      <!-- Top app bar -->
+      <header id="appbar">
+        <div class="bar">
+          <div class="flex items-center gap-3 min-w-0">
+            <svg class="fiscc-logo-symbol" viewBox="0 0 100 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M22 14H68L84 30V68L50 96L16 68V20L22 14Z" stroke="currentColor" stroke-width="7.5" stroke-linejoin="round" stroke-linecap="round" style="color: var(--accent-ink);"/>
+              <path d="M68 14V30H84" stroke="currentColor" stroke-width="7.5" stroke-linejoin="round" stroke-linecap="round" style="color: var(--accent-ink);"/>
+              <path d="M16 48L30 62L62 30H46" stroke="currentColor" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-ink);"/>
+              <path d="M46 30V44" stroke="currentColor" stroke-width="7.5" stroke-linecap="round" style="color: var(--accent-ink);"/>
+              <circle cx="50" cy="48" r="3.5" fill="currentColor" style="color: var(--accent-ink);"/>
+              <path d="M57 48H72M72 48L66 43M72 48L66 53" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-ink);"/>
+              <circle cx="45" cy="65" r="3.5" fill="currentColor" style="color: var(--accent-ink);"/>
+              <path d="M52 65H68M68 65L62 60M68 65L62 70" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-ink);"/>
             </svg>
-          </button>
-          
-          <div id="live-parse-badge" class="absolute bottom-2.5 left-2.5 text-[11px] font-mono px-2.5 py-0.5 rounded-full border hidden items-center gap-1.5 backdrop-blur-sm" style="background: var(--accent-soft); color: var(--accent); border-color: var(--accent);">
-            <span class="w-1.5 h-1.5 rounded-full" style="background: var(--accent)"></span>
-            <span id="live-parse-text">Ready</span>
+            <h1 id="appbar-title" class="text-base font-bold tracking-tight truncate" style="font-size:18px !important">Fiscc</h1>
           </div>
-        </div>
-
-        <button 
-          id="btn-add-expense"
-          class="sm:w-28 py-3 sm:py-0 min-h-[46px] rounded-xl font-semibold text-sm sm:text-base shadow-lg transition-all flex flex-row sm:flex-col items-center justify-center gap-1 active:scale-95 duration-150"
-          style="background: var(--accent); color: #fff;"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
-          </svg>
-          <span class="tracking-wide">Add</span>
-        </button>
-      </div>
-
-      <div class="mt-3.5 pt-3 border-t" style="border-color: var(--border-subtle)">
-        <div class="flex items-center justify-between mb-2 text-[11px]" style="color: var(--text-faint)">
-          <span class="uppercase tracking-wider font-medium">Quick Categories</span>
-          <span class="hidden xs:inline">Click to append tag</span>
-        </div>
-        <div id="category-pills-container" class="category-scroll flex items-center gap-1.5 overflow-x-auto pb-1 scroll-smooth"></div>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         3. FINANCIAL STATEMENT & MONTHLY METRICS
-         ===================================================================== -->
-    <section class="fiscc-card p-4 sm:p-7 relative overflow-hidden">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b" style="border-color: var(--border-subtle)">
-        <div class="flex items-center gap-2 sm:gap-3">
-          <button id="prev-month-btn" class="p-2 sm:p-1.5 rounded-lg border transition" style="background: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-muted);" title="Previous Month">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
-          </button>
-          
           <div class="flex items-center gap-2">
-            <span id="current-month-display" class="font-mono text-sm sm:text-base font-semibold tracking-widest uppercase">
-              NOVEMBER 2026
-            </span>
+            <button id="sync-status-pill" type="button" class="flex items-center gap-2 border" aria-label="Sync status. Tap to refresh from the cloud">
+              <span class="relative flex h-2 w-2" aria-hidden="true">
+                <span id="sync-pulse" class="pulse-glow absolute inline-flex h-full w-full rounded-full opacity-75" style="background: var(--accent-ink);"></span>
+                <span id="sync-dot" class="relative inline-flex rounded-full h-2 w-2" style="background: var(--accent-ink);"></span>
+              </span>
+              <span id="sync-status-text">Connecting…</span>
+            </button>
+            <button id="btn-quick-lock" type="button" class="hidden items-center justify-center icon-btn" aria-label="Lock app now"><span aria-hidden="true">🔒</span></button>
           </div>
+        </div>
+      </header>
 
-          <button id="next-month-btn" class="p-2 sm:p-1.5 rounded-lg border transition" style="background: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-muted);" title="Next Month">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-          </button>
+      <main id="content">
+  <!-- Offline / sync error banners -->
+        <div id="net-banner" class="banner warn" role="status" hidden>
+          <span aria-hidden="true">⚠️</span>
+          <span>You're offline. New entries save on this device and sync when you're back online.</span>
+        </div>
+        <div id="err-banner" class="banner err" role="alert" hidden>
+          <span aria-hidden="true">⛔</span>
+          <span style="flex:1">Couldn't reach the cloud. Your entries are safe on this device.</span>
+          <button type="button" id="btn-sync-retry" class="btn-ghost">Retry</button>
         </div>
 
-        <div class="flex items-center gap-2 self-start sm:self-auto">
-          <span class="text-xs font-medium" style="color: var(--text-faint)">Currency:</span>
-          <select id="currency-selector" class="rounded-lg px-2.5 py-1 text-xs font-mono font-medium border cursor-pointer min-h-[32px]">
+        <!-- Month switcher (Home, Ledger, Trends) -->
+        <div id="monthbar">
+          <button id="prev-month-btn" type="button" class="icon-btn" aria-label="Previous month">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7" /></svg>
+          </button>
+          <span id="current-month-display" class="font-semibold uppercase" style="font-size:16px; letter-spacing:0.08em" aria-live="polite">NOVEMBER 2026</span>
+          <button id="next-month-btn" type="button" class="icon-btn" aria-label="Next month">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7" /></svg>
+          </button>
+          <label for="currency-selector" class="sr-only">Currency</label>
+          <select id="currency-selector" class="font-medium">
             <option value="₹">₹ INR</option>
             <option value="$">$ USD</option>
             <option value="€">€ EUR</option>
@@ -559,172 +586,324 @@
             <option value="AED">AED</option>
           </select>
         </div>
-      </div>
 
-      <!-- Main Financial Metric Row -->
-      <div class="pt-5 sm:pt-6 grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-6 items-end">
-        <div id="main-metrics-col" class="col-span-12 md:col-span-12 transition-all">
-          <p class="text-xs uppercase font-mono tracking-widest mb-1" style="color: var(--text-faint)">Total Monthly Spend</p>
-          <div class="flex items-baseline gap-2">
-            <h2 id="total-spend-display" class="font-serif text-3xl sm:text-5xl lg:text-6xl font-medium tracking-tight">
-              0.00
-            </h2>
+        <!-- ============ HOME ============ -->
+        <section id="view-home" class="view active stack" aria-label="Home">
+          <div id="reconcile-banner" class="hidden p-4 rounded-xl border" style="background: var(--surface); border-color: var(--warning);">
+            <div class="flex flex-col gap-3">
+              <div class="flex items-start gap-3">
+                <span class="text-xl" aria-hidden="true">⚠️</span>
+                <div>
+                  <b class="block" style="color: var(--warning)">Local entries found before sign-in</b>
+                  <span id="reconcile-banner-msg" class="text-xs" style="color: var(--ink-muted)">Showing all server data now. Choose what to do with your local entries:</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btn-banner-merge" class="btn-primary">➕ Add local to cloud</button>
+                <button type="button" id="btn-banner-discard" class="btn-ghost" title="Keep only cloud data">Keep cloud only</button>
+              </div>
+            </div>
           </div>
-          
-          <div class="flex items-center flex-wrap gap-2 sm:gap-2.5 mt-3">
-            <div id="yoy-badge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border" style="background: var(--bg-subtle); border-color: var(--border-subtle); color: var(--text-muted);">
-              <span>📊 Comparing YoY…</span>
+
+          <section class="fiscc-card p-4 relative overflow-hidden" aria-label="This month">
+            <div id="main-metrics-col">
+              <p class="text-xs uppercase font-semibold" style="color: var(--ink-muted)">Total monthly spend</p>
+              <h2 id="total-spend-display" class="font-semibold tracking-tight num" style="font-size: clamp(34px, 11vw, 48px); line-height: 1.1;">0.00</h2>
+              <div class="flex items-center flex-wrap gap-2 mt-3">
+                <div id="yoy-badge" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium border" style="background: var(--surface-2); border-color: var(--border); color: var(--ink-muted);">
+                  <span>📊 Comparing YoY…</span>
+                </div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs border num" style="background: var(--surface-2); border-color: var(--border); color: var(--ink-muted)">
+                  <span class="w-2 h-2 rounded-full" style="background: var(--warning)" aria-hidden="true"></span>
+                  <span id="daily-avg-display">Avg: 0 / day</span>
+                </div>
+                <span id="entry-count-pill" class="text-xs" style="color: var(--ink-muted)">0 transactions</span>
+              </div>
             </div>
 
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono border" style="background: var(--bg-subtle); border-color: var(--border-subtle); color: var(--text-muted)">
-              <span class="w-1.5 h-1.5 rounded-full" style="background: var(--gold)"></span>
-              <span id="daily-avg-display">Avg: 0 / day</span>
+            <div id="monthly-cap-card" class="mt-4 p-4 rounded-xl border" style="background: var(--surface-2); border-color: var(--border); display: none;">
+              <div class="flex justify-between items-center text-xs mb-2">
+                <span class="font-medium" style="color: var(--ink-muted)">Monthly cap target</span>
+                <span id="budget-ratio-text" class="font-semibold num" style="color: var(--ink);">0 / 45,000</span>
+              </div>
+              <div class="w-full rounded-full h-2 overflow-hidden border" style="background: var(--surface); border-color: var(--border)" role="progressbar" aria-label="Monthly cap used">
+                <div id="budget-progress-bar" class="h-full rounded-full transition-all duration-500" style="width: 0%; background: var(--accent);"></div>
+              </div>
+              <div class="flex justify-between items-center text-xs mt-2" style="color: var(--ink-muted)">
+                <span id="budget-util-text">0% utilized</span>
+                <span id="budget-remaining-text" class="font-medium" style="color: var(--accent-ink)">0 left</span>
+              </div>
             </div>
 
-            <span id="entry-count-pill" class="text-xs" style="color: var(--text-faint)">
-              0 transactions
-            </span>
+            <div id="balance-grid" class="grid grid-cols-2 gap-2 mt-4 pt-4 border-t" style="border-color: var(--border); display: none;">
+              <div class="p-3 rounded-xl text-center border" style="background: var(--surface-2); border-color: var(--border)">
+                <span class="block text-xs uppercase font-semibold" style="color: var(--ink-muted)">Income (+)</span>
+                <b id="stat-income" class="block mt-1 num text-emerald-400" style="font-size:16px">0</b>
+              </div>
+              <div class="p-3 rounded-xl text-center border" style="background: var(--surface-2); border-color: var(--border)">
+                <span class="block text-xs uppercase font-semibold" style="color: var(--ink-muted)">Spends (−)</span>
+                <b id="stat-expense" class="block mt-1 num" style="font-size:16px; color: var(--ink)">0</b>
+              </div>
+              <div class="p-3 rounded-xl text-center border" style="background: var(--surface-2); border-color: var(--border)">
+                <span class="block text-xs uppercase font-semibold" style="color: var(--ink-muted)">Net cashflow</span>
+                <b id="stat-balance" class="block mt-1 num" style="font-size:16px">0</b>
+              </div>
+              <div class="p-3 rounded-xl text-center border" style="background: var(--surface-2); border-color: var(--border)">
+                <span class="block text-xs uppercase font-semibold" style="color: var(--ink-muted)">Savings rate</span>
+                <b id="stat-savings-rate" class="block mt-1 num text-teal-400" style="font-size:16px">0%</b>
+              </div>
+            </div>
+          </section>
+
+          <section id="dues-reminders-card" class="fiscc-card p-4" style="display: none;" aria-label="Dues and EMIs">
+            <div class="flex items-center justify-between mb-2 gap-2">
+              <h3 class="text-xs uppercase font-semibold" style="color: var(--warning)">⚡ Dues, loans &amp; EMIs</h3>
+              <span class="text-xs" style="color: var(--ink-muted)">Money lent</span>
+            </div>
+            <div id="dues-list" class="divide-y" style="border-color: var(--border)"></div>
+          </section>
+
+          <section aria-label="Latest entries">
+            <div class="flex items-center justify-between mb-2 px-1">
+              <h3 class="text-xs uppercase font-semibold" style="color: var(--ink-muted)">Latest entries</h3>
+              <button type="button" id="btn-see-all" class="btn-ghost" style="min-height:48px">See all</button>
+            </div>
+            <div class="skel-wrap rows" aria-hidden="true">
+              <div class="sk-row"><div class="skeleton" style="width:40px;height:40px"></div><div style="flex:1"><div class="skeleton" style="height:14px;width:60%"></div><div class="skeleton" style="height:12px;width:40%;margin-top:8px"></div></div><div class="skeleton" style="height:16px;width:64px"></div></div>
+              <div class="sk-row"><div class="skeleton" style="width:40px;height:40px"></div><div style="flex:1"><div class="skeleton" style="height:14px;width:50%"></div><div class="skeleton" style="height:12px;width:35%;margin-top:8px"></div></div><div class="skeleton" style="height:16px;width:64px"></div></div>
+            </div>
+            <div id="recent-list" class="rows"></div>
+            <div id="recent-empty" class="empty fiscc-card hidden">
+              <div class="ic" aria-hidden="true">🧾</div>
+              <b>Nothing logged this month</b>
+              <p>Type what you spent, or paste a bank message.</p>
+              <button type="button" class="btn-primary open-add" style="min-height:48px">Add entry</button>
+            </div>
+          </section>
+        </section>
+
+        <!-- ============ LEDGER ============ -->
+        <section id="view-ledger" class="view stack" aria-label="Ledger">
+          <div class="flex items-center justify-between gap-2 px-1">
+            <h2 class="font-semibold" style="font-size:20px">Ledger</h2>
+            <span id="ledger-badge-count" class="px-3 py-1 rounded-full text-xs border" style="background: var(--surface-2); border-color: var(--border); color: var(--ink-muted)">0 entries</span>
           </div>
-        </div>
 
-        <!-- Optional Monthly Cap Target (Off by Default) -->
-        <div id="monthly-cap-card" class="col-span-12 md:col-span-5 p-4 rounded-xl border transition-all" style="background: var(--bg-subtle); border-color: var(--border-subtle); display: none;">
-          <div class="flex justify-between items-center text-xs mb-2">
-            <span class="font-medium" style="color: var(--text-muted)">Monthly Cap Target</span>
-            <span id="budget-ratio-text" class="font-mono font-semibold" style="color: var(--text-main);">0 / 45,000</span>
+          <div class="seg" role="group" aria-label="Filter by type">
+            <button id="filter-type-all" type="button" class="active" aria-pressed="true">All</button>
+            <button id="filter-type-expense" type="button" aria-pressed="false">Spends</button>
+            <button id="filter-type-income" type="button" aria-pressed="false">Income</button>
           </div>
-          <div class="w-full rounded-full h-2 overflow-hidden border" style="background: var(--bg-input); border-color: var(--border-subtle)">
-            <div id="budget-progress-bar" class="h-full rounded-full transition-all duration-500" style="width: 0%; background: var(--accent);"></div>
+
+          <div id="cat-filter-chip" class="items-center gap-2" style="display:none">
+            <span class="text-xs" style="color: var(--ink-muted)">Category:</span>
+            <button type="button" class="pill-btn" onclick="window.toggleCategoryFilter(activeCategoryFilter)" aria-label="Clear category filter"><span id="cat-filter-name"></span> ✕</button>
           </div>
-          <div class="flex justify-between items-center text-[11px] mt-2" style="color: var(--text-faint)">
-            <span id="budget-util-text">0% utilized</span>
-            <span id="budget-remaining-text" class="font-medium" style="color: var(--accent)">0 left</span>
+
+          <div>
+            <label for="search-transactions" class="sr-only">Search entries</label>
+            <input id="search-transactions" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search note, category or payment" class="w-full" />
           </div>
-        </div>
-      </div>
 
-      <!-- Accounting Overview: Incomes vs Spends -->
-      <div id="balance-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-5 pt-4 border-t" style="border-color: var(--border-subtle); display: none;">
-        <div class="p-2 sm:p-2.5 rounded-xl text-center border" style="background: var(--bg-subtle); border-color: var(--border-subtle)">
-          <span class="block text-[10px] font-mono uppercase font-semibold" style="color: var(--text-faint)">Total Income (+)</span>
-          <b id="stat-income" class="block text-sm sm:text-base mt-0.5 text-emerald-400">0</b>
-        </div>
-        <div class="p-2 sm:p-2.5 rounded-xl text-center border" style="background: var(--bg-subtle); border-color: var(--border-subtle)">
-          <span class="block text-[10px] font-mono uppercase font-semibold" style="color: var(--text-faint)">Total Spends (-)</span>
-          <b id="stat-expense" class="block text-sm sm:text-base mt-0.5" style="color: var(--text-main)">0</b>
-        </div>
-        <div class="p-2 sm:p-2.5 rounded-xl text-center border" style="background: var(--bg-subtle); border-color: var(--border-subtle)">
-          <span class="block text-[10px] font-mono uppercase font-semibold" style="color: var(--text-faint)">Net Cashflow</span>
-          <b id="stat-balance" class="block text-sm sm:text-base mt-0.5">0</b>
-        </div>
-        <div class="p-2 sm:p-2.5 rounded-xl text-center border" style="background: var(--bg-subtle); border-color: var(--border-subtle)">
-          <span class="block text-[10px] font-mono uppercase font-semibold" style="color: var(--text-faint)">Savings Rate</span>
-          <b id="stat-savings-rate" class="block text-sm sm:text-base mt-0.5 font-mono text-teal-400">0%</b>
-        </div>
-      </div>
-
-      <!-- Category Breakdown Progress Bars -->
-      <div id="category-breakdown-box" class="mt-5 pt-4 border-t space-y-2" style="border-color: var(--border-subtle)"></div>
-    </section>
-
-    <!-- =====================================================================
-         4. ACTIVE DUES & EMI REMINDERS
-         ===================================================================== -->
-    <section id="dues-reminders-card" class="fiscc-card p-5 transition duration-300" style="display: none;">
-      <div class="flex items-center justify-between mb-2">
-        <h3 class="text-xs uppercase font-mono tracking-widest font-semibold" style="color: var(--gold)">
-          ⚡ Reminders: Dues, Loans & EMIs
-        </h3>
-        <span class="text-[11px]" style="color: var(--text-faint)">Lent money expecting return</span>
-      </div>
-      <div id="dues-list" class="divide-y" style="border-color: var(--border-subtle)"></div>
-    </section>
-
-    <!-- =====================================================================
-         5. 6-MONTH TRAJECTORY CHART
-         ===================================================================== -->
-    <section class="fiscc-card p-5 sm:p-6 transition duration-300">
-      <div class="flex items-center justify-between mb-4">
-        <div>
-          <h3 class="text-xs uppercase font-mono tracking-widest" style="color: var(--text-faint)">Trend Analysis</h3>
-          <p class="text-sm font-serif font-medium">Last 6 Months Trajectory</p>
-        </div>
-        <div class="flex items-center gap-3 text-xs font-mono text-[11px]" style="color: var(--text-faint)">
-          <div class="flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-sm" style="background: var(--accent)"></span>
-            Monthly Spend
+          <div class="skel-wrap rows" aria-hidden="true">
+            <div class="sk-row"><div class="skeleton" style="width:40px;height:40px"></div><div style="flex:1"><div class="skeleton" style="height:14px;width:60%"></div><div class="skeleton" style="height:12px;width:40%;margin-top:8px"></div></div><div class="skeleton" style="height:16px;width:64px"></div></div>
+            <div class="sk-row"><div class="skeleton" style="width:40px;height:40px"></div><div style="flex:1"><div class="skeleton" style="height:14px;width:50%"></div><div class="skeleton" style="height:12px;width:35%;margin-top:8px"></div></div><div class="skeleton" style="height:16px;width:64px"></div></div>
+            <div class="sk-row"><div class="skeleton" style="width:40px;height:40px"></div><div style="flex:1"><div class="skeleton" style="height:14px;width:55%"></div><div class="skeleton" style="height:12px;width:30%;margin-top:8px"></div></div><div class="skeleton" style="height:16px;width:64px"></div></div>
           </div>
-        </div>
-      </div>
+          <div id="transactions-list" class="rows"></div>
+          <div id="empty-state-view" class="empty fiscc-card">
+            <div class="ic" aria-hidden="true">🧾</div>
+            <b>No entries here yet</b>
+            <p>Type something like “Spent Rs 601 on 1st Nov on Patrol”, or paste a bank message.</p>
+            <button type="button" class="btn-primary open-add" style="min-height:48px">Add entry</button>
+          </div>
 
-      <div class="relative w-full h-44 sm:h-48 pt-4 pb-2">
-        <div id="six-months-bars-container" class="h-full flex items-end justify-between gap-2 sm:gap-4 relative z-10 px-2"></div>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         6. ACTIVITY STATEMENT & ENTRIES LEDGER
-         ===================================================================== -->
-    <section class="fiscc-card p-5 sm:p-6 transition duration-300">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b" style="border-color: var(--border-subtle)">
-        <div>
           <div class="flex items-center gap-2">
-            <h3 class="text-xs uppercase font-mono tracking-widest" style="color: var(--text-faint)">Activity Ledger</h3>
-            <span id="ledger-badge-count" class="px-2 py-0.5 rounded-full text-[10px] font-mono border" style="background: var(--bg-subtle); border-color: var(--border-subtle); color: var(--text-muted)">
-              0 entries
-            </span>
+            <button id="btn-quick-backup" type="button" class="pill-btn flex-1" title="Save snapshot">💾 Backup</button>
+            <button id="btn-quick-csv" type="button" class="pill-btn flex-1">⬇ CSV</button>
           </div>
-          <p class="text-sm font-serif font-medium">This Month's Statement</p>
-        </div>
+        </section>
 
-        <div class="flex items-center flex-wrap gap-2">
-          <!-- Filter Tabs for Incomes / Expenses -->
-          <div class="flex rounded-lg border p-0.5 text-xs" style="background: var(--bg-subtle); border-color: var(--border-subtle)">
-            <button id="filter-type-all" class="px-2 py-1 rounded font-semibold text-white" style="background: var(--accent);">All</button>
-            <button id="filter-type-expense" class="px-2 py-1 rounded text-zinc-400">Spends</button>
-            <button id="filter-type-income" class="px-2 py-1 rounded text-zinc-400">Income</button>
-          </div>
+        <!-- ============ TRENDS ============ -->
+        <section id="view-trends" class="view stack" aria-label="Trends">
+          <h2 class="font-semibold px-1" style="font-size:20px">Trends</h2>
+          <section class="fiscc-card p-4">
+            <h3 class="text-xs uppercase font-semibold mb-3" style="color: var(--ink-muted)">Spending by category</h3>
+            <div id="category-breakdown-box" class="space-y-2"></div>
+          </section>
+          <section class="fiscc-card p-4">
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <h3 class="text-xs uppercase font-semibold" style="color: var(--ink-muted)">Last 6 months</h3>
+                <p class="font-semibold" style="font-size:16px">Monthly spend</p>
+              </div>
+              <div class="flex items-center gap-2 text-xs" style="color: var(--ink-muted)">
+                <span class="w-3 h-3 rounded-sm" style="background: var(--accent)" aria-hidden="true"></span> Selected month
+              </div>
+            </div>
+            <div class="relative w-full h-48 pt-4 pb-2">
+              <div id="six-months-bars-container" class="h-full flex items-end justify-between gap-2 relative z-10"></div>
+            </div>
+          </section>
+        </section>
 
-          <!-- Search input -->
-          <div class="relative">
-            <input 
-              id="search-transactions" 
-              type="text" 
-              placeholder="Search note, category..." 
-              class="w-32 sm:w-44 text-xs rounded-lg px-2.5 py-1.5 pl-7 border"
-            />
-            <svg class="w-3.5 h-3.5 absolute left-2 top-2" style="color: var(--text-faint)" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-          </div>
+        <!-- ============ MORE ============ -->
+        <section id="view-more" class="view" aria-label="More">
+          <h2 class="font-semibold px-1" style="font-size:20px">More</h2>
 
-          <!-- Quick Actions -->
-          <div class="flex items-center gap-1.5">
-            <button id="btn-quick-backup" class="px-2.5 py-1.5 rounded-lg border text-xs font-medium transition flex items-center gap-1" style="background: var(--bg-subtle); border-color: var(--border-subtle);" title="Save snapshot now">
-              <span>💾</span> <span>Backup</span>
+          <h3 class="group-title">Account</h3>
+          <div class="rows">
+            <button id="btn-open-auth" type="button" class="row">
+              <span class="row-ic" aria-hidden="true">☁️</span>
+              <span class="row-main"><span class="row-title">Sign in / Cloud</span><span class="row-sub">Sync across your devices</span></span>
+              <svg class="row-chev" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </button>
-            <button id="btn-quick-csv" class="px-2.5 py-1.5 rounded-lg border text-xs font-medium transition" style="background: var(--bg-subtle); border-color: var(--border-subtle);">CSV</button>
+            <div id="account-box" class="hidden items-center gap-2 row row-static">
+              <span class="row-ic" aria-hidden="true">👤</span>
+              <span class="row-main"><span id="user-badge" class="row-title">user@mail.com</span><span class="row-sub">Signed in</span></span>
+              <button id="btn-force-pull-cloud" type="button" class="icon-btn" aria-label="Pull latest from cloud" title="Pull latest from cloud">🔄</button>
+              <button id="btn-sign-out" type="button" class="btn-ghost">Sign out</button>
+            </div>
           </div>
-        </div>
+
+          <h3 class="group-title">Appearance</h3>
+          <div class="fiscc-card p-3">
+            <div class="seg theme-seg" role="group" aria-label="Theme">
+              <button type="button" data-th="auto" aria-pressed="false">Auto</button>
+              <button type="button" data-th="light" aria-pressed="false">Light</button>
+              <button type="button" data-th="dark" aria-pressed="false">Dark</button>
+            </div>
+          </div>
+
+          <h3 class="group-title">Tools</h3>
+          <div class="rows">
+            <button id="btn-more-sms" type="button" class="row">
+              <span class="row-ic" aria-hidden="true">📩</span>
+              <span class="row-main"><span class="row-title">Paste a bank message</span><span class="row-sub">Decode SMS / iMessage alerts</span></span>
+              <svg class="row-chev" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
+            <button id="scan-receipt-btn" type="button" class="row">
+              <span class="row-ic" aria-hidden="true">📷</span>
+              <span class="row-main"><span class="row-title">Scan receipt</span><span class="row-sub">Simulated for now</span></span>
+              <svg class="row-chev" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
+            <button id="btn-open-backup-vault" type="button" class="row">
+              <span class="row-ic" aria-hidden="true">💾</span>
+              <span class="row-main"><span class="row-title">Backup vault</span><span class="row-sub"><span id="header-backup-status">Cloud Active</span></span></span>
+              <svg class="row-chev" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
+            <button id="btn-more-apk" type="button" class="row">
+              <span class="row-ic" aria-hidden="true">📲</span>
+              <span class="row-main"><span class="row-title">Install app</span><span class="row-sub">Add to home screen or Android APK</span></span>
+              <svg class="row-chev" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
+            <button id="btn-open-settings" type="button" class="row">
+              <span class="row-ic" aria-hidden="true">⚙️</span>
+              <span class="row-main"><span class="row-title">Settings</span><span class="row-sub">Categories, cap, lock, dues</span></span>
+              <svg class="row-chev" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+
+          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fiscc Money Logs v4.0.1</p>
+        </section>
+      </main>
+    </div>
+
+    <!-- Bottom tab bar (side rail on wide screens) -->
+    <nav id="nav" aria-label="Main">
+      <svg class="brand fiscc-logo-symbol" viewBox="0 0 100 110" fill="none" aria-hidden="true">
+        <path d="M22 14H68L84 30V68L50 96L16 68V20L22 14Z" stroke="currentColor" stroke-width="7.5" stroke-linejoin="round" style="color: var(--accent-ink);"/>
+        <path d="M16 48L30 62L62 30H46" stroke="currentColor" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-ink);"/>
+      </svg>
+      <button type="button" class="tab" data-tab="home" aria-current="page">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9z"/></svg>
+        <span>Home</span>
+      </button>
+      <button type="button" class="tab" data-tab="ledger">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>
+        <span>Ledger</span>
+      </button>
+      <button type="button" class="tab" data-tab="trends">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M4 20V10m6 10V4m6 16v-7m5 7H3"/></svg>
+        <span>Trends</span>
+      </button>
+      <button type="button" class="tab" data-tab="more">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M5 12h.01M12 12h.01M19 12h.01"/></svg>
+        <span>More</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Primary action: add an entry -->
+  <button id="fab" type="button" aria-label="Add entry" class="open-add">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M12 5v14M5 12h14"/></svg>
+  </button>
+
+  <!-- =====================================================================
+       SHEET: ADD ENTRY (type, speak or paste)
+       ===================================================================== -->
+  <div id="add-sheet" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="add-sheet-title">
+    <div class="modal-box">
+      <div class="sheet-head">
+        <h3 id="add-sheet-title">New entry</h3>
+        <button id="close-add-x" type="button" class="icon-btn" aria-label="Close">✕</button>
       </div>
 
-      <!-- Transaction List Items -->
+      <label for="expense-omni-input" class="block mb-2 font-medium">What did you spend or receive?</label>
+      <textarea
+        id="expense-omni-input"
+        rows="4"
+        enterkeyhint="enter"
+        autocomplete="off"
+        autocapitalize="sentences"
+        placeholder="Spent Rs 601 on 1st Nov on Patrol via UPI, Salary 75000 yesterday, lent 500 to Rahul"
+        class="w-full resize-none"
+      ></textarea>
+      <div id="live-parse-badge" class="mt-2 text-xs font-medium px-3 py-2 rounded-xl border hidden items-center gap-2" style="background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent);">
+        <span aria-hidden="true">✓</span>
+        <span id="live-parse-text">Ready</span>
+      </div>
+      <p class="field-help">Several at once works: separate with commas or new lines. You can also paste a bank SMS.</p>
+
+      <div class="flex flex-wrap gap-2 mt-3">
+        <button type="button" id="btn-voice-dictate" class="pill-btn" aria-label="Speak your expense">🎤 Speak</button>
+        <button id="btn-open-sms" type="button" class="pill-btn">📋 Paste message</button>
+        <button id="clear-input-btn" type="button" class="pill-btn">Clear</button>
+      </div>
+
       <div class="mt-4">
-        <div id="empty-state-view" class="py-14 px-4 text-center">
-          <p class="font-serif text-lg font-medium">No expenses logged for this month</p>
-          <p class="text-xs max-w-sm mx-auto mt-1" style="color: var(--text-faint)">
-            Type something like <span class="font-mono" style="color: var(--text-main);">"Spent Rs 601 on 1st Nov on Patrol"</span> above to add.
-          </p>
-        </div>
-        <div id="transactions-list" class="divide-y" style="border-color: var(--border-subtle)"></div>
+        <p class="text-xs uppercase font-semibold mb-2" style="color: var(--ink-muted)">Quick categories</p>
+        <div id="category-pills-container" class="category-scroll flex items-center overflow-x-auto pb-1"></div>
       </div>
-    </section>
 
-    <!-- Footer Quote -->
-    <footer class="pt-6 pb-6 text-center text-xs flex flex-col items-center gap-1 border-t" style="border-color: var(--border-subtle); color: var(--text-faint);">
-      <span class="font-serif italic">“Fiscc &bull; Architectural Minimalist Finance System &bull; Standalone APK &amp; Backup Vault”</span>
-    </footer>
-  </main>
+      <div class="sticky-foot">
+        <button id="btn-add-expense" type="button" class="btn-primary w-full" data-saves style="min-height:52px">
+          <span>Add entry</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       SHEET: ENTRY ACTIONS
+       ===================================================================== -->
+  <div id="entry-sheet" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="entry-sheet-title">
+    <div class="modal-box">
+      <div class="sheet-head">
+        <div style="min-width:0">
+          <h3 id="entry-sheet-title" class="truncate">Entry</h3>
+          <p id="entry-sheet-sub" class="text-xs" style="color: var(--ink-muted)"></p>
+        </div>
+        <button id="close-entry-x" type="button" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="rows" style="margin-bottom: var(--s4)">
+        <button type="button" class="row" id="ent-edit"><span class="row-ic" aria-hidden="true">✎</span><span class="row-main"><span class="row-title">Edit</span><span class="row-sub">Change amount, date or category</span></span></button>
+        <button type="button" class="row" id="ent-dup"><span class="row-ic" aria-hidden="true">⎘</span><span class="row-main"><span class="row-title">Duplicate</span></span></button>
+        <button type="button" class="row" id="ent-reimb"><span class="row-ic" aria-hidden="true">↩</span><span class="row-main"><span class="row-title">Deduct / reimburse</span><span class="row-sub">A friend paid you back for part of it</span></span></button>
+        <button type="button" class="row" id="ent-del"><span class="row-ic" aria-hidden="true">🗑</span><span class="row-main"><span class="row-title btn-danger" style="color: var(--danger)">Delete</span><span class="row-sub">You can undo right after</span></span></button>
+      </div>
+    </div>
+  </div>
 
   <!-- =====================================================================
        MODAL: DECODE PASTED BANK / UPI / CARD MESSAGES (v3.8)
@@ -756,9 +935,9 @@
         <div id="sms-skipped-list" class="mt-1"></div>
       </details>
 
-      <div class="mt-4 pt-3 border-t flex items-center justify-end gap-2" style="border-color: var(--border-subtle)">
-        <button id="btn-sms-cancel" type="button" class="px-4 py-1.5 rounded-lg border text-xs" style="border-color: var(--border-subtle); color: var(--text-muted)">Cancel</button>
-        <button id="btn-sms-commit" type="button" class="px-4 py-1.5 rounded-lg text-xs font-semibold text-white shadow" style="background: var(--accent); opacity: 0.5;" disabled><span id="btn-sms-commit-label">Add</span></button>
+      <div class="sticky-foot flex items-center justify-end gap-2">
+        <button id="btn-sms-cancel" type="button" class="btn-ghost" style="border-color: var(--border-subtle); color: var(--text-muted)">Cancel</button>
+        <button id="btn-sms-commit" type="button" class="btn-primary" style="background: var(--accent); opacity: 0.5;" disabled><span id="btn-sms-commit-label">Add</span></button>
       </div>
     </div>
   </div>
@@ -980,33 +1159,6 @@
           </div>
         </div>
 
-        <!-- Theme Palette Selector -->
-        <div>
-          <label class="block font-semibold uppercase tracking-wider mb-2" style="color: var(--text-muted)">Color Palette / Themes</label>
-          <div class="grid grid-cols-2 gap-2" id="theme-selector-grid">
-            <button class="theme-btn p-2 rounded-xl border text-left flex items-center gap-2" data-th="obsidian">
-              <span class="w-3.5 h-3.5 rounded-full bg-zinc-950 border border-white/20"></span>
-              <span>Obsidian Noir</span>
-            </button>
-            <button class="theme-btn p-2 rounded-xl border text-left flex items-center gap-2" data-th="white">
-              <span class="w-3.5 h-3.5 rounded-full bg-white border border-black/20"></span>
-              <span>Alabaster White</span>
-            </button>
-            <button class="theme-btn p-2 rounded-xl border text-left flex items-center gap-2" data-th="cream">
-              <span class="w-3.5 h-3.5 rounded-full bg-[#f4efe6] border border-amber-900/20"></span>
-              <span>Warm Linen</span>
-            </button>
-            <button class="theme-btn p-2 rounded-xl border text-left flex items-center gap-2" data-th="slate">
-              <span class="w-3.5 h-3.5 rounded-full bg-[#0b101b] border border-sky-400/40"></span>
-              <span>Midnight Slate</span>
-            </button>
-            <button class="theme-btn p-2 rounded-xl border text-left flex items-center gap-2 col-span-2" data-th="emerald">
-              <span class="w-3.5 h-3.5 rounded-full bg-[#04120e] border border-emerald-400/40"></span>
-              <span>Emerald Velvet</span>
-            </button>
-          </div>
-        </div>
-
         <!-- Custom Categories Manager -->
         <div class="pt-3 border-t" style="border-color: var(--border-subtle)">
           <div class="mb-2">
@@ -1088,19 +1240,18 @@
           <div class="p-3.5 rounded-xl border space-y-1.5" style="background: var(--bg-subtle); border-color: var(--border-subtle)">
             <div class="flex justify-between items-center">
               <span class="font-serif font-semibold text-sm">Fiscc Money Logs</span>
-              <span class="font-mono text-[10px] px-2.5 py-0.5 rounded-full font-semibold border" style="background: var(--accent-soft); color: var(--accent); border-color: var(--accent)">
-                v3.8 Decoder
+              <span class="font-mono text-[10px] px-2.5 py-0.5 rounded-full font-semibold border" style="background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent)">
+                v4.0.1
               </span>
             </div>
             <p style="color: var(--text-muted);">
-              v3.8 Release: paste bank / UPI / card messages (SMS or iMessage) and review them before adding; smarter typed parsing (whole-word categories, 1,500 style amounts, merchant memory). v3.7: Guaranteed instant server priority. When signed in, older cloud entries display immediately with automatic network reconnection and local entry reconcile.
-            </p>
+              v4.0.1: phone-first redesign. Bottom tabs, sheets, light and dark themes, bigger tap targets, offline-ready install. Message decoding is unchanged from v3.8.</p>
           </div>
         </div>
       </div>
 
-      <div class="mt-5 pt-3 border-t flex justify-end" style="border-color: var(--border-subtle)">
-        <button id="btn-save-settings" class="px-5 py-2 min-h-[40px] rounded-xl font-medium text-xs text-white" style="background: var(--accent);">
+      <div class="sticky-foot flex justify-end">
+        <button id="btn-save-settings" class="btn-primary w-full" data-saves style="min-height:52px">
           Save Preferences
         </button>
       </div>
@@ -1125,7 +1276,7 @@
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block font-medium mb-1" style="color: var(--text-muted)">Amount</label>
-            <input type="number" step="0.01" min="0.01" id="edit-amount" class="w-full p-2 rounded-lg font-mono text-sm" required>
+            <input type="number" step="0.01" min="0.01" id="edit-amount" inputmode="decimal" enterkeyhint="done" class="w-full p-2 rounded-lg font-mono text-sm" required>
           </div>
           <div>
             <label class="block font-medium mb-1" style="color: var(--text-muted)">Type</label>
@@ -1171,13 +1322,13 @@
           <input type="text" id="edit-borrower" class="w-full p-2 rounded-lg text-xs" placeholder="e.g. Rahul">
         </div>
 
-        <div class="pt-3 border-t flex justify-between items-center gap-2" style="border-color: var(--border-subtle)">
+        <div class="sticky-foot flex justify-between items-center gap-2">
           <button type="button" id="btn-edit-duplicate" class="px-3 py-1.5 rounded-lg border text-xs flex items-center gap-1.5" style="border-color: var(--border-subtle); color: var(--text-muted);" title="Clone this entry">
             <span>⎘</span> <span>Duplicate</span>
           </button>
           <div class="flex items-center gap-2">
             <button type="button" id="btn-cancel-edit" class="px-3 py-1.5 rounded-lg border text-xs" style="border-color: var(--border-subtle);">Cancel</button>
-            <button type="submit" class="px-4 py-1.5 rounded-lg font-medium text-xs text-white" style="background: var(--accent);">Save Changes</button>
+            <button type="submit" class="btn-primary" data-saves>Save changes</button>
           </div>
         </div>
       </form>
@@ -1249,7 +1400,7 @@
         <p class="text-xs mt-1" style="color: var(--text-faint)">OCR automatically fills merchant, amount &amp; date</p>
       </div>
       <div class="mt-4 pt-3 border-t flex justify-between items-center text-xs" style="border-color: var(--border-subtle)">
-        <button id="simulate-sample-btn" class="font-semibold underline" style="color: var(--accent);">
+        <button id="simulate-sample-btn" class="font-semibold underline" style="color: var(--accent-ink);">
           Simulate Blue Tokai Cafe Bill
         </button>
         <button id="cancel-scan-btn" class="px-3 py-1.5 rounded-lg border" style="border-color: var(--border-subtle)">Cancel</button>
@@ -1274,18 +1425,18 @@
       <form id="auth-form" class="space-y-3 text-xs">
         <div>
           <label class="block font-medium mb-1">Email</label>
-          <input type="email" id="auth-email" required class="w-full p-2 rounded-lg" placeholder="name@domain.com" autocomplete="username">
+          <input type="email" id="auth-email" required inputmode="email" enterkeyhint="next" autocapitalize="none" spellcheck="false" class="w-full p-2 rounded-lg" placeholder="name@domain.com" autocomplete="username">
         </div>
         <div>
           <label class="block font-medium mb-1">Password</label>
-          <input type="password" id="auth-password" required minlength="6" class="w-full p-2 rounded-lg" placeholder="••••••••" autocomplete="current-password">
+          <input type="password" id="auth-password" required minlength="6" enterkeyhint="go" class="w-full p-2 rounded-lg" placeholder="••••••••" autocomplete="current-password">
         </div>
         <div class="flex items-center justify-between text-xs pt-1">
           <label class="flex items-center gap-2 cursor-pointer select-none" style="color: var(--text-muted)">
             <input type="checkbox" id="auth-remember-me" class="w-4 h-4 rounded cursor-pointer" style="accent-color: var(--accent);" checked>
             <span>Remember Me</span>
           </label>
-          <a id="btn-forgot-pass" class="underline cursor-pointer" style="color: var(--accent);">Forgot password?</a>
+          <a id="btn-forgot-pass" class="underline cursor-pointer" style="color: var(--accent-ink);">Forgot password?</a>
         </div>
         <button type="submit" id="auth-submit-btn" class="w-full py-2.5 rounded-xl text-white font-medium cursor-pointer transition mt-2" style="background: var(--accent)">Sign In</button>
       </form>
@@ -1337,7 +1488,7 @@
           <button type="button" id="btn-reconcile-merge" class="w-full p-3 rounded-xl border text-left transition hover:scale-[1.01] flex items-start gap-3" style="background: var(--accent-soft); border-color: var(--accent)">
             <span class="text-lg mt-0.5">➕</span>
             <div>
-              <b class="text-xs block" style="color: var(--accent)">Merge &amp; Add Both (Recommended)</b>
+              <b class="text-xs block" style="color: var(--accent-ink)">Merge &amp; Add Both (Recommended)</b>
               <span class="text-[11px]" style="color: var(--text-muted)">Keep both your older cloud entries AND your local additions. All records will be merged without losing anything.</span>
             </div>
           </button>
@@ -1378,42 +1529,21 @@
         display: "standalone",
         background_color: "#07090e",
         theme_color: "#006466",
-        orientation: "portrait-primary",
+        scope: "./",
         icons: [
-          {
-            src: iconDataUrl,
-            sizes: "192x192 512x512",
-            type: "image/svg+xml",
-            purpose: "any maskable"
-          }
+          { src: "icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: "icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+          { src: "icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }
         ]
       };
 
       manifestDataUri = "data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestObj, null, 2));
-      const manifestLink = document.getElementById("manifest-placeholder");
-      if (manifestLink) {
-        manifestLink.setAttribute("href", manifestDataUri);
-      }
 
-      // Register Offline Caching Service Worker for Native APK Run
+      // Real service worker file: caches the app shell so Fiscc opens offline.
       if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
-        const swScript = `
-          const CACHE_NAME = 'fiscc-v36-cache';
-          self.addEventListener('install', e => {
-            self.skipWaiting();
-          });
-          self.addEventListener('activate', e => {
-            e.waitUntil(clients.claim());
-          });
-          self.addEventListener('fetch', e => {
-            e.respondWith(
-              fetch(e.request).catch(() => caches.match(e.request))
-            );
-          });
-        `;
-        const blob = new Blob([swScript], { type: 'application/javascript' });
-        navigator.serviceWorker.register(URL.createObjectURL(blob))
-          .catch(() => {});
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('sw.js').catch(() => {});
+        });
       }
     })();
 
@@ -1583,8 +1713,15 @@
 
     let vm = iso(new Date()).slice(0, 7);
 
+    const NUM_FORMATS = {};
+    function numFormat(cur) {
+      const loc = cur === "₹" ? "en-IN" : undefined;
+      const k = loc || "default";
+      return NUM_FORMATS[k] || (NUM_FORMATS[k] = new Intl.NumberFormat(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+    }
     function fmt(n, customCur) {
-      return (customCur || S.cur) + " " + Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const cur = customCur || S.cur;
+      return cur + " " + numFormat(cur).format(Number(n) || 0);
     }
 
     function monthName(mStr) {
@@ -1606,6 +1743,7 @@
 
     function showToast(msg) {
       const t = $("toast");
+      if (!$("toast-text")) t.innerHTML = '<span class="w-2 h-2 rounded-full" style="background: var(--accent);"></span><span id="toast-text"></span>';
       $("toast-text").textContent = msg;
       t.classList.add("show");
       clearTimeout(t._timer);
@@ -1692,7 +1830,7 @@
       if (confirm(`Restore snapshot from ${snap.dateStr} (${snap.itemCount} items)? Current entries will be replaced.`)) {
         S = normalizeState(snap.data);
         saveStorage(false); // don't overwrite the snapshot we just restored
-        applyTheme(S.theme || "obsidian");
+        applyTheme(S.theme || "auto");
         render();
         renderSnapshotList();
         showToast(`✓ Restored snapshot from ${snap.dateStr}`);
@@ -1761,7 +1899,7 @@
           } else if (parsed && typeof parsed === "object") {
             S.items = Array.isArray(parsed.items) ? parsed.items : [];
             S.cur = parsed.cur || "₹";
-            S.theme = parsed.theme || "obsidian";
+            S.theme = parsed.theme || "auto";
             S.customCategories = Array.isArray(parsed.customCategories) ? parsed.customCategories : [];
             S.merchantMap = (parsed.merchantMap && typeof parsed.merchantMap === "object") ? parsed.merchantMap : {};
             S.lastBackupTimestamp = parsed.lastBackupTimestamp || 0;
@@ -1780,7 +1918,7 @@
         console.warn("Storage load warning", e);
       }
 
-      applyTheme(S.theme || "obsidian");
+      applyTheme(S.theme || "auto");
       initAppLock();
       checkPWAInstallState();
       updateBackupStatusDisplay();
@@ -1876,16 +2014,23 @@
     }
 
     function applyTheme(themeKey) {
-      document.documentElement.setAttribute("data-theme", themeKey);
-      S.theme = themeKey;
-      document.querySelectorAll(".theme-btn").forEach(btn => {
-        if (btn.dataset.th === themeKey) {
-          btn.style.borderColor = "var(--accent)";
-          btn.style.background = "var(--bg-subtle)";
-        } else {
-          btn.style.borderColor = "var(--border-subtle)";
-          btn.style.background = "transparent";
-        }
+      const legacy = { obsidian: "dark", slate: "dark", emerald: "dark", white: "light", cream: "light" };
+      let key = legacy[themeKey] || themeKey;
+      if (!["auto", "light", "dark"].includes(key)) key = "auto";
+      S.theme = key;
+      const sysDark = !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      const resolved = key === "auto" ? (sysDark ? "dark" : "light") : key;
+      document.documentElement.setAttribute("data-theme", resolved);
+      const LIGHT = "#f5f7f9", DARK = "#07090e";
+      const tl = $("tc-light"), td = $("tc-dark");
+      if (tl && td) {
+        if (key === "auto") { tl.setAttribute("content", LIGHT); td.setAttribute("content", DARK); }
+        else { const c = resolved === "dark" ? DARK : LIGHT; tl.setAttribute("content", c); td.setAttribute("content", c); }
+      }
+      document.querySelectorAll(".theme-seg button").forEach(b => {
+        const on = b.dataset.th === key;
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+        b.classList.toggle("active", on);
       });
     }
 
@@ -3143,7 +3288,7 @@
       const netCashflow = totalIncome - totalExpense;
 
       const parts = totalExpense.toFixed(2).split(".");
-      $("total-spend-display").innerHTML = `${S.cur} ${Number(parts[0]).toLocaleString()}<span class="text-2xl sm:text-3xl font-light opacity-60">.${parts[1]}</span>`;
+      $("total-spend-display").innerHTML = `${S.cur} ${Number(parts[0]).toLocaleString(S.cur === "₹" ? "en-IN" : undefined)}<span class="text-2xl font-normal" style="color: var(--ink-muted)">.${parts[1]}</span>`;
 
       // Year-over-Year comparison
       const [currY, currM] = vm.split("-").map(Number);
@@ -3239,7 +3384,7 @@
             </div>
             <div class="flex items-center gap-2">
               <span class="font-mono font-semibold">${fmt(d.amount, d.currency)}</span>
-              <button onclick="settleDue('${d.id}')" class="px-2 py-0.5 rounded text-[11px] font-medium border" style="background: var(--bg-surface); border-color: var(--border-subtle); color: var(--accent);">
+              <button onclick="settleDue('${d.id}')" class="px-2 py-0.5 rounded text-[11px] font-medium border" style="background: var(--bg-surface); border-color: var(--border-subtle); color: var(--accent-ink);">
                 Settle
               </button>
             </div>
@@ -3259,15 +3404,15 @@
         ? catRows.map(([c, v]) => {
           const isFiltered = activeCategoryFilter === c;
           return `
-            <div class="flex items-center gap-3 text-xs cursor-pointer p-1 rounded-lg transition hover:bg-white/[0.04] ${isFiltered ? 'border border-teal-500/30' : ''}" onclick="toggleCategoryFilter('${escapeHtml(c)}')">
-              <span class="w-28 truncate font-medium flex items-center gap-1.5">
+            <div role="button" tabindex="0" style="min-height:48px; ${isFiltered ? 'border-color: var(--accent);' : ''}" class="flex items-center gap-3 text-xs cursor-pointer p-1 rounded-lg ${isFiltered ? 'border' : ''}" onclick="toggleCategoryFilter('${escapeHtml(c)}')">
+              <span class="w-24 truncate font-medium flex items-center gap-1.5">
                 <span>${getCatIcon(c)}</span>
-                <span class="truncate ${isFiltered ? 'font-bold' : ''}" style="color: ${isFiltered ? 'var(--accent)' : 'inherit'}">${escapeHtml(c)}</span>
+                <span class="truncate ${isFiltered ? 'font-bold' : ''}" style="color: ${isFiltered ? 'var(--accent-ink)' : 'inherit'}">${escapeHtml(c)}</span>
               </span>
               <div class="flex-1 h-2 rounded-full overflow-hidden" style="background: var(--bg-subtle)">
                 <div class="h-full rounded-full transition-all duration-300" style="width: ${(v / maxVal) * 100}%; background: ${isFiltered ? 'var(--accent-hover)' : 'var(--accent)'};"></div>
               </div>
-              <span class="w-20 text-right font-mono" style="color: var(--text-muted)">${fmt(v)}</span>
+              <span class="w-24 text-right num" style="color: var(--text-muted)">${fmt(v)}</span>
             </div>
           `;
         }).join("")
@@ -3275,6 +3420,7 @@
 
       renderChart(currY, currM);
       renderLedger(monthItems, filterQuery);
+      renderRecent(monthItems);
       renderCategoryChips();
       updateBackupStatusDisplay();
     }
@@ -3286,6 +3432,7 @@
       } else {
         activeCategoryFilter = cat;
         showToast(`Filtered by ${cat}`);
+        setTab("ledger");
       }
       render();
     }
@@ -3316,7 +3463,7 @@
         col.className = "flex-1 flex flex-col items-center h-full justify-end group cursor-pointer";
         col.title = `${shortName} ${y}: ${fmt(totals[idx])}`;
         col.innerHTML = `
-          <div class="opacity-0 group-hover:opacity-100 transition-opacity mb-1 text-[10px] font-mono font-medium px-2 py-0.5 rounded border pointer-events-none whitespace-nowrap" style="background: var(--bg-surface); border-color: var(--border-highlight);">
+          <div class="chart-tip ${isSelected ? 'sel' : ''} transition-opacity mb-1 text-[10px] font-mono font-medium px-2 py-0.5 rounded border pointer-events-none whitespace-nowrap" style="background: var(--bg-surface); border-color: var(--border-highlight);">
             ${fmt(totals[idx])}
           </div>
           <div class="w-full max-w-[42px] rounded-t-md transition-all duration-300" style="height: ${heightPct}%; background: ${isSelected ? 'var(--accent)' : 'var(--bg-subtle)'}; border-top: 1px solid var(--border-highlight);"></div>
@@ -3334,7 +3481,7 @@
       const emptyEl = $("empty-state-view");
 
       let filtered = monthItems.sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.createdAt || 0) - (a.createdAt || 0));
-      
+
       if (activeTypeFilter === "expense") {
         filtered = filtered.filter(t => t.type !== "income");
       } else if (activeTypeFilter === "income") {
@@ -3344,55 +3491,35 @@
       if (activeCategoryFilter) {
         filtered = filtered.filter(t => t.category === activeCategoryFilter);
       }
+      const chip = $("cat-filter-chip");
+      if (chip) {
+        chip.style.display = activeCategoryFilter ? "flex" : "none";
+        if (activeCategoryFilter) $("cat-filter-name").textContent = activeCategoryFilter;
+      }
 
+      const hasFilter = !!(query.trim() || activeCategoryFilter || activeTypeFilter !== "all");
       if (query.trim()) {
         const q = query.toLowerCase();
-        filtered = filtered.filter(t => 
-          t.description.toLowerCase().includes(q) || 
-          t.category.toLowerCase().includes(q) || 
+        filtered = filtered.filter(t =>
+          (t.description || "").toLowerCase().includes(q) ||
+          (t.category || "").toLowerCase().includes(q) ||
           (t.payment && t.payment.toLowerCase().includes(q))
         );
       }
 
       if (!filtered.length) {
         listEl.innerHTML = "";
+        listEl.style.display = "none";
         emptyEl.classList.remove("hidden");
+        emptyEl.querySelector("b").textContent = hasFilter ? "Nothing matches" : "No entries here yet";
+        emptyEl.querySelector("p").textContent = hasFilter ? "Try a different search or clear the filters." : "Type something like “Spent Rs 601 on 1st Nov on Patrol”, or paste a bank message.";
+        emptyEl.querySelector("button").style.display = hasFilter ? "none" : "";
         return;
       }
 
       emptyEl.classList.add("hidden");
-      listEl.innerHTML = filtered.map(t => {
-        const isInc = t.type === "income";
-        const isLent = t.type === "lent";
-        const icon = isInc ? "💰" : (isLent ? "🤝" : getCatIcon(t.category));
-        const typeNote = isInc ? " [Income]" : (isLent ? ` [Lent: ${escapeHtml(t.borrower || "Due")}]` : "");
-        const meta = [`${icon} ${escapeHtml(t.category)}${typeNote}`, escapeHtml(t.payment), escapeHtml(t.date)].filter(Boolean).join(" &bull; ");
-        const sign = isInc ? "+" : "";
-        const amtColor = isInc ? "var(--success)" : (isLent ? "var(--gold)" : "var(--text-main)");
-
-        let reimbursementTag = "";
-        if (t.originalAmount && t.originalAmount > t.amount) {
-          const diff = Math.round((t.originalAmount - t.amount) * 100) / 100;
-          reimbursementTag = `<span class="block text-[10px] text-emerald-400 font-mono">Original: ${fmt(t.originalAmount, t.currency)} (-${fmt(diff)} reimbursed)</span>`;
-        }
-
-        return `
-          <div class="py-3 px-2 flex items-center justify-between gap-3 group rounded-xl hover:bg-white/[0.02]">
-            <div class="min-w-0 flex-1">
-              <p class="text-sm font-medium truncate">${escapeHtml(t.description)}</p>
-              <p class="text-[11px]" style="color: var(--text-faint)">${meta}</p>
-              ${reimbursementTag}
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="font-mono text-sm sm:text-base font-semibold" style="color: ${amtColor}">${sign}${fmt(t.amount, t.currency)}</span>
-              ${!isInc ? `<button onclick="openReimburseModal('${t.id}')" class="p-1 rounded text-xs opacity-50 group-hover:opacity-100 text-teal-400 hover:text-teal-300" title="Deduct / Reimburse from Friends">↩</button>` : ''}
-              <button onclick="duplicateEntry('${t.id}')" class="p-1 rounded text-xs opacity-50 group-hover:opacity-100 hover:text-white" title="Duplicate Entry">⎘</button>
-              <button onclick="openEditModal('${t.id}')" class="p-1 rounded text-xs opacity-50 group-hover:opacity-100 hover:text-white" title="Modify Date/Entry">✎</button>
-              <button onclick="removeEntry('${t.id}')" class="p-1 rounded text-xs opacity-50 group-hover:opacity-100 text-rose-400" title="Delete">✕</button>
-            </div>
-          </div>
-        `;
-      }).join("");
+      listEl.style.display = "";
+      listEl.innerHTML = filtered.map(rowHtml).join("");
     }
 
     function renderCategoryChips() {
@@ -3560,7 +3687,7 @@
           else if (parsed && Array.isArray(parsed.items)) S = normalizeState(parsed);
           saveStorage(false);
           saveRollingSnapshot("Restored");
-          applyTheme(S.theme || "obsidian");
+          applyTheme(S.theme || "auto");
           render();
           renderSnapshotList();
           showToast(`✓ Successfully restored ${S.items.length} transactions!`);
@@ -3607,13 +3734,9 @@
       const updateFilterBtns = (activeId) => {
         ["filter-type-all", "filter-type-expense", "filter-type-income"].forEach(id => {
           const btn = $(id);
-          if (id === activeId) {
-            btn.style.background = "var(--accent)";
-            btn.className = "px-2 py-1 rounded font-semibold text-white";
-          } else {
-            btn.style.background = "transparent";
-            btn.className = "px-2 py-1 rounded text-zinc-400";
-          }
+          const on = id === activeId;
+          btn.classList.toggle("active", on);
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
         });
       };
 
@@ -3822,9 +3945,313 @@
     window.toggleCategoryFilter = toggleCategoryFilter;
     window.restoreFromSnapshot = restoreFromSnapshot;
 
+    // =========================================================================
+    // v4.0.1 MOBILE CORE: tabs, bottom sheets, history, banners, saving states
+    // =========================================================================
+    (function mobileCoreEarly() {
+      // After a successful add, close the sheet. If the input still has text, keep it as a draft.
+      const addOrig = addExpense;
+      addExpense = function () {
+        addOrig();
+        const inp = $("expense-omni-input");
+        if (inp && !inp.value.trim()) closeSheet("add-sheet");
+      };
+    })();
+
+    // ---------- Tabs ----------
+    const TAB_NAMES = ["home", "ledger", "trends", "more"];
+    function setTab(name, quiet) {
+      if (!TAB_NAMES.includes(name)) name = "home";
+      document.body.dataset.tab = name;
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + name));
+      document.querySelectorAll("#nav .tab").forEach(b => {
+        if (b.dataset.tab === name) b.setAttribute("aria-current", "page");
+        else b.removeAttribute("aria-current");
+      });
+      if (!quiet) window.scrollTo(0, 0);
+      try { sessionStorage.setItem("fiscc_tab", name); } catch (e) {}
+    }
+
+    // ---------- Sheets (history-aware) ----------
+    const sheetStack = [];
+    let markerPushed = false;
+    let ignorePop = false;
+    const dirtyGuards = {};   // sheet id -> () => boolean (true when unsaved edits exist)
+
+    function openSheet(id) { const el = $(id); if (el) el.classList.add("open"); }
+    function closeSheet(id) { const el = $(id); if (el) el.classList.remove("open"); }
+    function canCloseSheet(id) {
+      const g = dirtyGuards[id];
+      if (g && g()) return window.confirm("Discard your changes?");
+      return true;
+    }
+    function requestClose(id) { if (canCloseSheet(id)) closeSheet(id); }
+
+    function onStackChange() {
+      document.body.classList.toggle("sheet-open", sheetStack.length > 0);
+      if (sheetStack.length > 0 && !markerPushed) {
+        try { history.pushState({ fisccSheet: true }, ""); markerPushed = true; } catch (e) {}
+      } else if (sheetStack.length === 0 && markerPushed) {
+        setTimeout(() => {
+          if (sheetStack.length === 0 && markerPushed) {
+            markerPushed = false;
+            ignorePop = true;
+            history.back();
+          }
+        }, 0);
+      }
+    }
+
+    const sheetObserver = new MutationObserver(muts => {
+      muts.forEach(m => {
+        const el = m.target;
+        if (!el.classList || !el.classList.contains("modal-overlay")) return;
+        const open = el.classList.contains("open");
+        const idx = sheetStack.indexOf(el.id);
+        if (open && idx < 0) {
+          sheetStack.push(el.id);
+          el.setAttribute("aria-hidden", "false");
+          onStackChange();
+        } else if (!open && idx >= 0) {
+          sheetStack.splice(idx, 1);
+          el.setAttribute("aria-hidden", "true");
+          if (el.id === "add-sheet") {
+            const inp = $("expense-omni-input");
+            if (inp && inp.value.trim()) showToast("Draft kept. Open Add to continue.");
+          }
+          if (el.id === "sms-modal") {
+            const inp = $("expense-omni-input");
+            if (inp && !inp.value.trim() && $("add-sheet").classList.contains("open")) closeSheet("add-sheet");
+          }
+          onStackChange();
+        }
+      });
+    });
+
+    window.addEventListener("popstate", () => {
+      if (ignorePop) { ignorePop = false; return; }
+      if (!markerPushed) return;
+      markerPushed = false;
+      if (sheetStack.length) {
+        const top = sheetStack[sheetStack.length - 1];
+        if (!canCloseSheet(top)) {
+          try { history.pushState({ fisccSheet: true }, ""); markerPushed = true; } catch (e) {}
+          return;
+        }
+        closeSheet(top);
+      }
+    });
+
+    // Tap on the scrim closes the top sheet
+    document.addEventListener("click", e => {
+      const t = e.target;
+      if (t && t.classList && t.classList.contains("modal-overlay") && t.classList.contains("open")) {
+        requestClose(t.id);
+      }
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && sheetStack.length) requestClose(sheetStack[sheetStack.length - 1]);
+    });
+
+    // Keep sheets above the on-screen keyboard
+    function syncViewport() {
+      const v = window.visualViewport;
+      if (!v) return;
+      const r = document.documentElement.style;
+      r.setProperty("--vv-h", Math.round(v.height) + "px");
+      r.setProperty("--vv-top", Math.round(v.offsetTop) + "px");
+    }
+
+    // ---------- Add sheet ----------
+    function openAddSheet() {
+      openSheet("add-sheet");
+      const inp = $("expense-omni-input");
+      try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); }
+      updateLiveBadge();
+    }
+
+    // ---------- Rows ----------
+    const CHEV = '<svg class="row-chev" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>';
+    function rowHtml(t) {
+      const isInc = t.type === "income";
+      const isLent = t.type === "lent";
+      const icon = isInc ? "💰" : (isLent ? "🤝" : getCatIcon(t.category));
+      const kind = isInc ? "Income" : (isLent ? `Lent to ${t.borrower || "someone"}` : t.category);
+      const sub = [kind, t.payment, t.date].filter(Boolean).map(escapeHtml).join(" · ");
+      const sign = isInc ? "+" : "";
+      const amtColor = isInc ? "var(--success)" : (isLent ? "var(--warning)" : "var(--ink)");
+      let extra = "";
+      if (t.originalAmount && t.originalAmount > t.amount) {
+        const diff = Math.round((t.originalAmount - t.amount) * 100) / 100;
+        extra = `<span class="row-sub" style="color: var(--success)">Original ${escapeHtml(fmt(t.originalAmount, t.currency))} (−${escapeHtml(fmt(diff))} reimbursed)</span>`;
+      }
+      const label = `${t.description}, ${isInc ? "income" : "spend"} ${fmt(t.amount, t.currency)}, ${kind}, ${t.date}. Open actions`;
+      return `
+        <button type="button" class="row" onclick="openEntrySheet('${escapeHtml(String(t.id))}')" aria-label="${escapeHtml(label)}">
+          <span class="row-ic" aria-hidden="true">${icon}</span>
+          <span class="row-main">
+            <span class="row-title">${escapeHtml(t.description)}</span>
+            <span class="row-sub">${sub}</span>
+            ${extra}
+          </span>
+          <span class="row-val" style="color: ${amtColor}">${sign}${escapeHtml(fmt(t.amount, t.currency))}</span>
+          ${CHEV}
+        </button>`;
+    }
+
+    function renderRecent(monthItems) {
+      const list = $("recent-list");
+      const empty = $("recent-empty");
+      if (!list || !empty) return;
+      const latest = monthItems.slice().sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 5);
+      if (!latest.length) {
+        list.innerHTML = "";
+        list.style.display = "none";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+      list.style.display = "";
+      list.innerHTML = latest.map(rowHtml).join("");
+    }
+
+    // ---------- Entry actions sheet ----------
+    let entrySheetId = null;
+    function openEntrySheet(id) {
+      const t = S.items.find(x => String(x.id) === String(id));
+      if (!t) return;
+      entrySheetId = t.id;
+      $("entry-sheet-title").textContent = t.description;
+      $("entry-sheet-sub").textContent = `${fmt(t.amount, t.currency)} · ${t.category} · ${t.date}`;
+      $("ent-reimb").style.display = t.type === "income" ? "none" : "";
+      openSheet("entry-sheet");
+    }
+    window.openEntrySheet = openEntrySheet;
+
+    // ---------- Banners ----------
+    function syncNetBanner() { const b = $("net-banner"); if (b) b.hidden = navigator.onLine !== false; }
+    let syncRetryFn = null;
+    window.__fisccSyncError = function (on, retry) {
+      const b = $("err-banner");
+      if (!b) return;
+      b.hidden = !on;
+      syncRetryFn = retry || null;
+    };
+
+    // ---------- Saving state on primary buttons ----------
+    document.addEventListener("click", e => {
+      const b = e.target.closest && e.target.closest("[data-saves]");
+      if (!b || b.disabled) return;
+      setTimeout(() => {
+        b.classList.add("is-saving");
+        b.disabled = true;
+        setTimeout(() => { b.classList.remove("is-saving"); b.disabled = false; }, 600);
+      }, 0);
+    }, true);
+
+    // ---------- Validate on blur (edit sheet) ----------
+    function attachBlurValidation(id, test, message) {
+      const el = $(id);
+      if (!el) return;
+      const err = document.createElement("p");
+      err.className = "field-err";
+      err.hidden = true;
+      err.id = id + "-err";
+      el.insertAdjacentElement("afterend", err);
+      const check = () => {
+        const ok = test(el.value);
+        el.setAttribute("aria-invalid", ok ? "false" : "true");
+        el.setAttribute("aria-describedby", err.id);
+        err.textContent = ok ? "" : message;
+        err.hidden = ok;
+        return ok;
+      };
+      el.addEventListener("blur", check);
+      el.addEventListener("input", () => { if (el.getAttribute("aria-invalid") === "true") check(); });
+    }
+
+    function initMobileCore() {
+      // tabs
+      document.querySelectorAll("#nav .tab").forEach(b => { b.onclick = () => setTab(b.dataset.tab); });
+      let startTab = "home";
+      try { startTab = sessionStorage.getItem("fiscc_tab") || "home"; } catch (e) {}
+      setTab(startTab, true);
+      $("btn-see-all").onclick = () => setTab("ledger");
+
+      // sheets
+      document.querySelectorAll(".modal-overlay").forEach(el => {
+        el.setAttribute("aria-hidden", el.classList.contains("open") ? "false" : "true");
+        if (!el.getAttribute("role")) el.setAttribute("role", "dialog");
+        el.setAttribute("aria-modal", "true");
+        sheetObserver.observe(el, { attributes: true, attributeFilter: ["class"] });
+      });
+      document.querySelectorAll(".open-add").forEach(b => b.addEventListener("click", openAddSheet));
+      $("close-add-x").onclick = () => requestClose("add-sheet");
+      $("close-entry-x").onclick = () => closeSheet("entry-sheet");
+
+      $("ent-edit").onclick = () => { const id = entrySheetId; closeSheet("entry-sheet"); openEditModal(id); };
+      $("ent-dup").onclick = () => { const id = entrySheetId; closeSheet("entry-sheet"); duplicateEntry(id); };
+      $("ent-reimb").onclick = () => { const id = entrySheetId; closeSheet("entry-sheet"); openReimburseModal(id); };
+      $("ent-del").onclick = () => { const id = entrySheetId; closeSheet("entry-sheet"); removeEntry(id); };
+
+      // More tab shortcuts
+      $("btn-more-sms").onclick = () => $("btn-open-sms").click();
+      $("btn-more-apk").onclick = () => openSheet("apk-hub-modal");
+
+      // Theme segmented control
+      document.querySelectorAll(".theme-seg button").forEach(btn => {
+        btn.onclick = () => {
+          applyTheme(btn.dataset.th);
+          saveStorage(false);
+          showToast("Theme: " + btn.textContent.trim());
+        };
+      });
+      applyTheme(S.theme || "auto");
+
+      // Discard guard + blur validation on the edit sheet
+      let editSnap = "";
+      const editFields = ["edit-desc", "edit-amount", "edit-type", "edit-date", "edit-pay", "edit-cat", "edit-manual-cat", "edit-borrower"];
+      const editSerialize = () => editFields.map(f => ($(f) ? $(f).value : "")).join("␟");
+      new MutationObserver(() => {
+        if ($("edit-modal").classList.contains("open")) requestAnimationFrame(() => { editSnap = editSerialize(); });
+      }).observe($("edit-modal"), { attributes: true, attributeFilter: ["class"] });
+      dirtyGuards["edit-modal"] = () => $("edit-modal").classList.contains("open") && editSnap !== "" && editSerialize() !== editSnap;
+      ["close-edit-x", "btn-cancel-edit"].forEach(id => {
+        const el = $(id);
+        if (!el) return;
+        el.addEventListener("click", ev => { if (!canCloseSheet("edit-modal")) { ev.stopImmediatePropagation(); ev.preventDefault(); } }, true);
+      });
+      attachBlurValidation("edit-desc", v => v.trim().length > 0, "Add a short description.");
+      attachBlurValidation("edit-amount", v => parseFloat(v) > 0, "Enter an amount greater than 0.");
+
+      // Search: close the keyboard on Enter
+      $("search-transactions").addEventListener("keydown", e => { if (e.key === "Enter") e.target.blur(); });
+
+      // Retry on the error banner
+      $("btn-sync-retry").onclick = () => { if (syncRetryFn) syncRetryFn(); else showToast("Sign in to sync with the cloud"); };
+
+      // Network banner and keyboard-aware sheets
+      window.addEventListener("online", syncNetBanner);
+      window.addEventListener("offline", syncNetBanner);
+      syncNetBanner();
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", syncViewport);
+        window.visualViewport.addEventListener("scroll", syncViewport);
+        syncViewport();
+      }
+
+      // Follow the system theme while on Auto
+      if (window.matchMedia) {
+        const mq = window.matchMedia("(prefers-color-scheme: dark)");
+        const onChange = () => { if ((S.theme || "auto") === "auto") applyTheme("auto"); };
+        if (mq.addEventListener) mq.addEventListener("change", onChange); else if (mq.addListener) mq.addListener(onChange);
+      }
+    }
+
     loadStorage();
     initListeners();
     initSmsUi();
+    initMobileCore();
     render();
   </script>
 
@@ -3924,6 +4351,8 @@
         if (!textEl || !dotEl) return;
 
         textEl.textContent = status;
+        if (/^Syncing/.test(status) && !S.items.length) document.body.dataset.syncing = "1";
+        else delete document.body.dataset.syncing;
         if (isOnline) {
           dotEl.style.background = "var(--accent)";
           if (pulseEl) pulseEl.style.background = "var(--accent)";
@@ -3952,6 +4381,7 @@
         if (!user || !user.uid) return;
         try {
           updateSyncStatus("Syncing…", true);
+          if (window.__fisccSyncError) window.__fisccSyncError(false);
           const userRef = collection(db, "users", user.uid, "expenses");
           const snap = await getDocs(userRef);
           const cloudItems = [];
@@ -3986,7 +4416,12 @@
           }
         } catch (err) {
           console.warn("Pull cloud data error", err);
-          updateSyncStatus(navigator.onLine ? "Cloud Synced" : "Offline", navigator.onLine);
+          if (navigator.onLine) {
+            updateSyncStatus("Sync issue", false);
+            if (window.__fisccSyncError) window.__fisccSyncError(true, () => pullCloudData(user));
+          } else {
+            updateSyncStatus("Offline", false);
+          }
         }
       }
 
