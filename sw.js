@@ -1,5 +1,5 @@
-/* Fiscc service worker v4.4.2: caches the app shell so the app opens offline. */
-const VERSION = "fiscc-v4.4.2";
+/* Fiscc service worker v4.4.3: caches the app shell so the app opens offline. */
+const VERSION = "fiscc-v4.4.3";
 const SHELL = [
   "./", "index.html", "manifest.json", "Logo.png",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"
