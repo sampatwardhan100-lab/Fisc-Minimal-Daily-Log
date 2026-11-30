@@ -47,7 +47,7 @@
   <!-- Embedded Web App Manifest for Android APK / TWA -->
   <link rel="manifest" href="manifest.json">
 
-  <title>Fiscc Money Logs v4.4.0 beta</title>
+  <title>Fiscc Money Logs v4.4.1 beta</title>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -773,6 +773,15 @@
             </div>
           </section>
 
+          <section id="recover-card" class="fiscc-card p-4 hidden" role="alert" aria-label="Backup found" style="border-color: var(--warning)">
+            <h3 class="font-semibold" style="font-size:18px">Your ledger is empty, but a backup was found</h3>
+            <p id="recover-text" class="text-sm mt-1" style="color: var(--ink-muted)"></p>
+            <div class="flex flex-wrap gap-2 mt-3">
+              <button type="button" id="btn-recover" class="btn-primary" style="min-height:48px">Restore it</button>
+              <button type="button" id="btn-recover-dismiss" class="btn-ghost" style="min-height:48px">Start fresh</button>
+            </div>
+          </section>
+
           <section id="welcome-card" class="fiscc-card p-4 hidden" aria-label="Get started">
             <h3 class="font-semibold" style="font-size:18px">Welcome to Fiscc 👋</h3>
             <ol class="text-sm mt-2 space-y-1" style="color: var(--ink-muted); padding-left: 18px; list-style: decimal">
@@ -1494,7 +1503,7 @@
               </span>
             </div>
             <p style="color: var(--text-muted);">
-              v4.4.0 beta: safe-to-spend, category budgets, recurring bills, weekly review and a hashed PIN. Message decoding is unchanged from v3.8.</p>
+              v4.4.1 beta: safe-to-spend, category budgets, recurring bills, weekly review and a hashed PIN. Message decoding is unchanged from v3.8.</p>
           </div>
         </div>
       </div>
@@ -2049,6 +2058,7 @@
     function saveRollingSnapshot(label = "Auto") {
       try {
         const snapshots = getRollingSnapshots();
+        if (label === "Auto" && (!S.items.length || (snapshots[0] && Date.now() - snapshots[0].timestamp < 15 * 60 * 1000 && snapshots[0].itemCount === S.items.length))) return;
         const newSnapshot = {
           id: "snap_" + Date.now(),
           timestamp: Date.now(),
@@ -2060,7 +2070,9 @@
 
         // Keep last 5 snapshots
         snapshots.unshift(newSnapshot);
-        const trimmed = snapshots.slice(0, 5);
+        let trimmed = snapshots.slice(0, 8);
+        const biggest = snapshots.slice(8).sort((a, b) => b.itemCount - a.itemCount)[0];
+        if (biggest && biggest.itemCount > 0) trimmed.push(biggest);
         localStorage.setItem("fiscc_rolling_backups", JSON.stringify(trimmed));
         S.lastBackupTimestamp = Date.now();
         updateBackupStatusDisplay();
@@ -5074,6 +5086,7 @@
       document.querySelectorAll(".modal-box").forEach(b => { if (!b.querySelector(".sheet-grab")) { const g = document.createElement("div"); g.className = "sheet-grab"; g.setAttribute("aria-hidden", "true"); b.insertBefore(g, b.firstChild); } });
       initGestures();
       initFeatures2();
+      initSafety();
       renderFrequent();
       const addBtn = document.querySelector(".open-add");
       document.querySelectorAll(".open-add").forEach(b => b.addEventListener("click", renderFrequent));
@@ -5271,6 +5284,64 @@
       migratePin();
     }
 
+
+    // =========================================================================
+    // v4.4.1: data safety - persistent storage, IndexedDB mirror, recovery card
+    // =========================================================================
+    const IDB = { db: null };
+    function idbOpen() {
+      return new Promise((res, rej) => {
+        if (!window.indexedDB) return rej(new Error("no idb"));
+        const r = indexedDB.open("fiscc-safety", 1);
+        r.onupgradeneeded = () => r.result.createObjectStore("kv");
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      });
+    }
+    async function idbPut(key, val) { try { IDB.db = IDB.db || await idbOpen(); await new Promise((res, rej) => { const tx = IDB.db.transaction("kv", "readwrite"); tx.objectStore("kv").put(val, key); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); } catch (e) {} }
+    async function idbGet(key) { try { IDB.db = IDB.db || await idbOpen(); return await new Promise((res, rej) => { const q = IDB.db.transaction("kv").objectStore("kv").get(key); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); } catch (e) { return null; } }
+
+    function mirrorToIdb() {
+      if (!S.items.length) return;   // never overwrite the mirror with an empty ledger
+      idbPut("ledger", { at: Date.now(), count: S.items.length, state: JSON.parse(JSON.stringify(S)) });
+    }
+
+    async function findRecovery() {
+      const found = [];
+      const m = await idbGet("ledger");
+      if (m && m.state && Array.isArray(m.state.items) && m.state.items.length) found.push({ label: "automatic mirror", at: m.at, count: m.state.items.length, state: m.state });
+      try { getRollingSnapshots().forEach(s => { if (s.itemCount > 0 && s.data) found.push({ label: s.label + " snapshot", at: s.timestamp, count: s.itemCount, state: s.data }); }); } catch (e) {}
+      found.sort((a, b) => b.count - a.count || b.at - a.at);
+      return found[0] || null;
+    }
+
+    async function checkRecovery() {
+      const card = $("recover-card");
+      if (!card || S.items.length) { if (card) card.classList.add("hidden"); return; }
+      const best = await findRecovery();
+      if (!best) return;
+      $("recover-text").textContent = `Found ${best.count} entries from ${new Date(best.at).toLocaleString()} (${best.label}).`;
+      card.classList.remove("hidden");
+      $("btn-recover").onclick = () => {
+        S = normalizeState(best.state);
+        saveStorage(false);
+        applyTheme(S.theme || "obsidian");
+        render();
+        card.classList.add("hidden");
+        showToast(`Restored ${best.count} entries`);
+        if (window.cloudSyncTrigger) window.cloudSyncTrigger();
+      };
+      $("btn-recover-dismiss").onclick = () => card.classList.add("hidden");
+    }
+
+    function initSafety() {
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+      const baseSave = saveStorage;
+      saveStorage = function (...a) { baseSave.apply(this, a); mirrorToIdb(); };
+      mirrorToIdb();
+      checkRecovery();
+    }
+
     loadStorage();
     initListeners();
     initSmsUi();
@@ -5411,26 +5482,31 @@
           const cloudItems = [];
           snap.forEach(d => cloudItems.push({ id: d.id, ...d.data() }));
 
+          const manualPull = !!window.__manualPull; window.__manualPull = false;
           if (cloudItems.length > 0) {
             // Check if there are local-only entries that were added before signing in
             const cloudIdSet = new Set(cloudItems.map(i => String(i.id)));
             const localOnly = S.items.filter(local => !cloudIdSet.has(String(local.id)));
 
-            // Always display Cloud Items first!
-            S.items = cloudItems;
+            const localIdSet = new Set(S.items.map(i => String(i.id)));
+            const newFromCloud = cloudItems.filter(i => !localIdSet.has(String(i.id))).length;
+            if (localOnly.length > 0) {
+              const ls = getRollingSnapshots()[0];
+              if (!ls || Date.now() - ls.timestamp > 600000) saveRollingSnapshot("Pre-Sync");
+            }
+            S.items = cloudItems.concat(localOnly);
             saveStorage(false);
             render();
             updateSyncStatus("Cloud Synced", true);
-            showToast(`Loaded ${cloudItems.length} entries from Cloud`);
-
-            // If local un-synced entries exist, display non-blocking banner
             if (localOnly.length > 0) {
-              cachedLocalPreSignIn = localOnly;
-              $("reconcile-banner-msg").textContent = `Showing all ${cloudItems.length} cloud records. You also have ${localOnly.length} local entry(ies) added before signing in.`;
-              $("reconcile-banner").classList.remove("hidden");
-            } else {
-              $("reconcile-banner").classList.add("hidden");
+              try { await window.cloudSyncAdd(localOnly); } catch (e) {}
+              showToast(`Kept ${localOnly.length} local ${localOnly.length === 1 ? "entry" : "entries"} and synced ${localOnly.length === 1 ? "it" : "them"} to the cloud`);
+            } else if (manualPull) {
+              showToast(`Cloud is up to date · ${cloudItems.length} entries`);
+            } else if (newFromCloud > 0) {
+              showToast(`Synced ${newFromCloud} new ${newFromCloud === 1 ? "entry" : "entries"}`);
             }
+            $("reconcile-banner").classList.add("hidden");
           } else if (S.items.length > 0) {
             // Cloud has 0 items but local has items -> upload them
             await window.cloudSyncAdd(S.items);
@@ -5481,12 +5557,14 @@
 
       // Header Force Pull Button & Pill click
       $("btn-force-pull-cloud").onclick = () => {
+        window.__manualPull = true;
         if (auth.currentUser) pullCloudData(auth.currentUser);
         else showToast("Please sign in first");
       };
 
       $("sync-status-pill").onclick = () => {
         if (auth.currentUser) {
+          window.__manualPull = true;
           pullCloudData(auth.currentUser);
         } else {
           $("btn-open-auth").click();
@@ -5503,11 +5581,15 @@
 
           if (cloudItems.length > 0) {
             // If banner is not currently open, update live
-            if ($("reconcile-banner").classList.contains("hidden")) {
-              S.items = cloudItems;
-              saveStorage(false);
-              render();
+            const cids = new Set(cloudItems.map(i => String(i.id)));
+            const lo = S.items.filter(l => !cids.has(String(l.id)));
+            if (lo.length > 0) {
+              const ls = getRollingSnapshots()[0];
+              if (!ls || Date.now() - ls.timestamp > 600000) saveRollingSnapshot("Pre-Sync");
             }
+            S.items = cloudItems.concat(lo);
+            saveStorage(false);
+            render();
           }
         }, err => {
           console.warn("Snapshot error", err);
