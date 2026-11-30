@@ -47,7 +47,7 @@
   <!-- Embedded Web App Manifest for Android APK / TWA -->
   <link rel="manifest" href="manifest.json">
 
-  <title>Fiscc Money Logs v4.4.1 beta</title>
+  <title>Fiscc Money Logs v4.4.2 beta</title>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -1503,7 +1503,7 @@
               </span>
             </div>
             <p style="color: var(--text-muted);">
-              v4.4.1 beta: safe-to-spend, category budgets, recurring bills, weekly review and a hashed PIN. Message decoding is unchanged from v3.8.</p>
+              v4.4.2 beta: safe-to-spend, category budgets, recurring bills, weekly review and a hashed PIN. Message decoding is unchanged from v3.8.</p>
           </div>
         </div>
       </div>
@@ -5051,6 +5051,13 @@
     function initFeatures() {
       const baseRender = render;
       render = function (q) {
+        S.items.forEach(i => {
+          if (!i.category) i.category = i.type === "income" ? "Income" : "Other";
+          if (!i.type) i.type = "expense";
+          if (typeof i.amount !== "number") i.amount = Number(i.amount) || 0;
+          if (!i.description) i.description = i.category;
+          if (!i.date || !/^\d{4}-\d{2}-\d{2}/.test(i.date)) i.date = iso(new Date(i.createdAt || Date.now()));
+        });
         const ids = new Set(S.items.map(i => String(i.id)));
         if (knownIds && ids.size > knownIds.size) {
           const fresh = S.items.filter(i => !knownIds.has(String(i.id))).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))[0];
@@ -5077,9 +5084,10 @@
       });
       $("btn-save-settings").addEventListener("click", () => {
         S.settings.enableSavings = sv.checked;
-        S.settings.savingsGoal = parseFloat($("setting-savings-goal").value) || 0;
+        const newGoal = parseFloat($("setting-savings-goal").value) || 0;
+        if (newGoal !== S.settings.savingsGoal) S.settings.savingsCelebrated = "";
+        S.settings.savingsGoal = newGoal;
         if (S.settings.enableSavings && !S.settings.savingsGoal) S.settings.enableSavings = false;
-        S.settings.savingsCelebrated = "";
         saveStorage();
         render();
       });
