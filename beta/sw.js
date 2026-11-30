@@ -1,11 +1,11 @@
 /* Fiscc service worker v4.0.1: caches the app shell so the app opens offline. */
-const VERSION = "fiscc-beta-v4.1.0";
+const VERSION = "fiscc-beta-v4.2.0";
 const SHELL = [
   "./", "index.html", "manifest.json", "Logo.png",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"
 ];
 // Third-party static code the page needs to render and sync (never cache API calls).
-const CDN_HOSTS = ["cdn.tailwindcss.com", "www.gstatic.com", "fonts.googleapis.com", "fonts.gstatic.com"];
+const CDN_HOSTS = ["cdn.tailwindcss.com", "www.gstatic.com"];
 
 self.addEventListener("install", e => {
   e.waitUntil(

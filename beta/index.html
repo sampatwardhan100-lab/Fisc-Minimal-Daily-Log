@@ -47,15 +47,10 @@
   <!-- Embedded Web App Manifest for Android APK / TWA -->
   <link rel="manifest" href="manifest.json">
 
-  <title>Fiscc Money Logs v4.1.0 beta</title>
+  <title>Fiscc Money Logs v4.2.0 beta</title>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- Google Fonts: Inter, Newsreader & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
 
   <script>
     tailwind.config = {
@@ -81,9 +76,7 @@
       color-scheme: dark;
       --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px; --s8: 32px;
       --r1: 8px; --r2: 12px; --r3: 20px; --r-pill: 999px;
-      --font: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, system-ui, sans-serif;
-      --serif: "Newsreader", ui-serif, "New York", "Iowan Old Style", Georgia, "Times New Roman", serif;
-      --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, system-ui, sans-serif;
       --nav-h: 64px;
       --appbar-h: 56px;
       --vv-h: 100dvh;
@@ -180,24 +173,15 @@
       overflow-x: hidden;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
-    input, select, textarea, button { font-family: inherit; }
-    .font-serif { font-family: var(--serif) !important; }
-    .font-mono { font-family: var(--mono) !important; }
-    .font-mono, #total-spend-display, .num { font-variant-numeric: tabular-nums; }
-    .uppercase, .micro { font-family: var(--mono); }
-    .micro { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); font-weight: 500; }
-    .wordmark { font-family: var(--serif); font-size: 21px; line-height: 1.05; letter-spacing: -0.01em; white-space: nowrap; }
-    .wordmark b { font-weight: 600; }
-    .wordmark span { font-weight: 300; color: var(--ink-muted); }
-    .appbar-sub { font-family: var(--mono); font-size: 12px; color: var(--ink-muted); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    #expense-omni-input { font-family: var(--mono) !important; line-height: 1.55; }
-    .quote { font-family: var(--serif); font-style: italic; color: var(--ink-muted); text-align: center; font-size: 13px; padding: var(--s6) var(--s4) var(--s2); }
+    .font-sans, .font-serif, .font-mono, input, select, textarea, button { font-family: var(--font) !important; }
+    .font-mono, #total-spend-display, .num { font-variant-numeric: tabular-nums; letter-spacing: 0; }
+    h1, h2, h3 { font-family: var(--font) !important; }
     /* Nothing below 12px */
     .text-\[10px\], .text-\[11px\] { font-size: 12px !important; line-height: 1.35 !important; }
     .text-xs { font-size: 13px !important; line-height: 1.4 !important; }
     .text-sm { font-size: 15px !important; }
-    .uppercase { letter-spacing: 0.08em !important; }
-    .tracking-widest { letter-spacing: 0.1em !important; }
+    .uppercase { letter-spacing: 0.04em !important; }
+    .tracking-widest { letter-spacing: 0.06em !important; }
 
     /* Old hard-coded Tailwind colours follow the tokens (contrast safe in both themes) */
     .text-teal-400, .text-teal-300, .text-sky-400, .text-emerald-300 { color: var(--accent-ink) !important; }
@@ -282,10 +266,9 @@
     /* ---------- Cards and list rows ---------- */
     .fiscc-card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--r3); box-shadow: none; transition: none;
+      border-radius: var(--r2); box-shadow: none; transition: none;
     }
     .hero { background: var(--glass-glow), var(--surface); }
-    .rows { border-radius: var(--r3); }
     .rows { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r2); overflow: hidden; }
     .rows > * + * { border-top: 1px solid var(--border); }
     .row {
@@ -305,16 +288,18 @@
     .row-static { cursor: default; }
     .group-title { font-size: 13px; font-weight: 600; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.06em; margin: var(--s6) var(--s2) var(--s2); }
 
-    /* Segmented control */
-    .seg { display: flex; padding: 4px; gap: 4px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-pill); }
-    .seg button {
-      flex: 1; min-height: 48px; border-radius: var(--r-pill); border: 0; background: transparent;
-      color: var(--ink-muted); font-size: 15px; font-weight: 500; padding: 0 12px;
+    /* Day groups in the ledger */
+    .day-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2);
+      padding: 10px var(--s4); background: var(--surface-2); color: var(--ink-muted);
+      font-size: 13px; font-weight: 600; letter-spacing: 0.02em;
     }
-    .seg button[aria-pressed="true"], .seg button.active {
-      background: var(--accent-soft); color: var(--accent-ink); font-weight: 700;
-      box-shadow: inset 0 0 0 1px var(--accent);
-    }
+    /* Live preview of what Quick Add will save */
+    #live-preview .rows { margin-top: var(--s3); }
+    #live-preview .row { min-height: 56px; cursor: default; }
+    #live-preview .row:active { background: transparent; }
+    .pv-chip { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: var(--r-pill); background: var(--accent-soft); color: var(--accent-ink); margin-right: 4px; }
+    .pv-more { padding: 10px var(--s4); font-size: 13px; color: var(--ink-muted); }
 
     /* Palette picker */
     .pal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s2); }
@@ -327,6 +312,17 @@
     .pal-grid .sw i { position: absolute; right: -2px; bottom: -2px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--surface-2); }
     .pal-grid .tick { margin-left: auto; opacity: 0; font-weight: 700; color: var(--accent-ink); }
     .pal-grid button[aria-pressed="true"] .tick { opacity: 1; }
+
+    /* Segmented control */
+    .seg { display: flex; padding: 4px; gap: 4px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-pill); }
+    .seg button {
+      flex: 1; min-height: 48px; border-radius: var(--r-pill); border: 0; background: transparent;
+      color: var(--ink-muted); font-size: 15px; font-weight: 500; padding: 0 12px;
+    }
+    .seg button[aria-pressed="true"], .seg button.active {
+      background: var(--accent-soft); color: var(--accent-ink); font-weight: 700;
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
 
     /* Banners */
     .banner {
@@ -385,19 +381,28 @@
     #nav .tab svg { width: 24px; height: 24px; }
     #nav .tab[aria-current="page"] { background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; }
 
-    #fab {
-      position: fixed; z-index: 45;
-      right: max(var(--s4), calc((100vw - var(--rail) - 640px) / 2 + var(--s4)));
-      bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + var(--s4));
-      width: 60px; height: 60px; min-width: 60px; min-height: 60px; border-radius: 20px;
-      background: var(--accent); color: var(--on-accent); border: 1px solid var(--accent-ink);
-      display: inline-flex; align-items: center; justify-content: center;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    #quickbar {
+      position: fixed; z-index: 45; left: var(--rail); right: 0; margin: 0 auto;
+      width: min(608px, calc(100vw - var(--rail) - 32px));
+      bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + var(--s3));
+      height: 56px; min-height: 56px; padding: 0 var(--s2) 0 var(--s2);
+      display: flex; align-items: center; gap: var(--s3); text-align: left;
+      background: var(--surface); color: var(--ink-muted);
+      border: 1px solid var(--border-strong); border-radius: var(--r-pill);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.30);
       transition: transform 0.18s ease, opacity 0.18s ease;
     }
-    #fab svg { width: 28px; height: 28px; }
-    body:not([data-tab="ledger"]) #fab { opacity: 0; pointer-events: none; transform: scale(0.8); }
-    body.sheet-open #fab { opacity: 0; pointer-events: none; }
+    #quickbar .qb-plus {
+      width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%;
+      background: var(--accent); color: var(--on-accent);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    #quickbar .qb-plus svg { width: 22px; height: 22px; }
+    #quickbar .qb-text { flex: 1; min-width: 0; font-size: 16px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #quickbar .qb-text small { color: var(--ink-muted); font-size: 14px; }
+    #quickbar .qb-mic { font-size: 20px; width: 40px; text-align: center; }
+    body[data-tab="trends"] #quickbar, body[data-tab="more"] #quickbar { opacity: 0; pointer-events: none; transform: translateY(12px); }
+    body.sheet-open #quickbar { opacity: 0; pointer-events: none; }
 
     @media (min-width: 768px) {
       #content { padding-top: var(--s6); }
@@ -415,8 +420,8 @@
       #nav .tab { flex: none; width: 80px; max-width: none; min-height: 64px; }
       #shell { grid-column: 2; grid-row: 1; }
       #content { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
-      #fab { bottom: calc(env(safe-area-inset-bottom) + var(--s6)); }
-      #toast { bottom: calc(env(safe-area-inset-bottom) + var(--s6)) !important; }
+      #quickbar { bottom: calc(env(safe-area-inset-bottom) + var(--s6)); }
+      #toast, body[data-tab] #toast { bottom: calc(env(safe-area-inset-bottom) + 96px) !important; }
     }
 
     /* ---------- Bottom sheets ---------- */
@@ -456,7 +461,7 @@
       position: fixed; left: 50%; right: auto; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + var(--s4));
       transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
       background: var(--toast-bg); color: var(--toast-ink);
-      border: 0; border-radius: var(--r-pill); padding: 0 var(--s4); min-height: 48px; max-width: min(92vw, 560px);
+      border: 0; border-radius: var(--r-pill); padding: 0 var(--s4); min-height: 48px; width: max-content; max-width: min(92vw, 560px);
       font-size: 15px; font-weight: 500; display: flex; align-items: center; gap: var(--s2);
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4); z-index: 1100;
       transition: transform 0.18s ease, opacity 0.18s ease;
@@ -465,7 +470,8 @@
     #toast button { color: var(--toast-ink) !important; background: transparent; border: 0; font-weight: 700; text-decoration: underline; margin-left: var(--s2); }
     #toast span.w-2 { background: var(--accent-ink) !important; }
     html[data-theme="dark"] #toast span.w-2 { background: var(--accent) !important; }
-    body.sheet-open #toast { bottom: calc(env(safe-area-inset-bottom) + var(--s4)); }
+    body[data-tab="home"] #toast, body[data-tab="ledger"] #toast { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 84px); }
+    body.sheet-open #toast { bottom: calc(env(safe-area-inset-bottom) + var(--s4)) !important; }
 
     /* Lock screen */
     #app-lock-screen {
@@ -495,7 +501,6 @@
     .fiscc-logo-symbol { width: 32px; height: 36px; display: inline-block; flex-shrink: 0; }
 
     #sync-status-pill { padding: 0 12px !important; font-size: 13px !important; border-radius: var(--r-pill) !important; border: 1px solid var(--border-strong) !important; background: var(--surface) !important; color: var(--ink) !important; max-width: 46vw; }
-    @media (max-width: 400px) { #sync-status-text { max-width: 72px; } #sync-status-pill { max-width: 40vw; } }
     #sync-status-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #six-months-bars-container > div { min-width: 44px; }
 
@@ -569,7 +574,6 @@
   <div id="app">
     <div id="shell">
       <!-- Top app bar -->
-      <!-- Top app bar -->
       <header id="appbar">
         <div class="bar">
           <div class="flex items-center gap-3 min-w-0">
@@ -583,18 +587,18 @@
               <circle cx="45" cy="65" r="3.5" fill="currentColor" style="color: var(--accent-ink);"/>
               <path d="M52 65H68M68 65L62 60M68 65L62 70" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-ink);"/>
             </svg>
-            <div class="min-w-0">
-              <h1 id="appbar-title" class="wordmark"><b>Fiscc</b><span>: Money Logs</span></h1>
-              <p class="appbar-sub">v4.1 beta · <span id="header-backup-status">Safe: Active</span></p>
-            </div>
+            <h1 id="appbar-title" class="text-base font-bold tracking-tight truncate" style="font-size:18px !important">Fiscc</h1>
           </div>
-          <button id="sync-status-pill" type="button" class="flex items-center gap-2 border" aria-label="Sync status. Tap to refresh from the cloud">
+          <div class="flex items-center gap-2">
+            <button id="sync-status-pill" type="button" class="flex items-center gap-2 border" aria-label="Sync status. Tap to refresh from the cloud">
               <span class="relative flex h-2 w-2" aria-hidden="true">
                 <span id="sync-pulse" class="pulse-glow absolute inline-flex h-full w-full rounded-full opacity-75" style="background: var(--accent-ink);"></span>
                 <span id="sync-dot" class="relative inline-flex rounded-full h-2 w-2" style="background: var(--accent-ink);"></span>
               </span>
               <span id="sync-status-text">Connecting…</span>
             </button>
+            <button id="btn-quick-lock" type="button" class="hidden items-center justify-center icon-btn" aria-label="Lock app now"><span aria-hidden="true">🔒</span></button>
+          </div>
         </div>
       </header>
 
@@ -610,56 +614,7 @@
           <button type="button" id="btn-sync-retry" class="btn-ghost">Retry</button>
         </div>
 
-
-        <!-- ============ HOME: the original single-flow daily log ============ -->
-        <section id="view-home" class="view active stack" aria-label="Home">
-          <div id="reconcile-banner" class="hidden p-4 rounded-xl border" style="background: var(--surface); border-color: var(--warning);">
-            <div class="flex flex-col gap-3">
-              <div class="flex items-start gap-3">
-                <span class="text-xl" aria-hidden="true">⚠️</span>
-                <div>
-                  <b class="block" style="color: var(--warning)">Local entries found before sign-in</b>
-                  <span id="reconcile-banner-msg" class="text-xs" style="color: var(--ink-muted)">Showing all server data now. Choose what to do with your local entries:</span>
-                </div>
-              </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <button type="button" id="btn-banner-merge" class="btn-primary">➕ Add local to cloud</button>
-                <button type="button" id="btn-banner-discard" class="btn-ghost" title="Keep only cloud data">Keep cloud only</button>
-              </div>
-            </div>
-          </div>
-
-        <section id="composer-card" class="fiscc-card hero p-4" aria-label="Add an entry">
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <label for="expense-omni-input" class="micro flex items-center gap-2"><span class="w-2 h-2 rounded-full pulse-glow" style="background: var(--accent-ink)" aria-hidden="true"></span>Smart natural omniparser</label>
-            <button id="clear-input-btn" type="button" class="pill-btn">Clear</button>
-          </div>
-          <textarea
-            id="expense-omni-input"
-            rows="4"
-            enterkeyhint="enter"
-            autocomplete="off"
-            autocapitalize="sentences"
-            placeholder="e.g. Spent Rs 601 on 1st Nov on Patrol via UPI, Salary 75000 yesterday, lent 500 to Rahul, or paste a bank SMS"
-            class="w-full resize-none"
-          ></textarea>
-          <div id="live-parse-badge" class="mt-2 text-xs font-medium px-3 py-2 rounded-xl border hidden items-center gap-2" style="background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent-ink);">
-            <span aria-hidden="true">✓</span>
-            <span id="live-parse-text">Ready</span>
-          </div>
-          <p class="field-help">Several at once works: separate with commas or new lines.</p>
-          <div class="flex flex-wrap gap-2 mt-3">
-            <button type="button" id="btn-voice-dictate" class="pill-btn" aria-label="Speak your expense">🎤 Speak</button>
-            <button id="btn-open-sms" type="button" class="pill-btn">📋 Paste message</button>
-            <button id="scan-receipt-btn" type="button" class="pill-btn">📷 Scan</button>
-          </div>
-          <button id="btn-add-expense" type="button" class="btn-primary w-full mt-3" data-saves style="min-height:52px"><span>＋ Add</span></button>
-          <div class="mt-4 pt-3 border-t" style="border-color: var(--border)">
-            <p class="micro mb-2">Quick categories</p>
-            <div id="category-pills-container" class="category-scroll flex items-center overflow-x-auto pb-1"></div>
-          </div>
-        </section>
-
+        <!-- Month switcher (Home, Ledger, Trends) -->
         <div id="monthbar">
           <button id="prev-month-btn" type="button" class="icon-btn" aria-label="Previous month">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7" /></svg>
@@ -677,10 +632,29 @@
             <option value="AED">AED</option>
           </select>
         </div>
+
+        <!-- ============ HOME ============ -->
+        <section id="view-home" class="view active stack" aria-label="Home">
+          <div id="reconcile-banner" class="hidden p-4 rounded-xl border" style="background: var(--surface); border-color: var(--warning);">
+            <div class="flex flex-col gap-3">
+              <div class="flex items-start gap-3">
+                <span class="text-xl" aria-hidden="true">⚠️</span>
+                <div>
+                  <b class="block" style="color: var(--warning)">Local entries found before sign-in</b>
+                  <span id="reconcile-banner-msg" class="text-xs" style="color: var(--ink-muted)">Showing all server data now. Choose what to do with your local entries:</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btn-banner-merge" class="btn-primary">➕ Add local to cloud</button>
+                <button type="button" id="btn-banner-discard" class="btn-ghost" title="Keep only cloud data">Keep cloud only</button>
+              </div>
+            </div>
+          </div>
+
           <section class="fiscc-card hero p-4 relative overflow-hidden" aria-label="This month">
             <div id="main-metrics-col">
-              <p class="micro">Total monthly spend</p>
-              <h2 id="total-spend-display" class="font-serif font-medium tracking-tight num" style="font-size: clamp(34px, 11vw, 48px); line-height: 1.1;">0.00</h2>
+              <p class="text-xs uppercase font-semibold" style="color: var(--ink-muted)">Total monthly spend</p>
+              <h2 id="total-spend-display" class="font-semibold tracking-tight num" style="font-size: clamp(34px, 11vw, 48px); line-height: 1.1;">0.00</h2>
               <div class="flex items-center flex-wrap gap-2 mt-3">
                 <div id="yoy-badge" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium border" style="background: var(--surface-2); border-color: var(--border); color: var(--ink-muted);">
                   <span>📊 Comparing YoY…</span>
@@ -709,31 +683,35 @@
 
             <div id="balance-grid" class="grid grid-cols-2 gap-2 mt-4 pt-4 border-t" style="border-color: var(--border); display: none;">
               <div class="p-3 rounded-xl text-center border" style="background: var(--surface-2); border-color: var(--border)">
-                <span class="block micro" style="color: var(--ink-muted)">Income (+)</span>
+                <span class="block text-xs uppercase font-semibold" style="color: var(--ink-muted)">Income (+)</span>
                 <b id="stat-income" class="block mt-1 num text-emerald-400" style="font-size:16px">0</b>
               </div>
               <div class="p-3 rounded-xl text-center border" style="background: var(--surface-2); border-color: var(--border)">
-                <span class="block micro" style="color: var(--ink-muted)">Spends (−)</span>
+                <span class="block text-xs uppercase font-semibold" style="color: var(--ink-muted)">Spends (−)</span>
                 <b id="stat-expense" class="block mt-1 num" style="font-size:16px; color: var(--ink)">0</b>
               </div>
               <div class="p-3 rounded-xl text-center border" style="background: var(--surface-2); border-color: var(--border)">
-                <span class="block micro" style="color: var(--ink-muted)">Net cashflow</span>
+                <span class="block text-xs uppercase font-semibold" style="color: var(--ink-muted)">Net cashflow</span>
                 <b id="stat-balance" class="block mt-1 num" style="font-size:16px">0</b>
               </div>
               <div class="p-3 rounded-xl text-center border" style="background: var(--surface-2); border-color: var(--border)">
-                <span class="block micro" style="color: var(--ink-muted)">Savings rate</span>
+                <span class="block text-xs uppercase font-semibold" style="color: var(--ink-muted)">Savings rate</span>
                 <b id="stat-savings-rate" class="block mt-1 num text-teal-400" style="font-size:16px">0%</b>
               </div>
             </div>
-            <div class="mt-4 pt-4 border-t" style="border-color: var(--border)">
-              <p class="micro mb-3">Spending by category</p>
-              <div id="category-breakdown-box" class="space-y-2"></div>
+          </section>
+
+          <section id="dues-reminders-card" class="fiscc-card p-4" style="display: none;" aria-label="Dues and EMIs">
+            <div class="flex items-center justify-between mb-2 gap-2">
+              <h3 class="text-xs uppercase font-semibold" style="color: var(--warning)">⚡ Dues, loans &amp; EMIs</h3>
+              <span class="text-xs" style="color: var(--ink-muted)">Money lent</span>
             </div>
+            <div id="dues-list" class="divide-y" style="border-color: var(--border)"></div>
           </section>
 
           <section aria-label="Latest entries">
             <div class="flex items-center justify-between mb-2 px-1">
-              <h3 class="micro">Latest entries</h3>
+              <h3 class="text-xs uppercase font-semibold" style="color: var(--ink-muted)">Latest entries</h3>
               <button type="button" id="btn-see-all" class="btn-ghost" style="min-height:48px">See all</button>
             </div>
             <div class="skel-wrap rows" aria-hidden="true">
@@ -745,40 +723,15 @@
               <div class="ic" aria-hidden="true">🧾</div>
               <b>Nothing logged this month</b>
               <p>Type what you spent, or paste a bank message.</p>
-              <button type="button" class="btn-primary open-add" style="min-height:48px">Add an entry</button>
+              <button type="button" class="btn-primary open-add" style="min-height:48px">Add entry</button>
             </div>
           </section>
-
-          <section id="dues-reminders-card" class="fiscc-card p-4" style="display: none;" aria-label="Dues and EMIs">
-            <div class="flex items-center justify-between mb-2 gap-2">
-              <h3 class="micro" style="color: var(--warning)">⚡ Reminders: dues, loans &amp; EMIs</h3>
-              <span class="text-xs" style="color: var(--ink-muted)">Money lent</span>
-            </div>
-            <div id="dues-list" class="divide-y" style="border-color: var(--border)"></div>
-          </section>
-
-          <section class="fiscc-card p-4" aria-label="Trend analysis">
-            <div class="flex items-center justify-between mb-2 gap-2">
-              <div>
-                <p class="micro">Trend analysis</p>
-                <p class="font-serif font-medium" style="font-size:18px">Last 6 Months Trajectory</p>
-              </div>
-              <div class="flex items-center gap-2 text-xs" style="color: var(--ink-muted)">
-                <span class="w-3 h-3 rounded-sm" style="background: var(--accent)" aria-hidden="true"></span> Selected month
-              </div>
-            </div>
-            <div class="relative w-full h-48 pt-4 pb-2">
-              <div id="six-months-bars-container" class="h-full flex items-end justify-between gap-2 relative z-10"></div>
-            </div>
-          </section>
-
-          <p class="quote">“Fiscc • Architectural Minimalist Finance System • Standalone APK &amp; Backup Vault”</p>
         </section>
 
         <!-- ============ LEDGER ============ -->
         <section id="view-ledger" class="view stack" aria-label="Ledger">
           <div class="flex items-center justify-between gap-2 px-1">
-            <div><p class="micro">Ledger</p><h2 class="font-serif font-medium" style="font-size:22px">This Month’s Statement</h2></div>
+            <h2 class="font-semibold" style="font-size:20px">Ledger</h2>
             <span id="ledger-badge-count" class="px-3 py-1 rounded-full text-xs border" style="background: var(--surface-2); border-color: var(--border); color: var(--ink-muted)">0 entries</span>
           </div>
 
@@ -817,8 +770,32 @@
           </div>
         </section>
 
+        <!-- ============ TRENDS ============ -->
+        <section id="view-trends" class="view stack" aria-label="Trends">
+          <h2 class="font-semibold px-1" style="font-size:20px">Trends</h2>
+          <section class="fiscc-card p-4">
+            <h3 class="text-xs uppercase font-semibold mb-3" style="color: var(--ink-muted)">Spending by category</h3>
+            <div id="category-breakdown-box" class="space-y-2"></div>
+          </section>
+          <section class="fiscc-card p-4">
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <h3 class="text-xs uppercase font-semibold" style="color: var(--ink-muted)">Last 6 months</h3>
+                <p class="font-semibold" style="font-size:16px">Monthly spend</p>
+              </div>
+              <div class="flex items-center gap-2 text-xs" style="color: var(--ink-muted)">
+                <span class="w-3 h-3 rounded-sm" style="background: var(--accent)" aria-hidden="true"></span> Selected month
+              </div>
+            </div>
+            <div class="relative w-full h-48 pt-4 pb-2">
+              <div id="six-months-bars-container" class="h-full flex items-end justify-between gap-2 relative z-10"></div>
+            </div>
+          </section>
+        </section>
+
+        <!-- ============ MORE ============ -->
         <section id="view-more" class="view" aria-label="More">
-          <h2 class="font-serif font-medium px-1" style="font-size:22px">More</h2>
+          <h2 class="font-semibold px-1" style="font-size:20px">More</h2>
 
           <h3 class="group-title">Account</h3>
           <div class="rows">
@@ -837,7 +814,7 @@
 
           <h3 class="group-title">Appearance</h3>
           <div class="fiscc-card p-3">
-            <div class="pal-grid theme-seg" role="group" aria-label="Palette">
+            <div class="pal-grid theme-seg" role="group" aria-label="Theme">
               <button type="button" data-th="auto" aria-pressed="false"><span class="sw" style="background:linear-gradient(90deg,#07090e 50%,#f8f8fa 50%)"><i style="background:#5fd6d1"></i></span><span>Auto</span><span class="tick" aria-hidden="true">✓</span></button>
               <button type="button" data-th="obsidian" aria-pressed="false"><span class="sw" style="background:#07090e"><i style="background:#006466"></i></span><span>Obsidian</span><span class="tick" aria-hidden="true">✓</span></button>
               <button type="button" data-th="slate" aria-pressed="false"><span class="sw" style="background:#0b101b"><i style="background:#38bdf8"></i></span><span>Slate</span><span class="tick" aria-hidden="true">✓</span></button>
@@ -854,9 +831,14 @@
               <span class="row-main"><span class="row-title">Paste a bank message</span><span class="row-sub">Decode SMS / iMessage alerts</span></span>
               <svg class="row-chev" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </button>
+            <button id="scan-receipt-btn" type="button" class="row">
+              <span class="row-ic" aria-hidden="true">📷</span>
+              <span class="row-main"><span class="row-title">Scan receipt</span><span class="row-sub">Simulated for now</span></span>
+              <svg class="row-chev" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
             <button id="btn-open-backup-vault" type="button" class="row">
               <span class="row-ic" aria-hidden="true">💾</span>
-              <span class="row-main"><span class="row-title">Backup vault</span><span class="row-sub">Download, restore and snapshots</span></span>
+              <span class="row-main"><span class="row-title">Backup vault</span><span class="row-sub"><span id="header-backup-status">Cloud Active</span></span></span>
               <svg class="row-chev" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </button>
             <button id="btn-more-apk" type="button" class="row">
@@ -869,14 +851,9 @@
               <span class="row-main"><span class="row-title">Settings</span><span class="row-sub">Categories, cap, lock, dues</span></span>
               <svg class="row-chev" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </button>
-            <button id="btn-quick-lock" type="button" class="hidden row">
-              <span class="row-ic" aria-hidden="true">🔒</span>
-              <span class="row-main"><span class="row-title">Lock app now</span><span class="row-sub">Ask for your PIN or biometrics</span></span>
-              <svg class="row-chev" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-            </button>
           </div>
 
-          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fiscc Money Logs v4.1.0 beta</p>
+          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fiscc Money Logs v4.2.0 beta</p>
         </section>
       </main>
     </div>
@@ -895,6 +872,10 @@
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>
         <span>Ledger</span>
       </button>
+      <button type="button" class="tab" data-tab="trends">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M4 20V10m6 10V4m6 16v-7m5 7H3"/></svg>
+        <span>Trends</span>
+      </button>
       <button type="button" class="tab" data-tab="more">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M5 12h.01M12 12h.01M19 12h.01"/></svg>
         <span>More</span>
@@ -902,11 +883,58 @@
     </nav>
   </div>
 
-
-  <!-- Primary action: add an entry -->
-  <button id="fab" type="button" aria-label="Add entry" class="open-add">
-    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M12 5v14M5 12h14"/></svg>
+  <!-- Primary action: Quick Add (type, speak or paste) -->
+  <button id="quickbar" type="button" class="open-add" aria-label="Quick Add: type, speak or paste an entry">
+    <span class="qb-plus" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M12 5v14M5 12h14"/></svg></span>
+    <span class="qb-text">Quick Add <small>· type, speak or paste</small></span>
+    <span class="qb-mic" aria-hidden="true">🎤</span>
   </button>
+
+  <!-- =====================================================================
+       SHEET: ADD ENTRY (type, speak or paste)
+       ===================================================================== -->
+  <div id="add-sheet" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="add-sheet-title">
+    <div class="modal-box">
+      <div class="sheet-head">
+        <h3 id="add-sheet-title">Quick Add</h3>
+        <button id="close-add-x" type="button" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+
+      <label for="expense-omni-input" class="block mb-2 font-medium">What did you spend or receive?</label>
+      <textarea
+        id="expense-omni-input"
+        rows="4"
+        enterkeyhint="enter"
+        autocomplete="off"
+        autocapitalize="sentences"
+        placeholder="Spent 601 on Patrol via UPI · Salary 75000 yesterday · lent 500 to Rahul"
+        class="w-full resize-none"
+      ></textarea>
+      <div id="live-preview" aria-live="polite"></div>
+      <div id="live-parse-badge" class="mt-2 text-xs font-medium px-3 py-2 rounded-xl border hidden items-center gap-2" style="background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent);">
+        <span aria-hidden="true">✓</span>
+        <span id="live-parse-text">Ready</span>
+      </div>
+      <p class="field-help">Several at once works: separate with commas or new lines. You can also paste a bank SMS.</p>
+
+      <div class="flex flex-wrap gap-2 mt-3">
+        <button type="button" id="btn-voice-dictate" class="pill-btn" aria-label="Speak your expense">🎤 Speak</button>
+        <button id="btn-open-sms" type="button" class="pill-btn">📋 Paste message</button>
+        <button id="clear-input-btn" type="button" class="pill-btn">Clear</button>
+      </div>
+
+      <div class="mt-4">
+        <p class="text-xs uppercase font-semibold mb-2" style="color: var(--ink-muted)">Quick categories</p>
+        <div id="category-pills-container" class="category-scroll flex items-center overflow-x-auto pb-1"></div>
+      </div>
+
+      <div class="sticky-foot">
+        <button id="btn-add-expense" type="button" class="btn-primary w-full" data-saves style="min-height:52px">
+          <span>Add</span>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- =====================================================================
        SHEET: ENTRY ACTIONS
@@ -1269,7 +1297,7 @@
               </span>
             </div>
             <p style="color: var(--text-muted);">
-              v4.1.0 beta: the original Fiscc flow (type-first omniparser, statement, trajectory, five palettes) on the phone-first Mobile Core frame. Message decoding is unchanged from v3.8.</p>
+              v4.2.0 beta: Mobile Core design with Quick Add (live preview), day-grouped ledger and the five Fiscc palettes. Message decoding is unchanged from v3.8.</p>
           </div>
         </div>
       </div>
@@ -3541,7 +3569,22 @@
 
       emptyEl.classList.add("hidden");
       listEl.style.display = "";
-      listEl.innerHTML = filtered.map(rowHtml).join("");
+      const groups = {};
+      filtered.forEach(t => { (groups[t.date] = groups[t.date] || []).push(t); });
+      const todayStr = iso(new Date());
+      const yestStr = iso(new Date(Date.now() - 864e5));
+      const dayLabel = d => {
+        if (d === todayStr) return "Today";
+        if (d === yestStr) return "Yesterday";
+        const dt = new Date(d + "T00:00:00");
+        return isNaN(dt) ? d : dt.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+      };
+      listEl.innerHTML = Object.keys(groups).sort().reverse().map(d => {
+        const items = groups[d];
+        const spent = items.filter(t => t.type !== "income").reduce((a, t) => a + (Number(t.amount) || 0), 0);
+        const head = `<div class="day-head"><span>${escapeHtml(dayLabel(d))}</span><span class="num">${spent ? "Spent " + escapeHtml(fmt(spent)) : ""}</span></div>`;
+        return head + items.map(rowHtml).join("");
+      }).join("");
     }
 
     function renderCategoryChips() {
@@ -3970,8 +4013,53 @@
     // =========================================================================
     // v4.0.1 MOBILE CORE: tabs, bottom sheets, history, banners, saving states
     // =========================================================================
+    (function mobileCoreEarly() {
+      // After a successful add, close the sheet. If the input still has text, keep it as a draft.
+      // Live preview: show what Quick Add will save, before pressing Add
+      const ulbOrig = updateLiveBadge;
+      updateLiveBadge = function () { ulbOrig(); renderLivePreview(); };
+      const addOrig = addExpense;
+      addExpense = function () {
+        addOrig();
+        const inp = $("expense-omni-input");
+        if (inp && !inp.value.trim()) closeSheet("add-sheet");
+      };
+    })();
+
+    // ---------- Quick Add live preview ----------
+    function renderLivePreview() {
+      const box = $("live-preview");
+      const badge = $("live-parse-badge");
+      if (!box) return;
+      const val = $("expense-omni-input").value;
+      let shown = false;
+      try {
+        if (val.trim() && !looksLikeBankMessage(val)) {
+          const parsed = parseExpenseText(val);
+          if (parsed.length && !parsed[0].isOffsetAction) {
+            const rows = parsed.slice(0, 5).map(t => {
+              const isInc = t.type === "income", isLent = t.type === "lent";
+              const icon = isInc ? "💰" : (isLent ? "🤝" : getCatIcon(t.category));
+              const kind = isInc ? "Income" : (isLent ? "Lent to " + (t.borrower || "someone") : t.category);
+              return `<div class="row row-static">
+                <span class="row-ic" aria-hidden="true">${icon}</span>
+                <span class="row-main"><span class="row-title">${escapeHtml(t.description || kind)}</span>
+                <span class="row-sub"><span class="pv-chip">${escapeHtml(kind)}</span>${escapeHtml([t.payment, t.date].filter(Boolean).join(" · "))}</span></span>
+                <span class="row-val" style="color: ${isInc ? "var(--success)" : "var(--ink)"}">${isInc ? "+" : ""}${escapeHtml(fmt(t.amount, t.currency))}</span>
+              </div>`;
+            }).join("");
+            const more = parsed.length > 5 ? `<div class="pv-more">+ ${parsed.length - 5} more</div>` : "";
+            box.innerHTML = `<div class="rows" role="list" aria-label="Preview of what will be saved">${rows}${more}</div>`;
+            shown = true;
+          }
+        }
+      } catch (e) { shown = false; }
+      if (!shown) box.innerHTML = "";
+      if (badge) badge.style.display = shown ? "none" : "";
+    }
+
     // ---------- Tabs ----------
-    const TAB_NAMES = ["home", "ledger", "more"];
+    const TAB_NAMES = ["home", "ledger", "trends", "more"];
     function setTab(name, quiet) {
       if (!TAB_NAMES.includes(name)) name = "home";
       document.body.dataset.tab = name;
@@ -3980,12 +4068,6 @@
         if (b.dataset.tab === name) b.setAttribute("aria-current", "page");
         else b.removeAttribute("aria-current");
       });
-      // One month bar, moved to wherever it is needed (under the composer on Home, top of Ledger)
-      const mb = $("monthbar");
-      if (mb) {
-        if (name === "ledger") $("view-ledger").insertBefore(mb, $("view-ledger").firstChild);
-        else if (name === "home") $("composer-card").insertAdjacentElement("afterend", mb);
-      }
       if (!quiet) window.scrollTo(0, 0);
       try { sessionStorage.setItem("fiscc_tab", name); } catch (e) {}
     }
@@ -4033,6 +4115,14 @@
         } else if (!open && idx >= 0) {
           sheetStack.splice(idx, 1);
           el.setAttribute("aria-hidden", "true");
+          if (el.id === "add-sheet") {
+            const inp = $("expense-omni-input");
+            if (inp && inp.value.trim()) showToast("Draft kept. Open Add to continue.");
+          }
+          if (el.id === "sms-modal") {
+            const inp = $("expense-omni-input");
+            if (inp && !inp.value.trim() && $("add-sheet").classList.contains("open")) closeSheet("add-sheet");
+          }
           onStackChange();
         }
       });
@@ -4072,12 +4162,11 @@
       r.setProperty("--vv-top", Math.round(v.offsetTop) + "px");
     }
 
-    // ---------- Composer (the original type-first flow) ----------
-    function goToComposer() {
-      setTab("home");
+    // ---------- Add sheet ----------
+    function openAddSheet() {
+      openSheet("add-sheet");
       const inp = $("expense-omni-input");
       try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); }
-      window.scrollTo({ top: 0, behavior: "smooth" });
       updateLiveBadge();
     }
 
@@ -4196,7 +4285,8 @@
         el.setAttribute("aria-modal", "true");
         sheetObserver.observe(el, { attributes: true, attributeFilter: ["class"] });
       });
-      document.querySelectorAll(".open-add").forEach(b => b.addEventListener("click", goToComposer));
+      document.querySelectorAll(".open-add").forEach(b => b.addEventListener("click", openAddSheet));
+      $("close-add-x").onclick = () => requestClose("add-sheet");
       $("close-entry-x").onclick = () => closeSheet("entry-sheet");
 
       $("ent-edit").onclick = () => { const id = entrySheetId; closeSheet("entry-sheet"); openEditModal(id); };
@@ -4208,12 +4298,12 @@
       $("btn-more-sms").onclick = () => $("btn-open-sms").click();
       $("btn-more-apk").onclick = () => openSheet("apk-hub-modal");
 
-      // Palette picker
+      // Theme segmented control
       document.querySelectorAll(".theme-seg button").forEach(btn => {
         btn.onclick = () => {
           applyTheme(btn.dataset.th);
           saveStorage(false);
-          showToast("Palette: " + btn.textContent.replace("✓", "").trim());
+          showToast("Theme: " + btn.textContent.trim());
         };
       });
       applyTheme(S.theme || "auto");
