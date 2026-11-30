@@ -47,7 +47,7 @@
   <!-- Embedded Web App Manifest for Android APK / TWA -->
   <link rel="manifest" href="manifest.json">
 
-  <title>Fiscc Money Logs v4.3.0 beta</title>
+  <title>Fiscc Money Logs v4.4.0 beta</title>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -773,6 +773,30 @@
             </div>
           </section>
 
+          <section id="welcome-card" class="fiscc-card p-4 hidden" aria-label="Get started">
+            <h3 class="font-semibold" style="font-size:18px">Welcome to Fiscc 👋</h3>
+            <ol class="text-sm mt-2 space-y-1" style="color: var(--ink-muted); padding-left: 18px; list-style: decimal">
+              <li>Tap the + button and type <b style="color: var(--ink)">tea 40, auto 80</b></li>
+              <li>Or paste a bank or UPI SMS and Fiscc reads it for you</li>
+              <li>Set a budget and a savings goal to unlock daily guidance</li>
+            </ol>
+            <div class="flex flex-wrap gap-2 mt-3">
+              <button type="button" id="btn-sample-data" class="btn-ghost" style="min-height:48px">Try with sample entries</button>
+            </div>
+          </section>
+
+          <section id="sts-card" class="fiscc-card p-4" aria-label="Safe to spend today">
+            <p class="text-xs uppercase font-semibold" style="color: var(--ink-muted)">Safe to spend today</p>
+            <p id="sts-value" class="font-semibold num" style="font-size: 30px; line-height: 1.2">-</p>
+            <p id="sts-sub" class="text-sm" style="color: var(--ink-muted)"></p>
+            <div id="sts-bar" class="mt-3" style="height: 8px; border-radius: 4px; background: var(--border); overflow: hidden"><div id="sts-fill" style="height: 100%; width: 0; background: var(--accent-ink); transition: width 0.7s cubic-bezier(0.2,0.8,0.2,1)"></div></div>
+          </section>
+
+          <section id="upcoming-card" class="fiscc-card p-4" style="display:none" aria-label="Upcoming bills">
+            <h3 class="text-xs uppercase font-semibold mb-2" style="color: var(--ink-muted)">Coming up this week</h3>
+            <div id="upcoming-list" class="rows"></div>
+          </section>
+
           <section id="goals-card" class="fiscc-card p-4" aria-label="Budget and savings">
             <div class="flex items-center justify-between mb-3 gap-2">
               <h3 class="text-xs uppercase font-semibold" style="color: var(--ink-muted)">Budget &amp; savings</h3>
@@ -791,6 +815,7 @@
               </div>
               <div id="week-bars" class="mini-bars" style="width: 45%" role="img" aria-label="Spending in the last 7 days"></div>
             </div>
+            <p id="week-review" class="text-sm mt-3" style="color: var(--ink-muted)"></p>
             <div id="streak-chips" class="chip-row mt-3"></div>
           </section>
 
@@ -893,6 +918,24 @@
             <div class="flex justify-between text-xs mt-1" style="color: var(--ink-muted)"><span>1</span><span id="daily-end-label"></span></div>
           </section>
 
+          <section class="fiscc-card p-4">
+            <div class="flex items-center justify-between mb-2 gap-2">
+              <h3 class="text-xs uppercase font-semibold" style="color: var(--ink-muted)">Category budgets</h3>
+              <button type="button" id="btn-edit-budgets" class="btn-ghost" style="min-height:48px">Edit budgets</button>
+            </div>
+            <div id="cat-budgets"></div>
+          </section>
+
+          <section class="fiscc-card p-4">
+            <div class="flex items-start justify-between mb-2 gap-2">
+              <div>
+                <h3 class="text-xs uppercase font-semibold" style="color: var(--ink-muted)">Recurring &amp; subscriptions</h3>
+                <p id="recurring-total" class="font-semibold" style="font-size:16px"></p>
+              </div>
+            </div>
+            <div id="recurring-list" class="rows"></div>
+          </section>
+
           <section>
             <h3 class="text-xs uppercase font-semibold mb-2 px-1" style="color: var(--ink-muted)">What stands out</h3>
             <div id="all-tips" class="rows"></div>
@@ -974,7 +1017,7 @@
             </button>
           </div>
 
-          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fiscc Money Logs v4.3.0 beta</p>
+          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fiscc Money Logs v4.4.0 beta</p>
         </section>
       </main>
     </div>
@@ -1030,6 +1073,7 @@
         placeholder="Spent 601 on Patrol via UPI · Salary 75000 yesterday · lent 500 to Rahul"
         class="w-full resize-none"
       ></textarea>
+      <button type="button" id="clip-offer" class="btn-ghost hidden w-full mb-2" style="min-height:48px; justify-content:flex-start; text-align:left; white-space:normal"></button>
       <div id="live-preview" aria-live="polite"></div>
       <div id="freq-wrap" class="hidden">
         <p class="text-xs uppercase font-semibold mb-2" style="color: var(--ink-muted)">Repeat a recent entry</p>
@@ -1056,6 +1100,24 @@
         <button id="btn-add-expense" type="button" class="btn-primary w-full" data-saves style="min-height:52px">
           <span>Add</span>
         </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =====================================================================
+       SHEET: CATEGORY BUDGETS
+       ===================================================================== -->
+  <div id="budget-sheet" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="budget-sheet-title">
+    <div class="modal-box">
+      <div class="sheet-head">
+        <h3 id="budget-sheet-title">Category budgets</h3>
+        <button id="close-budget-x" type="button" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <p class="text-sm mb-3" style="color: var(--ink-muted)">Monthly limit per category. Leave blank for no limit.</p>
+      <div id="budget-fields" class="space-y-2"></div>
+      <div class="sticky-foot">
+        <button id="btn-save-budgets" type="button" class="btn-primary w-full" data-saves style="min-height:52px"><span>Save budgets</span></button>
       </div>
     </div>
   </div>
@@ -1432,7 +1494,7 @@
               </span>
             </div>
             <p style="color: var(--text-muted);">
-              v4.3.0 beta: circular Quick Add, budget and savings goals, insights, swipe gestures and streaks. Message decoding is unchanged from v3.8.</p>
+              v4.4.0 beta: safe-to-spend, category budgets, recurring bills, weekly review and a hashed PIN. Message decoding is unchanged from v3.8.</p>
           </div>
         </div>
       </div>
@@ -2151,7 +2213,7 @@
 
     // --- APP LOCK ---
     function initAppLock() {
-      if (!S.settings.enableLock || !S.settings.lockPin) {
+      if (!S.settings.enableLock || !(S.settings.lockPin || S.settings.lockPinHash)) {
         $("btn-quick-lock").classList.add("hidden");
         $("btn-quick-lock").classList.remove("inline-flex");
         return;
@@ -3981,13 +4043,15 @@
       $("lock-pin-form").onsubmit = e => {
         if (e && e.preventDefault) e.preventDefault();
         const pin = $("lock-pin-input").value.trim();
-        if (pin === S.settings.lockPin) {
-          unlockApp();
-        } else {
-          $("lock-error-msg").textContent = "Incorrect Passcode / PIN";
-          $("lock-pin-input").value = "";
-          $("lock-pin-input").focus();
-        }
+        window.__fisccPin.pinMatches(pin).then(okPin => {
+          if (okPin) {
+            unlockApp();
+          } else {
+            $("lock-error-msg").textContent = "Incorrect Passcode / PIN";
+            $("lock-pin-input").value = "";
+            $("lock-pin-input").focus();
+          }
+        });
         return false;
       };
 
@@ -4068,7 +4132,7 @@
         $("cap-input-row").style.display = S.settings.enableCap ? "flex" : "none";
 
         $("setting-toggle-lock").checked = !!S.settings.enableLock;
-        $("setting-lock-pin").value = S.settings.lockPin || "";
+        $("setting-lock-pin").value = ""; $("setting-lock-pin").placeholder = S.settings.lockPinHash ? "Leave blank to keep your PIN" : "4 to 6 digits";
         $("setting-toggle-biometric").checked = S.settings.enableBiometric !== false;
         $("lock-config-panel").style.display = S.settings.enableLock ? "block" : "none";
 
@@ -4092,17 +4156,18 @@
         };
       });
 
-      $("btn-save-settings").onclick = () => {
+      $("btn-save-settings").onclick = async () => {
         S.settings.enableIncome = $("setting-toggle-income").checked;
         S.settings.showDues = $("setting-toggle-dues").checked;
         S.settings.enableCap = $("setting-toggle-cap").checked;
         S.settings.monthlyCap = parseFloat($("setting-cap-amount").value) || 45000;
 
         S.settings.enableLock = $("setting-toggle-lock").checked;
-        S.settings.lockPin = $("setting-lock-pin").value.trim();
+        const newPin = $("setting-lock-pin").value.trim();
+        if (newPin) await window.__fisccPin.setPin(newPin);
         S.settings.enableBiometric = $("setting-toggle-biometric").checked;
 
-        if (S.settings.enableLock && !S.settings.lockPin) {
+        if (S.settings.enableLock && !(S.settings.lockPin || S.settings.lockPinHash)) {
           showToast("Please enter a PIN to enable App Lock");
           return;
         }
@@ -4681,6 +4746,8 @@
         else tips.push({ icon: "✅", tone: "good", title: "On track with your budget", text: `Projected ${fmt(proj)} against ${fmt(cap)}.` });
       }
 
+      const cb = catBudgets();
+      Object.keys(cb).forEach(c => { const sp = st.byCat[c] || 0, lim = Number(cb[c]); if (lim > 0 && sp >= lim * 0.9) tips.unshift({ icon: getCatIcon(c), tone: sp >= lim ? "bad" : "warn", title: sp >= lim ? `${c} is over its limit` : `${c} is close to its limit`, text: `${fmt(sp)} of ${fmt(lim)} used this month.` }); });
       const rows = Object.entries(st.byCat).sort((a, b) => b[1] - a[1]);
       if (rows.length) {
         const [c, v] = rows[0];
@@ -4852,6 +4919,11 @@
       run("tips", () => renderTips(st));
       run("donut", () => renderDonut(st));
       run("daily", () => renderDaily(st));
+      run("sts", () => renderSts(st));
+      run("catbud", () => renderCatBudgets(st));
+      run("recurring", () => renderRecurring());
+      run("week", () => renderWeek());
+      run("welcome", () => renderWelcome());
     }
 
     // ---------- Gestures ----------
@@ -5001,9 +5073,202 @@
       });
       document.querySelectorAll(".modal-box").forEach(b => { if (!b.querySelector(".sheet-grab")) { const g = document.createElement("div"); g.className = "sheet-grab"; g.setAttribute("aria-hidden", "true"); b.insertBefore(g, b.firstChild); } });
       initGestures();
+      initFeatures2();
       renderFrequent();
       const addBtn = document.querySelector(".open-add");
       document.querySelectorAll(".open-add").forEach(b => b.addEventListener("click", renderFrequent));
+    }
+
+    // =========================================================================
+    // v4.4: safe-to-spend, category budgets, recurring bills, clipboard offer,
+    // weekly review, first-run card, hashed PIN
+    // =========================================================================
+    const budgetCats = () => [...Object.keys(BASE_CAT_ICONS).filter(c => c !== "Income"), ...(S.customCategories || [])];
+    const catBudgets = () => (S.settings.catBudgets && typeof S.settings.catBudgets === "object") ? S.settings.catBudgets : {};
+
+    function renderSts(st) {
+      const card = $("sts-card");
+      if (!card) return;
+      const today = iso(new Date());
+      if (st.ym !== today.slice(0, 7)) { card.style.display = "none"; return; }
+      card.style.display = "";
+      const cap = Number(S.settings.monthlyCap) || 0;
+      const fill = $("sts-fill");
+      if (!(S.settings.enableCap && cap > 0)) {
+        $("sts-value").textContent = "Set a budget";
+        $("sts-sub").innerHTML = `Add a monthly budget and Fiscc tells you what is safe to spend each day.<br><button type="button" id="btn-sts-set" class="btn-ghost mt-2" style="min-height:48px">Set budget</button>`;
+        $("btn-sts-set").onclick = () => $("btn-open-settings").click();
+        fill.style.width = "0";
+        return;
+      }
+      const dim = daysIn(st.ym), dayNo = new Date().getDate(), daysLeft = dim - dayNo + 1;
+      const spentToday = sumAmt(S.items.filter(i => i.date === today && i.type !== "income"));
+      const before = st.total - spentToday;
+      const perDay = (cap - before) / daysLeft;
+      const safe = perDay - spentToday;
+      $("sts-value").textContent = safe >= 0 ? fmt(safe) : "Over by " + fmt(-safe);
+      $("sts-value").style.color = safe >= 0 ? "var(--ink)" : "var(--danger)";
+      const left = cap - st.total;
+      $("sts-sub").textContent = left < 0
+        ? `Budget exceeded by ${fmt(-left)} this month.`
+        : `${fmt(Math.max(0, perDay))} a day for the next ${daysLeft} day${daysLeft === 1 ? "" : "s"} · ${fmt(left)} left this month`;
+      fill.style.background = safe < 0 ? "var(--danger)" : "var(--accent-ink)";
+      requestAnimationFrame(() => { fill.style.width = (perDay > 0 ? Math.min(100, (spentToday / perDay) * 100) : 100) + "%"; });
+    }
+
+    function renderCatBudgets(st) {
+      const box = $("cat-budgets");
+      if (!box) return;
+      const b = catBudgets();
+      const keys = Object.keys(b).filter(k => Number(b[k]) > 0);
+      if (!keys.length) { box.innerHTML = `<p class="text-sm" style="color: var(--ink-muted)">No category limits yet. Set one for Food, Shopping or anything you want to keep an eye on.</p>`; return; }
+      const rows = keys.map(c => {
+        const spent = st.byCat[c] || 0, lim = Number(b[c]), pct = (spent / lim) * 100;
+        const state = pct >= 100 ? `Over by ${fmt(spent - lim)}` : pct >= 75 ? "Near limit" : "On track";
+        const col = pct >= 100 ? "var(--danger)" : pct >= 75 ? "var(--warning)" : "var(--accent-ink)";
+        return { pct, html: `<div class="row row-static"><span class="row-ic" aria-hidden="true">${getCatIcon(c)}</span><span class="row-main"><span class="row-title">${escapeHtml(c)}</span><span class="row-sub">${escapeHtml(fmt(spent))} of ${escapeHtml(fmt(lim))} · ${escapeHtml(state)}</span><span style="display:block;height:6px;border-radius:3px;background:var(--border);margin-top:6px;overflow:hidden"><span class="grow" style="display:block;height:100%;width:${Math.min(100, pct)}%;background:${col}"></span></span></span></div>` };
+      }).sort((a, b2) => b2.pct - a.pct);
+      box.innerHTML = `<div class="rows">${rows.map(r => r.html).join("")}</div>`;
+    }
+
+    function openBudgetSheet() {
+      const b = catBudgets();
+      $("budget-fields").innerHTML = budgetCats().map((c, i) => `<label class="flex items-center gap-3" for="bud-${i}" style="min-height:48px"><span aria-hidden="true" style="width:28px;text-align:center">${getCatIcon(c)}</span><span class="flex-1">${escapeHtml(c)}</span><input id="bud-${i}" data-cat="${escapeHtml(c)}" type="number" inputmode="decimal" min="0" step="100" placeholder="No limit" value="${b[c] > 0 ? b[c] : ""}" class="p-2 rounded-lg border num" style="width:130px; text-align:right"></label>`).join("");
+      openSheet("budget-sheet");
+    }
+    function saveBudgets() {
+      const out = {};
+      document.querySelectorAll("#budget-fields input").forEach(i => { const v = parseFloat(i.value); if (v > 0) out[i.dataset.cat] = v; });
+      S.settings.catBudgets = out;
+      saveStorage();
+      closeSheet("budget-sheet");
+      render();
+      showToast("Category budgets saved");
+    }
+
+    // ---------- Recurring detection ----------
+    function computeRecurring() {
+      const cutoff = isoAgo(210), groups = {};
+      S.items.forEach(i => {
+        if (i.type === "income" || i.type === "lent" || !i.date || i.date < cutoff) return;
+        const k = merchantWords(i.merchant || i.description).split(" ").slice(0, 2).join(" ");
+        if (!k || k.length < 3) return;
+        (groups[k] = groups[k] || []).push(i);
+      });
+      const out = [], today = iso(new Date());
+      Object.entries(groups).forEach(([k, list]) => {
+        list.sort((a, b) => a.date.localeCompare(b.date));
+        if (list.length < 2) return;
+        const months = new Set(list.map(i => i.date.slice(0, 7)));
+        if (months.size < 2) return;
+        const amts = list.map(i => Number(i.amount) || 0).sort((a, b) => a - b);
+        const med = amts[Math.floor(amts.length / 2)];
+        const ok = list.filter(i => Math.abs(i.amount - med) <= med * 0.15);
+        if (ok.length < 2) return;
+        const gaps = [];
+        for (let x = 1; x < ok.length; x++) gaps.push((new Date(ok[x].date) - new Date(ok[x - 1].date)) / MS_DAY);
+        const avg = gaps.reduce((a, g) => a + g, 0) / gaps.length;
+        if (avg < 24 || avg > 38) return;
+        const last = ok[ok.length - 1];
+        const d = new Date(last.date + "T00:00:00"); d.setMonth(d.getMonth() + 1);
+        let next = iso(d);
+        const stale = next < isoAgo(10);
+        const days = Math.round((new Date(next + "T00:00:00") - new Date(today + "T00:00:00")) / MS_DAY);
+        out.push({ name: last.description, cat: last.category, amount: med, last: last.date, next, days, stale });
+      });
+      return out.filter(r => !r.stale).sort((a, b) => a.days - b.days);
+    }
+    function recRow(r) {
+      const when = r.days < 0 ? `${-r.days} day${r.days === -1 ? "" : "s"} overdue` : r.days === 0 ? "Due today" : r.days === 1 ? "Due tomorrow" : `Due in ${r.days} days`;
+      return `<div class="row row-static"><span class="row-ic" aria-hidden="true">${getCatIcon(r.cat)}</span><span class="row-main"><span class="row-title">${escapeHtml(r.name)}</span><span class="row-sub">${escapeHtml(when)} · every month</span></span><span class="row-val">${escapeHtml(fmt(r.amount))}</span></div>`;
+    }
+    function renderRecurring() {
+      const list = computeRecurring();
+      const tot = list.reduce((a, r) => a + r.amount, 0);
+      const rl = $("recurring-list");
+      if (rl) {
+        rl.innerHTML = list.length ? list.map(recRow).join("") : `<div class="row row-static"><span class="row-ic" aria-hidden="true">🔁</span><span class="row-main"><span class="row-title">Nothing recurring yet</span><span class="row-sub">Bills that repeat every month show up here after two payments.</span></span></div>`;
+        $("recurring-total").textContent = list.length ? `${list.length} found · about ${fmt(tot)} a month` : "";
+      }
+      const up = list.filter(r => r.days <= 7 && r.days >= -3);
+      const card = $("upcoming-card");
+      if (card) { card.style.display = up.length && vm === iso(new Date()).slice(0, 7) ? "" : "none"; $("upcoming-list").innerHTML = up.map(recRow).join(""); }
+    }
+
+    // ---------- Weekly review ----------
+    function renderWeek() {
+      const el = $("week-review");
+      if (!el) return;
+      const wk = (a, b) => S.items.filter(i => i.type !== "income" && i.date >= isoAgo(b) && i.date <= isoAgo(a));
+      const cur = wk(0, 6), prev = wk(7, 13);
+      const c = sumAmt(cur), p = sumAmt(prev);
+      if (!c && !p) { el.textContent = ""; return; }
+      const by = {}; cur.forEach(i => { by[i.category] = (by[i.category] || 0) + i.amount; });
+      const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0];
+      let delta = "";
+      if (p > 0) { const d = Math.round(((c - p) / p) * 100); delta = d === 0 ? ", same as the week before" : (d < 0 ? `, down ${-d}% on the week before` : `, up ${d}% on the week before`); }
+      el.textContent = `Last 7 days: ${fmt(c)}${delta}.` + (top ? ` Most on ${top[0]}.` : "");
+    }
+
+    // ---------- First run ----------
+    function renderWelcome() {
+      const w = $("welcome-card");
+      if (!w) return;
+      const empty = S.items.length === 0;
+      w.classList.toggle("hidden", !empty);
+      ["goals-card", "today-card", "home-tips-wrap", "sts-card"].forEach(id => { const e = $(id); if (e && empty) e.style.display = "none"; });
+    }
+    function addSamples() {
+      const d = iso(new Date());
+      [["Tea", 40, "Food"], ["Auto to office", 80, "Transport"], ["Groceries", 650, "Groceries"]].forEach(([desc, amt, cat], i) => {
+        S.items.push({ id: "s" + Date.now() + i, amount: amt, currency: S.cur, category: cat, description: desc, payment: "UPI", date: d, type: "expense", createdAt: Date.now() + i });
+      });
+      saveStorage(); render(); showToast("Sample entries added. Swipe left on a row to delete them.");
+    }
+
+    // ---------- Clipboard offer (needs the tap on +, so no surprise permission prompts) ----------
+    let lastClip = "";
+    function offerClipboard() {
+      const btn = $("clip-offer");
+      btn.classList.add("hidden");
+      try {
+        if (!navigator.clipboard || !navigator.clipboard.readText) return;
+        navigator.clipboard.readText().then(t => {
+          t = (t || "").trim();
+          if (!t || t === lastClip || $("expense-omni-input").value.trim() || !looksLikeBankMessage(t)) return;
+          btn.textContent = "📋 Bank message on your clipboard. Tap to use it.";
+          btn.classList.remove("hidden");
+          btn.onclick = () => { lastClip = t; $("expense-omni-input").value = t; btn.classList.add("hidden"); updateLiveBadge(); };
+        }).catch(() => {});
+      } catch (e) {}
+    }
+
+    // ---------- PIN hashing ----------
+    async function sha(s) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    const newSalt = () => [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, "0")).join("");
+    async function setPin(pin) {
+      try { const salt = newSalt(); const h = await sha(salt + pin); S.settings.lockSalt = salt; S.settings.lockPinHash = h; S.settings.lockPin = ""; }
+      catch (e) { S.settings.lockPin = pin; S.settings.lockPinHash = ""; }
+    }
+    async function pinMatches(pin) {
+      if (S.settings.lockPinHash) { try { return (await sha((S.settings.lockSalt || "") + pin)) === S.settings.lockPinHash; } catch (e) { return false; } }
+      return !!S.settings.lockPin && pin === S.settings.lockPin;
+    }
+    async function migratePin() {
+      if (S.settings.lockPin && !S.settings.lockPinHash && window.crypto && crypto.subtle) { await setPin(S.settings.lockPin); saveStorage(); }
+    }
+    window.__fisccPin = { setPin, pinMatches };
+
+    function initFeatures2() {
+      $("btn-edit-budgets").onclick = openBudgetSheet;
+      $("btn-save-budgets").onclick = saveBudgets;
+      $("close-budget-x").onclick = () => requestClose("budget-sheet");
+      $("btn-sample-data").onclick = addSamples;
+      document.querySelectorAll(".open-add").forEach(b => b.addEventListener("click", offerClipboard));
+      migratePin();
     }
 
     loadStorage();
