@@ -47,7 +47,7 @@
   <!-- Embedded Web App Manifest for Android APK / TWA -->
   <link rel="manifest" href="manifest.json">
 
-  <title>Fisc Money Logs v4.6.3 beta</title>
+  <title>Fisc Money Logs v4.7.0 beta</title>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -670,6 +670,28 @@
     .wordmark.center { display: flex; justify-content: center; height: 34px; margin: 0 auto var(--s2); }
     .wordmark.center img { height: 47px; margin: -7px 0; }
 
+    /* v4.7: edit-sheet overlap fix, cards and accounts, about */
+    .modal-box .grid > * { min-width: 0; }
+    .modal-box input[type="date"] { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; -webkit-appearance: none; appearance: none; text-align: left; min-height: 48px; display: block; }
+    .modal-box input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
+    .modal-box select { min-width: 0; max-width: 100%; }
+    .new-badge { display: none; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; }
+    .new-badge.on { display: inline-block; }
+    .about-list { margin: 0 0 var(--s3); padding-left: 20px; color: var(--ink); }
+    .about-list li { margin: 8px 0; line-height: 1.45; }
+    .about-hero { padding: var(--s2) 0 var(--s3); }
+    .acct-bar { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin-top: 6px; }
+    .acct-bar > i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+    #acct-list .row.editing { border-color: var(--accent); }
+
+    /* v4.7: month bar fits 360px phones (the picker arrow had pushed the currency chip off-screen) */
+    #monthbar { min-width: 0; }
+    #current-month-display { min-width: 0; flex: 1 1 0; font-size: clamp(13px, 3.7vw, 15px) !important; letter-spacing: 0.02em !important; padding: 0 4px; white-space: nowrap; overflow: hidden; }
+    #current-month-display::after { flex-shrink: 0; }
+    #monthbar select { max-width: 84px; min-width: 0; padding: 0 6px; }
+    @media (min-width: 1024px) { #current-month-display { flex: 0 1 auto; font-size: 17px !important; min-width: 220px; } }
+    #view-trends > section { overflow-x: clip; }
+
     .banner { border-radius: var(--r2); margin-bottom: var(--s2); border: 1px solid var(--border); }
     input.p-2, select.p-2, textarea.p-2 { padding: 10px 14px; }
     .chart-tip { opacity: 0; } .chart-tip.sel, .group:hover .chart-tip { opacity: 1; }
@@ -985,6 +1007,14 @@
             <div id="category-breakdown-box" class="space-y-2 mt-3"></div>
           </section>
 
+          <section id="acct-card" class="fiscc-card p-4" aria-label="By card and account">
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <h3 class="text-xs uppercase font-semibold" style="color: var(--ink-muted)">By card &amp; account</h3>
+              <button id="btn-acct-manage" type="button" class="btn-ghost" style="min-height:48px">Manage</button>
+            </div>
+            <div id="acct-breakdown" class="rows"></div>
+          </section>
+
           <section class="fiscc-card p-4">
             <div class="flex items-start justify-between gap-2 mb-2">
               <div>
@@ -1089,6 +1119,16 @@
               <span class="row-main"><span class="row-title">Install app</span><span class="row-sub">Add to home screen or Android APK</span></span>
               <svg class="row-chev" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </button>
+            <button id="btn-open-accounts" type="button" class="row">
+              <span class="row-ic" aria-hidden="true">💳</span>
+              <span class="row-main"><span class="row-title">Cards &amp; accounts</span><span class="row-sub" id="accounts-row-sub">Track spending by card, bank or UPI</span></span>
+              <svg class="row-chev" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
+            <button id="btn-open-about" type="button" class="row">
+              <span class="row-ic" aria-hidden="true">ℹ️</span>
+              <span class="row-main"><span class="row-title">About &amp; what's new</span><span class="row-sub">How to use Fisc, and what changed <span id="about-new-badge" class="new-badge">NEW</span></span></span>
+              <svg class="row-chev" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
             <button id="btn-open-settings" type="button" class="row">
               <span class="row-ic" aria-hidden="true">⚙️</span>
               <span class="row-main"><span class="row-title">Settings</span><span class="row-sub">Categories, cap, lock, dues</span></span>
@@ -1096,7 +1136,7 @@
             </button>
           </div>
 
-          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fisc Money Log v4.6.3 · by Sameer Patwardhan</p>
+          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fisc Money Log v4.7.0 · by Sameer Patwardhan</p>
         </section>
       </main>
     </div>
@@ -1234,6 +1274,91 @@
       <div class="sticky-foot">
         <button id="btn-month-today" type="button" class="btn-ghost w-full" style="min-height:52px">Go to this month</button>
       </div>
+    </div>
+  </div>
+
+
+  <!-- =====================================================================
+       SHEET: CARDS AND ACCOUNTS
+       ===================================================================== -->
+  <div id="accounts-sheet" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="accounts-sheet-title">
+    <div class="modal-box">
+      <div class="sheet-head">
+        <h3 id="accounts-sheet-title">Cards &amp; accounts</h3>
+        <button id="close-accounts-x" type="button" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <p class="field-help" style="margin-top:0">Save your cards, bank accounts and UPI handles with the last 4 digits. Tag entries with one to see how much each has spent. Bank messages and quick log lines (like "tea 40 hdfc") are matched automatically.</p>
+      <div id="acct-list" class="rows" style="margin-top:12px"></div>
+      <h4 id="acct-form-title" class="group-title">Add a card or account</h4>
+      <form id="acct-form" autocomplete="off" novalidate>
+        <label for="acct-name" class="block font-medium mb-1">Name</label>
+        <input id="acct-name" type="text" maxlength="30" placeholder="HDFC Regalia, SBI Savings, GPay" class="w-full" enterkeyhint="next">
+        <div class="grid grid-cols-2 gap-2 mt-3">
+          <div>
+            <label for="acct-last4" class="block font-medium mb-1">Last 4 digits</label>
+            <input id="acct-last4" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="1234" class="w-full num" enterkeyhint="done">
+          </div>
+          <div>
+            <label for="acct-kind" class="block font-medium mb-1">Type</label>
+            <select id="acct-kind" class="w-full">
+              <option value="credit">Credit card</option>
+              <option value="debit">Debit card</option>
+              <option value="bank">Bank account</option>
+              <option value="upi">UPI</option>
+              <option value="wallet">Wallet</option>
+            </select>
+          </div>
+        </div>
+        <p id="acct-error" class="text-xs mt-2 hidden" style="color: var(--danger)" role="alert"></p>
+        <div class="sticky-foot" style="display:flex; gap:8px">
+          <button id="btn-acct-remove" type="button" class="btn-ghost hidden" style="min-height:52px; color: var(--danger)">Remove</button>
+          <button id="btn-acct-cancel" type="button" class="btn-ghost hidden" style="min-height:52px">Cancel</button>
+          <button id="btn-acct-save" type="submit" class="btn-primary" style="min-height:52px; flex:1">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       SHEET: ABOUT, HOW TO USE, WHAT'S NEW
+       ===================================================================== -->
+  <div id="about-sheet" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="about-sheet-title">
+    <div class="modal-box">
+      <div class="sheet-head">
+        <h3 id="about-sheet-title">About Fisc</h3>
+        <button id="close-about-x" type="button" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="about-hero">
+        <span class="wordmark center" role="img" aria-label="Fisc"><img class="wm-dark" src="icons/fisc-wordmark-for-dark-bg.png" alt="" height="47"><img class="wm-light" src="icons/fisc-wordmark-for-light-bg.png" alt="" height="47"></span>
+        <p class="text-xs" style="color: var(--ink-muted); text-align:center">Version <b id="about-version">4.7.0</b> · Made by Sameer Patwardhan</p>
+        <p style="text-align:center; margin-top:8px">Type what you spent. Fisc sorts it into amount, category, payment method and date.</p>
+      </div>
+
+      <h4 class="group-title">What's new in 4.7</h4>
+      <ul class="about-list">
+        <li><b>Cards &amp; accounts.</b> Save a card, bank or UPI with its last 4 digits, then see what each one spent this month under Insights.</li>
+        <li><b>Smarter matching.</b> Bank messages are matched by last 4 digits. In the quick log, add the name: <i>tea 40 hdfc</i>.</li>
+        <li><b>New Fisc logo</b> and wordmark, with a desktop layout and a month and year picker.</li>
+        <li><b>Edit sheet fix.</b> The date and payment fields no longer overlap on phones.</li>
+      </ul>
+
+      <h4 class="group-title">How to use it</h4>
+      <ul class="about-list">
+        <li><b>Quick log.</b> Type in the bar at the top, like <i>tea 40, auto 80</i>, and press the tick or Enter. Several entries in one line work.</li>
+        <li><b>Say it.</b> Press and hold the + button to dictate an entry.</li>
+        <li><b>Paste a bank message.</b> Quick Add → Paste message. Fisc reads the amount, shop, card and date. Check it, then add.</li>
+        <li><b>Edit or delete.</b> Swipe an entry in the Ledger, or tap it for more options. Delete has Undo.</li>
+        <li><b>Jump months.</b> Tap the month name to pick any month or year.</li>
+        <li><b>Budgets.</b> Home → Set budget shows what is safe to spend today. Insights has category budgets and recurring bills.</li>
+        <li><b>Lent money.</b> Type <i>lent 500 to Rahul</i>. It counts as a spend until you mark it settled.</li>
+      </ul>
+
+      <h4 class="group-title">Your data</h4>
+      <ul class="about-list">
+        <li>Everything stays on this device unless you sign in. Signing in syncs your entries across devices.</li>
+        <li>Fisc keeps automatic safety copies. Use More → Backup to save your own file now and then.</li>
+        <li>Card names are kept on this device. The last 4 digits are never used to charge or contact anything.</li>
+      </ul>
     </div>
   </div>
 
@@ -1605,11 +1730,11 @@
             <div class="flex justify-between items-center">
               <span class="font-serif font-semibold text-sm">Fisc Money Logs</span>
               <span class="font-mono text-[10px] px-2.5 py-0.5 rounded-full font-semibold border" style="background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent)">
-                v4.6.3
+                v4.7.0
               </span>
             </div>
             <p style="color: var(--text-muted);">
-              Type what you spent and Fisc sorts it. Quick log bar, message decoder, budgets, insights and a layout that adapts from phone to desktop. Made by Sameer Patwardhan.</p>
+              Type what you spent and Fisc sorts it. Quick log bar, cards and accounts, message decoder, budgets, insights and a layout that adapts from phone to desktop. Made by Sameer Patwardhan.</p>
           </div>
         </div>
       </div>
@@ -1670,6 +1795,10 @@
               <option value="Cheque">Cheque</option>
             </select>
           </div>
+        </div>
+        <div id="edit-acct-wrap" style="display:none">
+          <label for="edit-acct" class="block font-medium mb-1" style="color: var(--text-muted)">Card / account</label>
+          <select id="edit-acct" class="w-full p-2 rounded-lg text-xs"></select>
         </div>
 
         <div>
@@ -3262,6 +3391,7 @@
         };
         if (t.ref) item.ref = t.ref;
         if (t.account) item.account = t.account;
+        { const am = matchAccountSms(t.account); if (am) tagAcct(item, am); }
         if (t.merchant) item.merchant = t.merchant;
         if (t.source === "message") item.source = "message";
         // remember category corrections for next time
@@ -3530,6 +3660,7 @@
       $("edit-amount").value = itm.amount || "";
       $("edit-date").value = itm.date || iso(new Date());
       $("edit-pay").value = itm.payment || "";
+      fillEditAcct(itm);
       $("edit-type").value = itm.type || "expense";
       $("edit-borrower").value = itm.borrower || "";
 
@@ -3590,6 +3721,7 @@
       itm.amount = parseFloat($("edit-amount").value) || itm.amount;
       itm.date = $("edit-date").value || itm.date;
       itm.payment = $("edit-pay").value;
+      applyEditAcct(itm);
       itm.type = $("edit-type").value;
 
       let chosenCat = $("edit-cat").value;
@@ -3865,7 +3997,8 @@
         filtered = filtered.filter(t =>
           (t.description || "").toLowerCase().includes(q) ||
           (t.category || "").toLowerCase().includes(q) ||
-          (t.payment && t.payment.toLowerCase().includes(q))
+          (t.payment && t.payment.toLowerCase().includes(q)) ||
+          acctText(t).toLowerCase().includes(q)
         );
       }
 
@@ -3953,12 +4086,13 @@
       }
       const q = s => `"${String(s || '').replace(/"/g, '""')}"`;
       const rows = [
-        ["Date", "Category", "Description", "Payment Mode", "Amount", "Currency", "Type", "Status"],
+        ["Date", "Category", "Description", "Payment Mode", "Card / Account", "Amount", "Currency", "Type", "Status"],
         ...itemsToExport.map(i => [
           i.date, 
           q(i.category), 
           q(i.description), 
           q(i.payment || "Direct"), 
+          q(acctText(i)), 
           i.amount, 
           i.currency || S.cur,
           i.type || "expense", 
@@ -4492,7 +4626,7 @@
       const isLent = t.type === "lent";
       const icon = isInc ? "💰" : (isLent ? "🤝" : getCatIcon(t.category));
       const kind = isInc ? "Income" : (isLent ? `Lent to ${t.borrower || "someone"}` : t.category);
-      const sub = [kind, t.payment, t.date].filter(Boolean).map(escapeHtml).join(" · ");
+      const sub = [kind, t.payment, (typeof acctText === "function" ? acctText(t) : ""), t.date].filter(Boolean).map(escapeHtml).join(" · ");
       const sign = isInc ? "+" : "";
       const amtColor = isInc ? "var(--success)" : (isLent ? "var(--warning)" : "var(--ink)");
       let extra = "";
@@ -5043,6 +5177,7 @@
       run("recurring", () => renderRecurring());
       run("week", () => renderWeek());
       run("welcome", () => renderWelcome());
+      run("accounts", () => renderAccounts());
       run("yoy", () => { const y = $("yoy-badge"); if (y) y.style.display = /No data for/.test(y.textContent) ? "none" : ""; });
     }
 
@@ -5204,6 +5339,7 @@
       initFeatures2();
       initQuickBar();
       initMonthPicker();
+      initAccounts();
       initSafety();
       renderFrequent();
       const addBtn = document.querySelector(".open-add");
@@ -5578,6 +5714,200 @@
       $("yr-next").onclick = () => { pickYear++; renderMonthGrid(); };
       $("close-month-x").onclick = () => requestClose("month-sheet");
       $("btn-month-today").onclick = () => { vm = iso(new Date()).slice(0, 7); closeSheet("month-sheet"); render(); };
+    }
+
+
+    // =========================================================================
+    // v4.7: cards and accounts, about
+    // =========================================================================
+    const ACCT_KINDS = { credit: ["💳", "Credit card"], debit: ["💳", "Debit card"], bank: ["🏦", "Bank account"], upi: ["📲", "UPI"], wallet: ["👛", "Wallet"] };
+    const ACCT_GENERIC = new Set(["card", "cards", "credit", "debit", "bank", "account", "acct", "upi", "wallet", "savings", "current", "the", "and", "for", "my"]);
+    const acctList = () => (Array.isArray(S.accounts) ? S.accounts : (S.accounts = []));
+    const acctLabel = a => a.name + (a.last4 ? " ••" + a.last4 : "");
+    const acctById = id => acctList().find(a => a.id === id) || null;
+    const acctOf = it => (it && it.acct ? acctById(it.acct) : null);
+    const acctText = it => { const a = acctOf(it); return a ? acctLabel(a) : ((it && it.acctName) || ""); };
+    const acctTokens = a => String(a.name).toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 3 && !ACCT_GENERIC.has(w));
+    const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+    // Find which saved account a line of text points to (name word, or marker + last 4 digits). Returns { acct, token } or null.
+    function matchAccountText(text) {
+      const accts = acctList(); if (!accts.length) return null;
+      const t = String(text || "").toLowerCase();
+      const m4 = t.match(/(?:x{1,}|\*+|•+|ending(?:\s+(?:in|with))?|card|a\/c|acct)\s*[:#]?\s*(\d{4})\b/);
+      const l4 = m4 ? m4[1] : "";
+      let best = [], bestScore = 0;
+      accts.forEach(a => {
+        let score = 0, tok = "";
+        acctTokens(a).forEach(w => { if (new RegExp("\\b" + escRe(w) + "\\b").test(t)) { score++; tok = tok || w; } });
+        if (l4 && a.last4 === l4) { score += 2; tok = tok || m4[0]; }
+        if (score > bestScore) { best = [{ a, tok }]; bestScore = score; } else if (score && score === bestScore) best.push({ a, tok });
+      });
+      if (best.length !== 1) return null;
+      return { acct: best[0].a, token: best[0].tok };
+    }
+    // From a decoded bank message ("HDFC ••1234"): match on last 4 digits, bank word as the tie-breaker
+    function matchAccountSms(accStr) {
+      const accts = acctList(); if (!accts.length || !accStr) return null;
+      const m = String(accStr).match(/(\d{3,4})\s*$/); if (!m) return null;
+      const l4 = m[1].slice(-4), bank = String(accStr).replace(/[•\d\s]+$/, "").toLowerCase();
+      const hits = accts.filter(a => a.last4 === l4);
+      if (hits.length === 1) return hits[0];
+      if (hits.length > 1) { const h = hits.filter(a => bank && String(a.name).toLowerCase().includes(bank)); return h.length === 1 ? h[0] : null; }
+      return null;
+    }
+    function tagAcct(item, a) { if (!item || !a) return; item.acct = a.id; item.acctName = acctLabel(a); }
+
+    function acctSpend(ym) {
+      const out = {};
+      S.items.forEach(i => {
+        if ((i.date || "").slice(0, 7) !== ym || i.type === "income") return;
+        const a = acctOf(i), key = a ? a.id : (i.acctName ? "n:" + i.acctName : "");
+        const o = out[key] || (out[key] = { total: 0, count: 0, label: a ? acctLabel(a) : (i.acctName || ""), a });
+        o.total += Number(i.amount) || 0; o.count++;
+      });
+      return out;
+    }
+
+    function renderAccounts() {
+      const box = $("acct-breakdown"); if (!box) return;
+      const sub = $("accounts-row-sub"); const n = acctList().length;
+      if (sub) sub.textContent = n ? `${n} saved · tap to manage` : "Track spending by card, bank or UPI";
+      const sp = acctSpend(vm);
+      const tagged = Object.keys(sp).filter(k => k);
+      const untagged = sp[""] ? sp[""].total : 0;
+      if (!n && !tagged.length) {
+        box.innerHTML = `<div class="row row-static"><span class="row-ic" aria-hidden="true">💳</span><span class="row-main"><span class="row-title">See spending by card</span><span class="row-sub">Add a card, bank or UPI with its last 4 digits, then tag entries with it.</span></span></div>`;
+        return;
+      }
+      const keys = Array.from(new Set([...acctList().map(a => a.id), ...tagged]));
+      const rows = keys.map(k => ({ k, o: sp[k] || { total: 0, count: 0, label: "", a: acctById(k) } }))
+        .sort((x, y) => y.o.total - x.o.total);
+      const max = Math.max(1, ...rows.map(r => r.o.total), untagged);
+      const line = (ic, title, subt, total, share, key) => `<button type="button" class="row" data-acct="${escapeHtml(key)}" aria-label="${escapeHtml(title + ", " + fmt(total) + ", " + subt + ". Show these entries")}">
+          <span class="row-ic" aria-hidden="true">${ic}</span>
+          <span class="row-main"><span class="row-title">${escapeHtml(title)}</span><span class="row-sub">${escapeHtml(subt)}</span><span class="acct-bar" aria-hidden="true"><i style="width:${Math.max(2, Math.round(share * 100))}%"></i></span></span>
+          <span class="row-val">${escapeHtml(fmt(total))}</span></button>`;
+      let html = rows.map(r => {
+        const a = r.o.a || acctById(r.k);
+        const title = a ? acctLabel(a) : r.o.label, ic = a ? ACCT_KINDS[a.kind][0] : "💳";
+        const subt = (a ? ACCT_KINDS[a.kind][1] + " · " : "") + (r.o.count ? `${r.o.count} ${r.o.count === 1 ? "entry" : "entries"}` : "No spends this month");
+        return line(ic, title, subt, r.o.total, r.o.total / max, r.k);
+      }).join("");
+      if (untagged > 0) html += `<div class="row row-static"><span class="row-ic" aria-hidden="true">➖</span><span class="row-main"><span class="row-title">No card or account</span><span class="row-sub">${sp[""].count} ${sp[""].count === 1 ? "entry" : "entries"} not tagged</span></span><span class="row-val">${escapeHtml(fmt(untagged))}</span></div>`;
+      box.innerHTML = html;
+      box.querySelectorAll("button[data-acct]").forEach(b => b.onclick = () => {
+        const a = acctById(b.dataset.acct); const q = a ? acctLabel(a) : b.dataset.acct.replace(/^n:/, "");
+        const s = $("search-transactions"); if (s) { s.value = q; s.dispatchEvent(new Event("input", { bubbles: true })); }
+        setTab("ledger");
+      });
+    }
+
+    let acctEditing = null;
+    function renderAcctList() {
+      const list = $("acct-list"), sp = acctSpend(vm);
+      list.innerHTML = acctList().length ? acctList().map(a => `<button type="button" class="row${acctEditing === a.id ? " editing" : ""}" data-id="${escapeHtml(a.id)}" aria-label="Edit ${escapeHtml(acctLabel(a))}">
+        <span class="row-ic" aria-hidden="true">${ACCT_KINDS[a.kind][0]}</span>
+        <span class="row-main"><span class="row-title">${escapeHtml(acctLabel(a))}</span><span class="row-sub">${ACCT_KINDS[a.kind][1]} · ${escapeHtml(fmt((sp[a.id] || { total: 0 }).total))} this month</span></span>
+        <span class="row-val" aria-hidden="true">Edit</span></button>`).join("")
+        : `<div class="row row-static"><span class="row-ic" aria-hidden="true">💳</span><span class="row-main"><span class="row-title">Nothing saved yet</span><span class="row-sub">Add your first card or account below.</span></span></div>`;
+      list.querySelectorAll("button[data-id]").forEach(b => b.onclick = () => editAcct(b.dataset.id));
+    }
+    function resetAcctForm() {
+      acctEditing = null; $("acct-name").value = ""; $("acct-last4").value = ""; $("acct-kind").value = "credit";
+      $("acct-form-title").textContent = "Add a card or account"; $("btn-acct-save").textContent = "Save";
+      $("btn-acct-remove").classList.add("hidden"); $("btn-acct-cancel").classList.add("hidden"); $("acct-error").classList.add("hidden");
+      $("btn-acct-remove").textContent = "Remove"; renderAcctList();
+    }
+    function editAcct(id) {
+      const a = acctById(id); if (!a) return;
+      acctEditing = id; $("acct-name").value = a.name; $("acct-last4").value = a.last4 || ""; $("acct-kind").value = a.kind;
+      $("acct-form-title").textContent = "Edit " + acctLabel(a); $("btn-acct-save").textContent = "Save changes";
+      $("btn-acct-remove").classList.remove("hidden"); $("btn-acct-cancel").classList.remove("hidden"); $("acct-error").classList.add("hidden");
+      renderAcctList(); $("acct-name").focus();
+    }
+    function saveAcct() {
+      const name = $("acct-name").value.trim(), last4 = $("acct-last4").value.replace(/\D/g, "").slice(0, 4), kind = $("acct-kind").value;
+      const err = $("acct-error"); const fail = m => { err.textContent = m; err.classList.remove("hidden"); };
+      if (!name) return fail("Give it a name, like HDFC Regalia.");
+      if (last4 && last4.length !== 4) return fail("Last digits should be exactly 4 numbers, or leave it empty.");
+      if (acctList().some(a => a.id !== acctEditing && a.name.toLowerCase() === name.toLowerCase() && (a.last4 || "") === last4)) return fail("You already saved this one.");
+      if (acctEditing) {
+        const a = acctById(acctEditing), old = acctLabel(a);
+        a.name = name; a.last4 = last4; a.kind = kind;
+        const nw = acctLabel(a);
+        const changed = S.items.filter(i => i.acct === a.id);
+        changed.forEach(i => { i.acctName = nw; });
+        saveStorage(); if (changed.length && window.cloudSyncAdd) window.cloudSyncAdd(changed);
+        showToast("Saved " + nw);
+      } else {
+        acctList().push({ id: "ac" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, last4, kind });
+        saveStorage(); showToast("Added " + name + (last4 ? " ••" + last4 : ""));
+      }
+      buzz(8); resetAcctForm(); render();
+    }
+    function removeAcct() {
+      const btn = $("btn-acct-remove");
+      if (btn.dataset.armed !== "1") { btn.dataset.armed = "1"; btn.textContent = "Tap again to remove"; setTimeout(() => { btn.dataset.armed = ""; if (btn.textContent.startsWith("Tap")) btn.textContent = "Remove"; }, 3000); return; }
+      btn.dataset.armed = "";
+      const a = acctById(acctEditing); if (!a) return;
+      S.accounts = acctList().filter(x => x.id !== a.id);
+      saveStorage(); showToast(acctLabel(a) + " removed. Past entries keep its name."); resetAcctForm(); render();
+    }
+    function openAccounts() { resetAcctForm(); openSheet("accounts-sheet"); }
+
+    // Account picker inside the edit-entry sheet
+    function fillEditAcct(itm) {
+      const wrap = $("edit-acct-wrap"), sel = $("edit-acct"); if (!wrap || !sel) return;
+      const list = acctList();
+      wrap.style.display = list.length || itm.acctName ? "" : "none";
+      let h = `<option value="">(None)</option>` + list.map(a => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.name + (a.last4 ? " ••" + a.last4 : ""))}</option>`).join("");
+      if (itm.acctName && !acctOf(itm)) h += `<option value="__keep__">${escapeHtml(itm.acctName)} (not saved here)</option>`;
+      sel.innerHTML = h; sel.value = acctOf(itm) ? itm.acct : (itm.acctName ? "__keep__" : "");
+    }
+    function applyEditAcct(itm) {
+      const sel = $("edit-acct"); if (!sel || ($("edit-acct-wrap").style.display === "none")) return;
+      if (sel.value === "__keep__") return;
+      if (!sel.value) { delete itm.acct; delete itm.acctName; } else tagAcct(itm, acctById(sel.value));
+    }
+    window.__fillEditAcct = fillEditAcct; window.__applyEditAcct = applyEditAcct; window.__matchAccountSms = matchAccountSms; window.__tagAcct = tagAcct;
+
+    function initAccounts() {
+      // typed lines: attach the account named in the text, and tidy the name out of the description
+      const origParse = parseExpenseText;
+      parseExpenseText = function (text) {
+        const res = origParse.apply(this, arguments);
+        try {
+          if (acctList().length && Array.isArray(res) && res.length) {
+            const segs = String(text).split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+            res.forEach((it, i) => {
+              if (it.isOffsetAction || it.acct) return;
+              const seg = res.length === 1 ? String(text) : (segs.length === res.length ? segs[i] : "");
+              const m = seg && matchAccountText(seg); if (!m) return;
+              tagAcct(it, m.acct);
+              if (m.token && it.description) {
+                const cleaned = it.description.replace(new RegExp("(?:\\b(?:on|via|using|with|from|by|thru|through)\\s+)?(?:\\b" + escRe(m.token) + "\\b)", "i"), " ").replace(/\s+/g, " ").trim();
+                if (cleaned.length >= 2) it.description = cleaned;
+              }
+            });
+          }
+        } catch (e) { console.error("[fiscc] acct", e); }
+        return res;
+      };
+      $("btn-open-accounts").onclick = openAccounts;
+      $("btn-acct-manage").onclick = openAccounts;
+      $("close-accounts-x").onclick = () => requestClose("accounts-sheet");
+      $("acct-form").addEventListener("submit", e => { e.preventDefault(); saveAcct(); });
+      $("btn-acct-cancel").onclick = resetAcctForm;
+      $("btn-acct-remove").onclick = removeAcct;
+      $("acct-last4").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4); });
+      // about
+      const VER = "4.7.0";
+      const badge = $("about-new-badge"), seen = () => { try { return localStorage.getItem("fisc_seen_ver"); } catch (e) { return VER; } };
+      if (badge && seen() !== VER) badge.classList.add("on");
+      $("about-version").textContent = VER;
+      $("btn-open-about").onclick = () => { openSheet("about-sheet"); try { localStorage.setItem("fisc_seen_ver", VER); } catch (e) {} if (badge) badge.classList.remove("on"); };
+      $("close-about-x").onclick = () => requestClose("about-sheet");
     }
 
     loadStorage();

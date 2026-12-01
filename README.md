@@ -5,7 +5,7 @@ Say what you spent in plain words ("tea 40, auto 80") or paste a bank or UPI mes
 - **Live app:** https://sampatwardhan100-lab.github.io/Fisc-Minimal-Daily-Log/
 - **Test version:** https://sampatwardhan100-lab.github.io/Fisc-Minimal-Daily-Log/beta/ — new changes land here first. It uses the same sign-in and cloud data as the live app, so test with care.
 
-Current version: **v4.6.3**
+Current version: **v4.7.0**
 
 ## Releasing a change
 
@@ -34,6 +34,7 @@ The live app and the test version keep separate offline caches, so one never ove
 - **Insights:** category donut and bars, day-by-day chart, category budgets, recurring bills and subscriptions, weekly review.
 - **Month and year jump:** tap the month name to go to any month or year.
 - **Layouts:** one column with a bottom bar on phones and small tablets; side rail, wider content and a multi-column dashboard from 1024 px (three columns from 1600 px).
+- **Cards & accounts:** per-card, bank and UPI spending with last 4 digits; matched from bank messages and the quick log.
 - **Account and safety:** optional app lock (hashed PIN, biometrics where supported), automatic backup copy on the device with one-tap recovery, rolling snapshots before risky changes, cloud sync with a choice to keep both, use the cloud copy or use this device only.
 - **Look and feel:** five colour palettes plus automatic light and dark, en-IN number formatting, multi-currency display.
 
@@ -47,6 +48,7 @@ The live app and the test version keep separate offline caches, so one never ove
 
 ## Version history
 
+- **v4.7.0**: cards and accounts, About screen, edit sheet fix.
 - **v4.6.3**: new Fisc logo, wordmark and app icons.
 - **v4.6**: month and year picker, tick/Enter closes the keyboard on phones, shorter cloud sync screens, desktop layout.
 - **v4.5**: quick bar collapses to + while scrolling and reopens at the top; entry-count toast only for changes from another device.
