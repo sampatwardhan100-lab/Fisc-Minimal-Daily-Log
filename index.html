@@ -47,7 +47,7 @@
   <!-- Embedded Web App Manifest for Android APK / TWA -->
   <link rel="manifest" href="manifest.json">
 
-  <title>Fiscc Money Logs v4.5.0</title>
+  <title>Fiscc Money Logs v4.5.1</title>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -435,6 +435,7 @@
     #nav { transition: transform 0.2s ease, opacity 0.2s ease; }
     @media (max-width: 1023px) { body.qb-focus #nav { transform: translateY(110%); opacity: 0; pointer-events: none; } }
     body.qb-focus #quickbar { bottom: calc(var(--kb) + var(--s2)); }
+    body[data-tab="more"] #fab, body[data-tab="more"] #quickbar { display: none !important; }
     body.sheet-open #fab, body.sheet-open #quickbar { opacity: 0 !important; pointer-events: none !important; }
     body.qb-focus #toast, body.qb-focus[data-tab] #toast { bottom: calc(var(--kb) + 84px) !important; }
 
@@ -1061,7 +1062,7 @@
             </button>
           </div>
 
-          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fiscc Money Logs v4.5.0</p>
+          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fiscc Money Logs v4.5.1</p>
         </section>
       </main>
     </div>
@@ -1550,7 +1551,7 @@
               </span>
             </div>
             <p style="color: var(--text-muted);">
-              v4.5.0: safe-to-spend, category budgets, recurring bills, weekly review and a hashed PIN. Message decoding is unchanged from v3.8.</p>
+              v4.5.1: safe-to-spend, category budgets, recurring bills, weekly review and a hashed PIN. Message decoding is unchanged from v3.8.</p>
           </div>
         </div>
       </div>
@@ -5122,7 +5123,7 @@
         if (window.__justAdded) { buzz(12); setTimeout(() => { window.__justAdded = null; }, 1700); }
       };
       const baseTab = setTab;
-      setTab = function (name, quiet) { const prev = document.body.dataset.tab; baseTab(name, quiet); if (prev !== name) { pulseAnim(); document.body.classList.remove("qb-collapsed"); } };
+      setTab = function (name, quiet) { const prev = document.body.dataset.tab; baseTab(name, quiet); if (prev !== name) { pulseAnim(); setTimeout(() => window.__syncQb && window.__syncQb(), 60); } };
       $("btn-goals-settings").onclick = () => $("btn-open-settings").click();
       $("btn-tips-more").onclick = () => setTab("trends");
       const sv = $("setting-toggle-savings"), row = $("savings-input-row");
@@ -5474,16 +5475,18 @@
         setTimeout(() => input.focus(), 60);
       });
 
-      // shrink while scrolling down, return on scroll up or at the top
-      let lastY = window.scrollY;
-      window.addEventListener("scroll", () => {
-        if (document.activeElement === input) { lastY = window.scrollY; return; }
-        const y = window.scrollY, d = y - lastY;
-        if (Math.abs(d) < 6) return;
-        if (d > 0 && y > 60) document.body.classList.add("qb-collapsed");
-        else if (d < 0 || y <= 60) document.body.classList.remove("qb-collapsed");
-        lastY = y;
-      }, { passive: true });
+      // Open at the top. Once scrolled away from the top it stays a round + (even scrolling back up)
+      // and opens again only when you are back at the top.
+      const syncQb = () => {
+        if (document.activeElement === input) return;
+        const y = window.scrollY;
+        if (y > 40) document.body.classList.add("qb-collapsed");
+        else if (y <= 8) document.body.classList.remove("qb-collapsed");
+      };
+      let qbRaf = 0;
+      window.addEventListener("scroll", () => { cancelAnimationFrame(qbRaf); qbRaf = requestAnimationFrame(syncQb); }, { passive: true });
+      input.addEventListener("blur", () => setTimeout(syncQb, 200));
+      window.__syncQb = syncQb;
     }
 
     loadStorage();
