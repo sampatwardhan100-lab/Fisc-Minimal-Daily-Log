@@ -1,12 +1,15 @@
 # Fiscc Money Log
-
-Type naturally. Track instantly.
-Say what you spent, and Fiscc sorts it into amount, category, payment method and date. No forms.
+Fiscc Money Log is a lightweight, offline-first expense tracker where you type what you spent and it sorts the rest. Architected by Sameer Patwardhan, it combines a quick log bar, bank and UPI message decoding, voice dictation, budgets and savings goals, insights, and optional cloud sync in a single file that installs to your home screen and adapts from phone to desktop.
 
 **Live app:** https://sampatwardhan100-lab.github.io/Fisc-Minimal-Daily-Log/
-**Beta channel:** https://sampatwardhan100-lab.github.io/Fisc-Minimal-Daily-Log/beta/
+**Beta channel:** https://sampatwardhan100-lab.github.io/Fisc-Minimal-Daily-Log/beta/ (test builds; same code, separate cache)
 
-Current version: **v4.6.1**
+## What's new in v4.6
+- Tap the month name to jump to any month or year
+- The tick on the quick bar (and Enter on a phone) logs the entry and puts the keyboard away
+- Shorter cloud sync screens: "Keep both", "Use the cloud copy" or "Use this device only"
+- Desktop layout from 1024 px: side rail, wider content, two-column dashboard (three from 1600 px), centred quick bar
+- The "No data for last year" chip is hidden when there is nothing to compare
 
 ## What it does
 
@@ -45,6 +48,7 @@ Current version: **v4.6.1**
 
 ## Version history
 
+- **v4.6.2**: version labels and About text refreshed.
 - **v4.6.1**: month and year picker, tick/Enter closes the keyboard on phones, shorter cloud sync sheets, desktop layout.
 - **v4.5.x**: quick bar collapses to + while scrolling and reopens at the top; hidden on More; entry-count toast only for changes from another device.
 - **v4.4.x**: data safety (IndexedDB mirror, snapshots), hashed PIN, quick log bar restored.
