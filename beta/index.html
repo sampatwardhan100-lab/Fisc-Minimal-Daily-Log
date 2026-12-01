@@ -47,7 +47,7 @@
   <!-- Embedded Web App Manifest for Android APK / TWA -->
   <link rel="manifest" href="manifest.json">
 
-  <title>Fiscc Money Logs v4.4.3 beta</title>
+  <title>Fiscc Money Logs v4.5.0 beta</title>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -386,26 +386,57 @@
     #nav .tab svg { width: 24px; height: 24px; }
     #nav .tab[aria-current="page"] { background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; }
 
+    :root { --kb: 0px; }
     #fab {
       position: fixed; z-index: 55;
       right: max(var(--s4), calc((100vw - var(--rail) - 640px) / 2 + var(--s4)));
       bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + var(--s4));
-      height: 60px; min-width: 60px; min-height: 60px; padding: 0 22px 0 16px; border-radius: var(--r-pill);
+      width: 60px; height: 60px; min-width: 60px; min-height: 60px; padding: 0; border-radius: 50%;
       background: var(--accent); color: var(--on-accent); border: 1px solid var(--accent-ink);
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      display: inline-flex; align-items: center; justify-content: center;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38), 0 0 0 5px var(--glow);
-      transition: transform 0.18s ease, opacity 0.18s ease, padding 0.22s ease;
+      opacity: 0; pointer-events: none; transform: scale(0.6);
+      transition: transform 0.2s ease, opacity 0.2s ease;
       touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
     }
-    #fab svg { width: 28px; height: 28px; flex-shrink: 0; transition: transform 0.25s ease; }
-    #fab .fab-label { font-size: 16px; font-weight: 700; letter-spacing: 0.01em; white-space: nowrap; max-width: 120px; overflow: hidden; transition: max-width 0.22s ease, opacity 0.18s ease; }
-    #fab.collapsed { padding: 0; width: 60px; }
-    #fab.collapsed { gap: 0; }
-    #fab.collapsed .fab-label { max-width: 0; opacity: 0; }
-    #fab:active { transform: scale(0.94); }
-    #fab.listening { animation: fabpulse 1s ease-in-out infinite; }
-    @keyframes fabpulse { 0%,100% { box-shadow: 0 10px 28px rgba(0,0,0,.38), 0 0 0 5px var(--glow); } 50% { box-shadow: 0 10px 28px rgba(0,0,0,.38), 0 0 0 14px var(--glow); } }
-    body.sheet-open #fab { opacity: 0; pointer-events: none; transform: scale(0.7); }
+    #fab svg { width: 28px; height: 28px; }
+    body.qb-collapsed #fab { opacity: 1; pointer-events: auto; transform: none; }
+    body.qb-collapsed #fab:active { transform: scale(0.94); }
+
+    #quickbar {
+      position: fixed; z-index: 55;
+      left: calc(var(--rail) + max(var(--s3), (100vw - var(--rail) - 640px) / 2 + var(--s3)));
+      right: max(var(--s3), calc((100vw - var(--rail) - 640px) / 2 + var(--s3)));
+      bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + var(--s3));
+      transition: transform 0.22s ease, opacity 0.2s ease;
+    }
+    #quickbar.hidden-bar, body.qb-collapsed #quickbar { opacity: 0; transform: translateY(28px) scale(0.96); pointer-events: none; }
+    #qb-form {
+      display: flex; align-items: flex-end; gap: var(--s1); padding: 4px;
+      background: var(--surface); border: 1px solid var(--border-strong); border-radius: 28px;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.32), 0 0 0 4px var(--glow);
+    }
+    #qb-form:focus-within { border-color: var(--accent); }
+    #qb-input {
+      flex: 1; min-width: 0; min-height: 48px; max-height: 112px; resize: none;
+      border: 0 !important; outline: 0; background: transparent !important; color: var(--ink);
+      font-size: 16px; line-height: 24px; padding: 12px 6px; box-shadow: none !important;
+    }
+    #qb-form button { width: 48px; height: 48px; min-width: 48px; min-height: 48px; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border: 0; }
+    #qb-form button svg { width: 24px; height: 24px; }
+    #qb-more { background: var(--surface-2); color: var(--ink); }
+    #qb-send { background: var(--accent); color: var(--on-accent); }
+    #qb-preview { display: flex; flex-wrap: nowrap; gap: var(--s2); overflow-x: auto; padding: 0 var(--s1) var(--s2); scrollbar-width: none; touch-action: pan-x; }
+    #qb-preview::-webkit-scrollbar { display: none; }
+    #qb-preview:empty { display: none; }
+    .qb-pill { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: var(--r-pill); background: var(--surface); border: 1px solid var(--border-strong); color: var(--ink); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; box-shadow: 0 4px 14px rgba(0,0,0,0.25); }
+    .qb-pill.hint { font-weight: 500; color: var(--ink-muted); }
+    button.qb-pill { cursor: pointer; }
+    #nav { transition: transform 0.2s ease, opacity 0.2s ease; }
+    @media (max-width: 1023px) { body.qb-focus #nav { transform: translateY(110%); opacity: 0; pointer-events: none; } }
+    body.qb-focus #quickbar { bottom: calc(var(--kb) + var(--s2)); }
+    body.sheet-open #fab, body.sheet-open #quickbar { opacity: 0 !important; pointer-events: none !important; }
+    body.qb-focus #toast, body.qb-focus[data-tab] #toast { bottom: calc(var(--kb) + 84px) !important; }
 
     @media (min-width: 768px) {
       #content { padding-top: var(--s6); }
@@ -424,6 +455,7 @@
       #shell { grid-column: 2; grid-row: 1; }
       #content { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
       #fab { bottom: calc(env(safe-area-inset-bottom) + var(--s6)); }
+      #quickbar { bottom: calc(env(safe-area-inset-bottom) + var(--s6)); }
       #toast, body[data-tab] #toast { bottom: calc(env(safe-area-inset-bottom) + 96px) !important; }
     }
 
@@ -473,7 +505,7 @@
     #toast button { color: var(--toast-ink) !important; background: transparent; border: 0; font-weight: 700; text-decoration: underline; margin-left: var(--s2); }
     #toast span.w-2 { background: var(--accent-ink) !important; }
     html[data-theme="dark"] #toast span.w-2 { background: var(--accent) !important; }
-    body[data-tab="home"] #toast, body[data-tab="ledger"] #toast { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 92px); }
+    body[data-tab] #toast { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 92px); }
     body.sheet-open #toast { bottom: calc(env(safe-area-inset-bottom) + var(--s4)) !important; }
 
     /* Lock screen */
@@ -1029,7 +1061,7 @@
             </button>
           </div>
 
-          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fiscc Money Logs v4.4.3</p>
+          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fiscc Money Logs v4.5.0</p>
         </section>
       </main>
     </div>
@@ -1060,9 +1092,21 @@
   </div>
 
   <!-- Primary action: Quick Add (tap: type or paste, long-press: speak) -->
-  <button id="fab" type="button" class="open-add" aria-label="Quick Add. Tap to type or paste, press and hold to speak">
+  <!-- Quick log bar: type and press Enter. Shrinks into the round + button while you scroll down. -->
+  <div id="quickbar" role="group" aria-label="Quick log">
+    <div id="qb-preview" aria-live="polite"></div>
+    <form id="qb-form" autocomplete="off">
+      <button type="button" id="qb-more" aria-label="Open full Quick Add">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <textarea id="qb-input" rows="1" enterkeyhint="send" autocapitalize="sentences" autocomplete="off" spellcheck="false" placeholder="Quick log: tea 40, auto 80" aria-label="Quick log. Type what you spent and press send"></textarea>
+      <button type="submit" id="qb-send" aria-label="Save entry">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M5 12l5 5L20 7"/></svg>
+      </button>
+    </form>
+  </div>
+  <button id="fab" type="button" aria-label="Quick log. Tap to type, press and hold to speak">
     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M12 5v14M5 12h14"/></svg>
-    <span class="fab-label">Quick Add</span>
   </button>
   <div id="ptr" aria-hidden="true"><span>↻</span></div>
 
@@ -1506,7 +1550,7 @@
               </span>
             </div>
             <p style="color: var(--text-muted);">
-              v4.4.3 beta: safe-to-spend, category budgets, recurring bills, weekly review and a hashed PIN. Message decoding is unchanged from v3.8.</p>
+              v4.5.0 beta: safe-to-spend, category budgets, recurring bills, weekly review and a hashed PIN. Message decoding is unchanged from v3.8.</p>
           </div>
         </div>
       </div>
@@ -4890,9 +4934,7 @@
     }
 
     // ---------- Frequent entries (Quick Add shortcuts) ----------
-    function renderFrequent() {
-      const wrap = $("freq-wrap"), box = $("freq-chips");
-      if (!wrap || !box) return;
+    function getFrequent() {
       const cutoff = isoAgo(120);
       const map = {};
       S.items.forEach(i => {
@@ -4910,6 +4952,12 @@
           list.push({ d: i.description.trim(), a: i.amount, n: 1 });
         });
       }
+      return list;
+    }
+    function renderFrequent() {
+      const wrap = $("freq-wrap"), box = $("freq-chips");
+      if (!wrap || !box) return;
+      const list = getFrequent();
       if (!list.length) { wrap.classList.add("hidden"); return; }
       wrap.classList.remove("hidden");
       box.innerHTML = list.map(x => `<button type="button" data-t="${escapeHtml(x.d + " " + x.a)}">${escapeHtml(x.d)} <b class="num">${escapeHtml(String(x.a))}</b></button>`).join("");
@@ -5045,17 +5093,6 @@
       });
       ["pointerup", "pointerleave", "pointercancel"].forEach(ev => fab.addEventListener(ev, () => clearTimeout(lp)));
       fab.addEventListener("contextmenu", e => e.preventDefault());
-      // Expanded "+ Quick Add" at rest; shrinks to a round + while scrolling down, returns on scroll up or at the top
-      let lastY = window.scrollY, lastFlip = 0;
-      window.addEventListener("scroll", () => {
-        const y = window.scrollY, d = y - lastY;
-        if (Math.abs(d) < 6) return;
-        const now = Date.now();
-        if (d > 0 && y > 60) { if (!fab.classList.contains("collapsed")) fab.classList.add("collapsed"); }
-        else if (d < 0 || y <= 60) { if (fab.classList.contains("collapsed") && now - lastFlip > 120) fab.classList.remove("collapsed"); }
-        lastFlip = now; lastY = y;
-      }, { passive: true });
-      clearTimeout(window.__fabIdle);
 
       initDailyScrub();
     }
@@ -5085,7 +5122,7 @@
         if (window.__justAdded) { buzz(12); setTimeout(() => { window.__justAdded = null; }, 1700); }
       };
       const baseTab = setTab;
-      setTab = function (name, quiet) { const prev = document.body.dataset.tab; baseTab(name, quiet); if (prev !== name) { pulseAnim(); const f = $("fab"); if (f) f.classList.remove("collapsed"); } };
+      setTab = function (name, quiet) { const prev = document.body.dataset.tab; baseTab(name, quiet); if (prev !== name) { pulseAnim(); document.body.classList.remove("qb-collapsed"); } };
       $("btn-goals-settings").onclick = () => $("btn-open-settings").click();
       $("btn-tips-more").onclick = () => setTab("trends");
       const sv = $("setting-toggle-savings"), row = $("savings-input-row");
@@ -5108,6 +5145,7 @@
       document.querySelectorAll(".modal-box").forEach(b => { if (!b.querySelector(".sheet-grab")) { const g = document.createElement("div"); g.className = "sheet-grab"; g.setAttribute("aria-hidden", "true"); b.insertBefore(g, b.firstChild); } });
       initGestures();
       initFeatures2();
+      initQuickBar();
       initSafety();
       renderFrequent();
       const addBtn = document.querySelector(".open-add");
@@ -5346,6 +5384,108 @@
       checkRecovery();
     }
 
+
+    // =========================================================================
+    // v4.5: Quick log bar (type, press Enter, done), shrinks to + while scrolling
+    // =========================================================================
+    function showAddedToast(added) {
+      if (!added.length) return;
+      const t = $("toast");
+      const first = added[0];
+      const msg = added.length === 1 ? `${first.description} · ${fmt(first.amount, first.currency)} saved` : `${added.length} entries saved`;
+      t.innerHTML = `<span class="w-2 h-2 rounded-full" style="background: var(--accent);"></span><span id="toast-text">${escapeHtml(msg)}</span><button id="btn-toast-undo" type="button">Undo</button>`;
+      t.classList.add("show");
+      clearTimeout(t._timer);
+      $("btn-toast-undo").onclick = () => {
+        const ids = new Set(added.map(i => String(i.id)));
+        S.items = S.items.filter(i => !ids.has(String(i.id)));
+        saveStorage(); render();
+        if (window.cloudSyncDelete) added.forEach(i => { try { window.cloudSyncDelete(i.id); } catch (e) {} });
+        t.classList.remove("show");
+        showToast("Removed");
+      };
+      t._timer = setTimeout(() => t.classList.remove("show"), 5000);
+    }
+
+    function initQuickBar() {
+      const bar = $("quickbar"), input = $("qb-input"), form = $("qb-form"), prev = $("qb-preview"), fab = $("fab");
+      const grow = () => { input.style.height = "auto"; input.style.height = Math.min(112, input.scrollHeight) + "px"; };
+
+      function renderPreview() {
+        const v = input.value.trim();
+        if (!v) {
+          if (document.activeElement !== input) { prev.innerHTML = ""; return; }
+          const list = getFrequent().slice(0, 6);
+          prev.innerHTML = list.map(x => `<button type="button" class="qb-pill" data-t="${escapeHtml(x.d + " " + x.a)}">${escapeHtml(x.d)} <b>${escapeHtml(String(x.a))}</b></button>`).join("");
+          prev.querySelectorAll("button").forEach(b => b.onclick = () => { input.value = b.dataset.t; grow(); renderPreview(); input.focus(); buzz(8); });
+          return;
+        }
+        if (looksLikeBankMessage(v)) { prev.innerHTML = `<span class="qb-pill hint">📩 Bank message. Send to review it.</span>`; return; }
+        let parsed = [];
+        try { parsed = parseExpenseText(v) || []; } catch (e) {}
+        parsed = parsed.filter(x => !x.isOffsetAction);
+        if (!parsed.length) { prev.innerHTML = `<span class="qb-pill hint">Add an amount, e.g. tea 40</span>`; return; }
+        prev.innerHTML = parsed.slice(0, 3).map(x => `<span class="qb-pill">${x.type === "income" ? "💰" : getCatIcon(x.category)} ${escapeHtml(x.description || x.category)} · ${escapeHtml(fmt(x.amount, x.currency))}</span>`).join("") + (parsed.length > 3 ? `<span class="qb-pill hint">+${parsed.length - 3} more</span>` : "");
+      }
+
+      input.addEventListener("input", () => { grow(); renderPreview(); });
+      input.addEventListener("focus", () => { document.body.classList.add("qb-focus"); document.body.classList.remove("qb-collapsed"); renderPreview(); setTimeout(syncKb, 50); setTimeout(syncKb, 350); });
+      input.addEventListener("blur", () => { setTimeout(() => { if (document.activeElement !== input) { document.body.classList.remove("qb-focus"); document.documentElement.style.setProperty("--kb", "0px"); if (!input.value.trim()) prev.innerHTML = ""; } }, 120); });
+      input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
+
+      function syncKb() {
+        const vv = window.visualViewport;
+        if (!vv || !document.body.classList.contains("qb-focus")) return;
+        const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+        document.documentElement.style.setProperty("--kb", kb + "px");
+      }
+      if (window.visualViewport) { visualViewport.addEventListener("resize", syncKb); visualViewport.addEventListener("scroll", syncKb); }
+
+      form.addEventListener("submit", e => {
+        e.preventDefault();
+        const v = input.value.trim();
+        if (!v) { input.focus(); return; }
+        const before = new Set(S.items.map(i => String(i.id)));
+        const bank = looksLikeBankMessage(v);
+        $("expense-omni-input").value = v;
+        addExpense();
+        const failed = !bank && $("expense-omni-input").value.trim() !== "";
+        $("expense-omni-input").value = "";
+        updateLiveBadge();
+        const added = S.items.filter(i => !before.has(String(i.id)));
+        if (failed) return;                       // addExpense already explained what is missing; keep the text to fix
+        input.value = ""; grow(); renderPreview();
+        if (added.length) { showAddedToast(added); buzz(10); }
+        input.focus();
+      });
+
+      $("qb-more").addEventListener("click", () => {
+        const v = input.value.trim();
+        input.value = ""; grow(); prev.innerHTML = "";
+        input.blur();
+        openAddSheet();
+        if (v) { $("expense-omni-input").value = v; updateLiveBadge(); }
+      });
+
+      // collapsed round + : tap brings the bar back and opens the keyboard
+      fab.addEventListener("click", () => {
+        if (window.__lpFired) { window.__lpFired = false; return; }
+        document.body.classList.remove("qb-collapsed");
+        setTimeout(() => input.focus(), 60);
+      });
+
+      // shrink while scrolling down, return on scroll up or at the top
+      let lastY = window.scrollY;
+      window.addEventListener("scroll", () => {
+        if (document.activeElement === input) { lastY = window.scrollY; return; }
+        const y = window.scrollY, d = y - lastY;
+        if (Math.abs(d) < 6) return;
+        if (d > 0 && y > 60) document.body.classList.add("qb-collapsed");
+        else if (d < 0 || y <= 60) document.body.classList.remove("qb-collapsed");
+        lastY = y;
+      }, { passive: true });
+    }
+
     loadStorage();
     initListeners();
     initSmsUi();
@@ -5507,8 +5647,8 @@
               showToast(`Kept ${localOnly.length} local ${localOnly.length === 1 ? "entry" : "entries"} and synced ${localOnly.length === 1 ? "it" : "them"} to the cloud`);
             } else if (manualPull) {
               showToast(`Cloud is up to date · ${cloudItems.length} entries`);
-            } else if (newFromCloud > 0) {
-              showToast(`Synced ${newFromCloud} new ${newFromCloud === 1 ? "entry" : "entries"}`);
+            } else if (newFromCloud > 0 && localIdSet.size > 0) {
+              showToast(`${newFromCloud} new ${newFromCloud === 1 ? "entry" : "entries"} from your other device`);
             }
             $("reconcile-banner").classList.add("hidden");
           } else if (S.items.length > 0) {
