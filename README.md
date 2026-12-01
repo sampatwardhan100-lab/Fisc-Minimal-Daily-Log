@@ -5,7 +5,7 @@ Say what you spent in plain words ("tea 40, auto 80") or paste a bank or UPI mes
 - **Live app:** https://sampatwardhan100-lab.github.io/Fisc-Minimal-Daily-Log/
 - **Test version:** https://sampatwardhan100-lab.github.io/Fisc-Minimal-Daily-Log/beta/ — new changes land here first. It uses the same sign-in and cloud data as the live app, so test with care.
 
-Current version: **v4.6.2**
+Current version: **v4.6.3**
 
 ## Releasing a change
 
@@ -17,7 +17,7 @@ The live app and the test version keep separate offline caches, so one never ove
 
 ## Files
 
-`index.html` (the whole app in one file), `sw.js`, `manifest.json`, `firestore.rules`, `Logo.png` and the `icons/` folder, plus the same app files inside `beta/`. Keep the file names. Never upload backups or exported data files: they hold your spending history.
+`index.html` (the whole app in one file), `sw.js`, `manifest.json`, `firestore.rules`, the `icons/` folder, plus the same app files inside `beta/`. Keep the file names. Never upload backups or exported data files: they hold your spending history.
 
 ## Firebase (one time)
 
@@ -47,6 +47,7 @@ The live app and the test version keep separate offline caches, so one never ove
 
 ## Version history
 
+- **v4.6.3**: new Fisc logo, wordmark and app icons.
 - **v4.6**: month and year picker, tick/Enter closes the keyboard on phones, shorter cloud sync screens, desktop layout.
 - **v4.5**: quick bar collapses to + while scrolling and reopens at the top; entry-count toast only for changes from another device.
 - **v4.4**: data safety (device backup, snapshots), hashed PIN, quick log bar restored.
