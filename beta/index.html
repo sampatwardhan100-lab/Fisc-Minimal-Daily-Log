@@ -47,7 +47,7 @@
   <!-- Embedded Web App Manifest for Android APK / TWA -->
   <link rel="manifest" href="manifest.json">
 
-  <title>Fiscc Money Logs v4.5.1 beta</title>
+  <title>Fiscc Money Logs v4.6.1 beta</title>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -616,6 +616,51 @@
       *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
     }
 
+    /* v4.6 */
+    #current-month-display { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0 8px; border-radius: var(--r1); }
+    #current-month-display::after { content: "▾"; font-size: 12px; color: var(--ink-muted); }
+    #current-month-display:active { background: var(--surface-2); }
+    #month-grid button { min-height: 56px; border-radius: var(--r2); background: var(--surface-2); border: 1px solid var(--border); color: var(--ink); font-size: 16px; font-weight: 600; position: relative; }
+    #month-grid button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent-ink); }
+    #month-grid button .dot { position: absolute; top: 8px; right: 10px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-ink); }
+    #month-grid button[aria-pressed="true"] .dot { background: var(--on-accent); }
+    #month-grid button.is-now { box-shadow: inset 0 0 0 2px var(--accent-ink); }
+
+    /* v4.6.1: real desktop layout (laptop and larger) */
+    @media (min-width: 1024px) {
+      :root { --cw: 1120px; --qw: 720px; }
+      #appbar .bar, #content { max-width: var(--cw); }
+      #content { padding-left: var(--s6); padding-right: var(--s6); }
+      #appbar { padding-left: var(--s6); padding-right: var(--s6); }
+      #monthbar { max-width: 520px; margin-left: 0; }
+      #monthbar { justify-content: flex-start; gap: var(--s3); }
+      #current-month-display { flex: 0 1 auto; min-width: 220px; font-size: 17px !important; }
+      #quickbar {
+        left: calc(var(--rail) + (100vw - var(--rail) - var(--qw)) / 2);
+        right: calc((100vw - var(--rail) - var(--qw)) / 2);
+      }
+      #fab { right: max(var(--s6), calc((100vw - var(--rail) - var(--cw)) / 2 + var(--s6))); }
+
+      #view-home, #view-trends { display: none; }
+      #view-home.active, #view-trends.active { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4); align-items: start; }
+      #view-home > *, #view-trends > * { margin-top: 0 !important; min-width: 0; }
+      #view-home > #reconcile-banner, #view-home > #recover-card, #view-home > #welcome-card,
+      #view-home > .hero, #view-home > section[aria-label="Latest entries"],
+      #view-trends > h2, #view-trends > .span-all { grid-column: 1 / -1; }
+      #view-ledger, #view-more { max-width: 860px; }
+      #view-more { margin-left: 0; }
+      #view-home > .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: var(--s6); align-items: center; padding: var(--s6) !important; }
+      #view-home > .hero #main-metrics-col { grid-column: 1; grid-row: 1; }
+      #view-home > .hero #monthly-cap-card { grid-column: 1 / -1; grid-row: 2; }
+      #view-home > .hero #balance-grid { grid-column: 2; grid-row: 1; margin-top: 0 !important; padding-top: 0 !important; border-top: 0 !important; }
+      #view-home > .hero #total-spend-display { font-size: 56px !important; }
+    }
+    @media (min-width: 1600px) {
+      :root { --cw: 1360px; --qw: 780px; }
+      #view-home.active { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      #view-home > .hero { grid-column: 1 / -1; }
+    }
+
     .banner { border-radius: var(--r2); margin-bottom: var(--s2); border: 1px solid var(--border); }
     input.p-2, select.p-2, textarea.p-2 { padding: 10px 14px; }
     .chart-tip { opacity: 0; } .chart-tip.sel, .group:hover .chart-tip { opacity: 1; }
@@ -727,7 +772,7 @@
           <button id="prev-month-btn" type="button" class="icon-btn" aria-label="Previous month">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7" /></svg>
           </button>
-          <span id="current-month-display" class="font-semibold uppercase" style="font-size:16px; letter-spacing:0.08em" aria-live="polite">NOVEMBER 2026</span>
+          <span id="current-month-display" class="font-semibold uppercase" role="button" tabindex="0" aria-label="Choose month and year" style="font-size:16px; letter-spacing:0.08em" aria-live="polite">NOVEMBER 2026</span>
           <button id="next-month-btn" type="button" class="icon-btn" aria-label="Next month">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7" /></svg>
           </button>
@@ -1062,7 +1107,7 @@
             </button>
           </div>
 
-          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fiscc Money Logs v4.5.1</p>
+          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fiscc Money Logs v4.4.0 beta</p>
         </section>
       </main>
     </div>
@@ -1175,6 +1220,33 @@
       <div id="budget-fields" class="space-y-2"></div>
       <div class="sticky-foot">
         <button id="btn-save-budgets" type="button" class="btn-primary w-full" data-saves style="min-height:52px"><span>Save budgets</span></button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =====================================================================
+       SHEET: MONTH AND YEAR PICKER
+       ===================================================================== -->
+  <div id="month-sheet" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="month-sheet-title">
+    <div class="modal-box">
+      <div class="sheet-head">
+        <h3 id="month-sheet-title">Jump to month</h3>
+        <button id="close-month-x" type="button" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="flex items-center justify-between mb-3">
+        <button id="yr-prev" type="button" class="icon-btn" aria-label="Previous year">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7" /></svg>
+        </button>
+        <b id="yr-label" class="num" style="font-size:20px">2026</b>
+        <button id="yr-next" type="button" class="icon-btn" aria-label="Next year">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7" /></svg>
+        </button>
+      </div>
+      <div id="month-grid" class="grid grid-cols-3 gap-2"></div>
+      <p class="text-xs mt-3" style="color: var(--ink-muted)">A dot means there are entries in that month.</p>
+      <div class="sticky-foot">
+        <button id="btn-month-today" type="button" class="btn-ghost w-full" style="min-height:52px">Go to this month</button>
       </div>
     </div>
   </div>
@@ -1551,7 +1623,7 @@
               </span>
             </div>
             <p style="color: var(--text-muted);">
-              v4.5.1 beta: safe-to-spend, category budgets, recurring bills, weekly review and a hashed PIN. Message decoding is unchanged from v3.8.</p>
+              v4.6.1 beta: safe-to-spend, category budgets, recurring bills, weekly review and a hashed PIN. Message decoding is unchanged from v3.8.</p>
           </div>
         </div>
       </div>
@@ -1720,10 +1792,9 @@
   <div id="auth-modal" class="modal-overlay">
     <div class="modal-box">
       <div class="flex justify-between items-center mb-1">
-        <h3 id="auth-title" class="font-serif text-lg font-semibold">Sign In to Fiscc Cloud</h3>
+        <h3 id="auth-title" class="font-serif text-lg font-semibold">Sign in to sync</h3>
         <button id="close-auth-x" class="text-sm p-1" style="color: var(--text-faint)">✕</button>
       </div>
-      <p class="text-xs mb-3" style="color: var(--text-muted)">Sync across phone and desktop automatically.</p>
       <div class="flex rounded-lg border p-1 mb-3 text-xs" style="background: var(--bg-subtle); border-color: var(--border-subtle)">
         <button type="button" id="tab-signin" class="flex-1 py-1 rounded font-medium" style="background: var(--bg-surface); color: var(--text-main);">Sign In</button>
         <button type="button" id="tab-signup" class="flex-1 py-1 rounded font-medium" style="color: var(--text-muted)">Create Account</button>
@@ -1762,15 +1833,14 @@
         <div class="flex items-center gap-2">
           <span class="text-xl">🔄</span>
           <div>
-            <h3 class="font-serif text-lg font-semibold">Cloud Sync: Data Reconcile</h3>
-            <p class="text-[11px]" style="color: var(--text-muted)">Choose how to combine your local and cloud records</p>
+            <h3 class="font-serif text-lg font-semibold">Combine your data</h3>
           </div>
         </div>
       </div>
 
       <div class="space-y-3.5 text-xs">
         <p style="color: var(--text-muted)">
-          You signed in while having entries stored locally on this device. We found existing data already stored on your cloud account.
+          This device and your cloud account both have entries.
         </p>
 
         <!-- Comparison Summary Card -->
@@ -1794,8 +1864,8 @@
           <button type="button" id="btn-reconcile-merge" class="w-full p-3 rounded-xl border text-left transition hover:scale-[1.01] flex items-start gap-3" style="background: var(--accent-soft); border-color: var(--accent)">
             <span class="text-lg mt-0.5">➕</span>
             <div>
-              <b class="text-xs block" style="color: var(--accent-ink)">Merge &amp; Add Both (Recommended)</b>
-              <span class="text-[11px]" style="color: var(--text-muted)">Keep both your older cloud entries AND your local additions. All records will be merged without losing anything.</span>
+              <b class="text-xs block" style="color: var(--accent-ink)">Keep both (recommended)</b>
+              <span class="text-[11px]" style="color: var(--text-muted)">Merge everything. Nothing is lost.</span>
             </div>
           </button>
 
@@ -1803,14 +1873,14 @@
           <button type="button" id="btn-reconcile-replace" class="w-full p-3 rounded-xl border text-left transition hover:scale-[1.01] flex items-start gap-3" style="background: var(--bg-surface); border-color: var(--border-subtle)">
             <span class="text-lg mt-0.5">☁️</span>
             <div>
-              <b class="text-xs block">Use Cloud Data (Replace Local)</b>
-              <span class="text-[11px]" style="color: var(--text-muted)">Discard the temporary local entries and restore your full cloud ledger. (A safety backup snapshot will be saved first).</span>
+              <b class="text-xs block">Use the cloud copy</b>
+              <span class="text-[11px]" style="color: var(--text-muted)">A safety snapshot is saved first.</span>
             </div>
           </button>
 
           <!-- Option 3: Overwrite Cloud with Local -->
           <button type="button" id="btn-reconcile-overwrite" class="w-full p-2.5 rounded-xl border text-left transition text-zinc-400 hover:text-zinc-200" style="background: transparent; border-color: var(--border-subtle)">
-            <span class="text-[11px] block font-medium">Overwrite Server with this Device's Data only</span>
+            <span class="text-[11px] block font-medium">Use this device only (replaces the cloud)</span>
           </button>
         </div>
       </div>
@@ -4988,6 +5058,7 @@
       run("recurring", () => renderRecurring());
       run("week", () => renderWeek());
       run("welcome", () => renderWelcome());
+      run("yoy", () => { const y = $("yoy-badge"); if (y) y.style.display = /No data for/.test(y.textContent) ? "none" : ""; });
     }
 
     // ---------- Gestures ----------
@@ -5147,6 +5218,7 @@
       initGestures();
       initFeatures2();
       initQuickBar();
+      initMonthPicker();
       initSafety();
       renderFrequent();
       const addBtn = document.querySelector(".open-add");
@@ -5446,6 +5518,8 @@
         e.preventDefault();
         const v = input.value.trim();
         if (!v) { input.focus(); return; }
+        if (Date.now() - (window.__qbLast || 0) < 500) return;   // ignore a double tap
+        window.__qbLast = Date.now();
         const before = new Set(S.items.map(i => String(i.id)));
         const bank = looksLikeBankMessage(v);
         $("expense-omni-input").value = v;
@@ -5457,7 +5531,8 @@
         if (failed) return;                       // addExpense already explained what is missing; keep the text to fix
         input.value = ""; grow(); renderPreview();
         if (added.length) { showAddedToast(added); buzz(10); }
-        input.focus();
+        // Tick (or Enter on a phone) logs the entry and puts the keyboard away; desktop keeps typing
+        if (e.submitter === $("qb-send") || (window.matchMedia && matchMedia("(pointer: coarse)").matches)) input.blur(); else input.focus();
       });
 
       $("qb-more").addEventListener("click", () => {
@@ -5487,6 +5562,37 @@
       window.addEventListener("scroll", () => { cancelAnimationFrame(qbRaf); qbRaf = requestAnimationFrame(syncQb); }, { passive: true });
       input.addEventListener("blur", () => setTimeout(syncQb, 200));
       window.__syncQb = syncQb;
+    }
+
+
+    // =========================================================================
+    // v4.6: month and year picker, tidy-ups
+    // =========================================================================
+    let pickYear = new Date().getFullYear();
+    function renderMonthGrid() {
+      $("yr-label").textContent = String(pickYear);
+      const has = new Set(S.items.map(i => (i.date || "").slice(0, 7)));
+      const now = iso(new Date()).slice(0, 7);
+      const names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      $("month-grid").innerHTML = names.map((n, i) => {
+        const ym = `${pickYear}-${p2(i + 1)}`;
+        return `<button type="button" data-ym="${ym}" aria-pressed="${ym === vm}" class="${ym === now ? "is-now" : ""}" aria-label="${n} ${pickYear}${has.has(ym) ? ", has entries" : ""}">${n}${has.has(ym) ? '<span class="dot" aria-hidden="true"></span>' : ""}</button>`;
+      }).join("");
+      $("month-grid").querySelectorAll("button").forEach(b => b.onclick = () => { vm = b.dataset.ym; buzz(8); closeSheet("month-sheet"); render(); });
+    }
+    function openMonthSheet() {
+      pickYear = Number(vm.slice(0, 4)) || new Date().getFullYear();
+      renderMonthGrid();
+      openSheet("month-sheet");
+    }
+    function initMonthPicker() {
+      const d = $("current-month-display");
+      d.addEventListener("click", openMonthSheet);
+      d.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openMonthSheet(); } });
+      $("yr-prev").onclick = () => { pickYear--; renderMonthGrid(); };
+      $("yr-next").onclick = () => { pickYear++; renderMonthGrid(); };
+      $("close-month-x").onclick = () => requestClose("month-sheet");
+      $("btn-month-today").onclick = () => { vm = iso(new Date()).slice(0, 7); closeSheet("month-sheet"); render(); };
     }
 
     loadStorage();
