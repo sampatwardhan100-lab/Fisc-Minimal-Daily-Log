@@ -1,8 +1,10 @@
 /* Fiscc service worker v4.0.1: caches the app shell so the app opens offline. */
-const VERSION = "fiscc-beta-v4.6.2";
+const VERSION = "fiscc-beta-v4.6.3";
 const SHELL = [
-  "./", "index.html", "manifest.json", "Logo.png",
-  "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"
+  "./", "index.html", "manifest.json",
+  "icons/fisc-icon-light-32.png", "icons/fisc-icon-light-180.png", "icons/fisc-icon-light-192.png",
+  "icons/fisc-icon-light-512.png", "icons/fisc-icon-light-maskable-512.png",
+  "icons/fisc-wordmark-for-light-bg.png", "icons/fisc-wordmark-for-dark-bg.png"
 ];
 // Third-party static code the page needs to render and sync (never cache API calls).
 const CDN_HOSTS = ["cdn.tailwindcss.com", "www.gstatic.com"];

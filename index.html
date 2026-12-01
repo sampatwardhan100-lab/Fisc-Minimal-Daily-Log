@@ -7,13 +7,13 @@
   <!-- PWA & Mobile Web App Meta Tags (Android APK & iOS) -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Fiscc">
-  <meta name="application-name" content="Fiscc Money Logs">
+  <meta name="apple-mobile-web-app-title" content="Fisc">
+  <meta name="application-name" content="Fisc Money Logs">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" id="tc-light" media="(prefers-color-scheme: light)" content="#f8f8fa">
-  <meta name="theme-color" id="tc-dark" media="(prefers-color-scheme: dark)" content="#07090e">
+  <meta name="theme-color" id="tc-light" media="(prefers-color-scheme: light)" content="#0f766e">
+  <meta name="theme-color" id="tc-dark" media="(prefers-color-scheme: dark)" content="#0e0f10">
   <meta name="color-scheme" content="dark light">
-  <meta name="description" content="Fiscc Money Logs — Minimal Daily Log with Automated Backups & APK Standalone Packaging.">
+  <meta name="description" content="Fisc Money Logs — Minimal Daily Log with Automated Backups & APK Standalone Packaging.">
 
 
   <script>
@@ -41,13 +41,13 @@
   </script>
 
   <!-- Favicon & PWA Icons -->
-  <link rel="apple-touch-icon" id="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="icon" id="favicon-link" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 110'%3E%3Cpath d='M22 14H68L84 30V68L50 96L16 68V20L22 14Z' stroke='%23006466' stroke-width='8' fill='%2307090e'/%3E%3Cpath d='M16 48L30 62L62 30' stroke='%23006466' stroke-width='9' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" id="apple-touch-icon" href="icons/fisc-icon-light-180.png">
+  <link rel="icon" id="favicon-link" type="image/png" sizes="32x32" href="icons/fisc-icon-light-32.png">
 
   <!-- Embedded Web App Manifest for Android APK / TWA -->
   <link rel="manifest" href="manifest.json">
 
-  <title>Fiscc Money Logs v4.6.2</title>
+  <title>Fisc Money Logs v4.6.3</title>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -69,8 +69,8 @@
 
   <style>
     /* =====================================================================
-       Fiscc v4.0.1: Mobile Core design system
-       Tokens -> components. Accent stays the Fiscc teal (#006466).
+       Fisc v4.0.1: Mobile Core design system
+       Tokens -> components. Accent stays the Fisc teal (#006466).
        ===================================================================== */
     :root {
       color-scheme: dark;
@@ -84,7 +84,7 @@
       --rail: 0px;
     }
 
-    /* Five Fiscc palettes (original identity). Obsidian keeps the Fiscc teal accent. */
+    /* Five Fisc palettes (original identity). Obsidian keeps the Fisc teal accent. */
     :root, html[data-theme="obsidian"] {
       --bg: #07090e; --surface: #0f131c; --surface-2: #171d2b;
       --border: #252d40; --border-strong: #6a7592;
@@ -534,7 +534,6 @@
 
     @keyframes pulseGlow { 0%, 100% { opacity: 0.6; transform: scale(1); } 50% { opacity: 1; transform: scale(1.18); } }
     .pulse-glow { animation: pulseGlow 2.4s infinite ease-in-out; }
-    .fiscc-logo-symbol { width: 32px; height: 36px; display: inline-block; flex-shrink: 0; }
 
     #sync-status-pill { padding: 0 12px !important; font-size: 13px !important; border-radius: var(--r-pill) !important; border: 1px solid var(--border-strong) !important; background: var(--surface) !important; color: var(--ink) !important; max-width: 46vw; }
     #sync-status-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -661,6 +660,16 @@
       #view-home > .hero { grid-column: 1 / -1; }
     }
 
+    /* v4.6.3: Fisc branding */
+    .wordmark { display: inline-flex; align-items: center; height: 28px; }
+    .wordmark img { height: 39px; width: auto; display: block; margin: -6px 0; }
+    .wordmark .wm-light { display: none; }
+    html[data-theme="white"] .wordmark .wm-dark, html[data-theme="cream"] .wordmark .wm-dark { display: none; }
+    html[data-theme="white"] .wordmark .wm-light, html[data-theme="cream"] .wordmark .wm-light { display: block; }
+    #nav img.brand { width: 44px; height: 44px; border-radius: 12px; }
+    .wordmark.center { display: flex; justify-content: center; height: 34px; margin: 0 auto var(--s2); }
+    .wordmark.center img { height: 47px; margin: -7px 0; }
+
     .banner { border-radius: var(--r2); margin-bottom: var(--s2); border: 1px solid var(--border); }
     input.p-2, select.p-2, textarea.p-2 { padding: 10px 14px; }
     .chart-tip { opacity: 0; } .chart-tip.sel, .group:hover .chart-tip { opacity: 1; }
@@ -682,18 +691,8 @@
   <div id="app-lock-screen">
     <div class="max-w-xs w-full text-center space-y-5">
       <div class="flex flex-col items-center justify-center gap-2 mb-1">
-        <svg class="w-14 h-16" viewBox="0 0 100 110" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M22 14H68L84 30V68L50 96L16 68V20L22 14Z" stroke="currentColor" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" style="color: var(--accent-ink);"/>
-          <path d="M68 14V30H84" stroke="currentColor" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" style="color: var(--accent-ink);"/>
-          <path d="M16 48L30 62L62 30H46" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-ink);"/>
-          <path d="M46 30V44" stroke="currentColor" stroke-width="7" stroke-linecap="round" style="color: var(--accent-ink);"/>
-          <circle cx="50" cy="48" r="3.5" fill="currentColor" style="color: var(--accent-ink);"/>
-          <path d="M57 48H72M72 48L66 43M72 48L66 53" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-ink);"/>
-          <circle cx="45" cy="65" r="3.5" fill="currentColor" style="color: var(--accent-ink);"/>
-          <path d="M52 65H68M68 65L62 60M68 65L62 70" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-ink);"/>
-        </svg>
+        <span class="wordmark center" role="img" aria-label="Fisc"><img class="wm-dark" src="icons/fisc-wordmark-for-dark-bg.png" alt="" height="47"><img class="wm-light" src="icons/fisc-wordmark-for-light-bg.png" alt="" height="47"></span>
         <div class="text-center">
-          <h2 class="text-base font-semibold tracking-tight" style="color: var(--text-main)">Fiscc Money Logs</h2>
           <p class="text-xs font-medium" style="color: var(--text-muted)">Secure Local Ledger &amp; Backup</p>
         </div>
       </div>
@@ -730,17 +729,7 @@
       <header id="appbar">
         <div class="bar">
           <div class="flex items-center gap-3 min-w-0">
-            <svg class="fiscc-logo-symbol" viewBox="0 0 100 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <path d="M22 14H68L84 30V68L50 96L16 68V20L22 14Z" stroke="currentColor" stroke-width="7.5" stroke-linejoin="round" stroke-linecap="round" style="color: var(--accent-ink);"/>
-              <path d="M68 14V30H84" stroke="currentColor" stroke-width="7.5" stroke-linejoin="round" stroke-linecap="round" style="color: var(--accent-ink);"/>
-              <path d="M16 48L30 62L62 30H46" stroke="currentColor" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-ink);"/>
-              <path d="M46 30V44" stroke="currentColor" stroke-width="7.5" stroke-linecap="round" style="color: var(--accent-ink);"/>
-              <circle cx="50" cy="48" r="3.5" fill="currentColor" style="color: var(--accent-ink);"/>
-              <path d="M57 48H72M72 48L66 43M72 48L66 53" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-ink);"/>
-              <circle cx="45" cy="65" r="3.5" fill="currentColor" style="color: var(--accent-ink);"/>
-              <path d="M52 65H68M68 65L62 60M68 65L62 70" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-ink);"/>
-            </svg>
-            <h1 id="appbar-title" class="text-base font-bold tracking-tight truncate" style="font-size:18px !important">Fiscc</h1>
+            <span class="wordmark" role="img" aria-label="Fisc"><img class="wm-dark" src="icons/fisc-wordmark-for-dark-bg.png" alt="" height="39" decoding="async"><img class="wm-light" src="icons/fisc-wordmark-for-light-bg.png" alt="" height="39" decoding="async"></span>
           </div>
           <div class="flex items-center gap-2">
             <button id="sync-status-pill" type="button" class="flex items-center gap-2 border" aria-label="Sync status. Tap to refresh from the cloud">
@@ -864,10 +853,10 @@
           </section>
 
           <section id="welcome-card" class="fiscc-card p-4 hidden" aria-label="Get started">
-            <h3 class="font-semibold" style="font-size:18px">Welcome to Fiscc 👋</h3>
+            <h3 class="font-semibold" style="font-size:18px">Welcome to Fisc 👋</h3>
             <ol class="text-sm mt-2 space-y-1" style="color: var(--ink-muted); padding-left: 18px; list-style: decimal">
               <li>Tap the + button and type <b style="color: var(--ink)">tea 40, auto 80</b></li>
-              <li>Or paste a bank or UPI SMS and Fiscc reads it for you</li>
+              <li>Or paste a bank or UPI SMS and Fisc reads it for you</li>
               <li>Set a budget and a savings goal to unlock daily guidance</li>
             </ol>
             <div class="flex flex-wrap gap-2 mt-3">
@@ -1107,17 +1096,14 @@
             </button>
           </div>
 
-          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fiscc Money Log v4.6.2 · by Sameer Patwardhan</p>
+          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fisc Money Log v4.6.3 · by Sameer Patwardhan</p>
         </section>
       </main>
     </div>
 
     <!-- Bottom tab bar (side rail on wide screens) -->
     <nav id="nav" aria-label="Main">
-      <svg class="brand fiscc-logo-symbol" viewBox="0 0 100 110" fill="none" aria-hidden="true">
-        <path d="M22 14H68L84 30V68L50 96L16 68V20L22 14Z" stroke="currentColor" stroke-width="7.5" stroke-linejoin="round" style="color: var(--accent-ink);"/>
-        <path d="M16 48L30 62L62 30H46" stroke="currentColor" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-ink);"/>
-      </svg>
+      <img class="brand" src="icons/fisc-icon-light-192.png" alt="Fisc" width="44" height="44">
       <button type="button" class="tab" data-tab="home" aria-current="page">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9z"/></svg>
         <span>Home</span>
@@ -1318,7 +1304,7 @@
         <div class="flex items-center gap-2">
           <span class="text-lg">💾</span>
           <div>
-            <h3 class="font-serif text-lg font-semibold">Fiscc Backup Vault</h3>
+            <h3 class="font-serif text-lg font-semibold">Fisc Backup Vault</h3>
             <p class="text-[11px]" style="color: var(--text-muted)">Secure manual &amp; automated snapshots</p>
           </div>
         </div>
@@ -1405,7 +1391,7 @@
           <span class="text-xl">🤖</span>
           <div>
             <h3 class="font-serif text-lg font-semibold">Android APK &amp; Installation Hub</h3>
-            <p class="text-[11px]" style="color: var(--text-muted)">Run Fiscc as a standalone native app</p>
+            <p class="text-[11px]" style="color: var(--text-muted)">Run Fisc as a standalone native app</p>
           </div>
         </div>
         <button id="close-apk-x" class="text-sm p-1" style="color: var(--text-faint)">✕</button>
@@ -1617,13 +1603,13 @@
         <div class="pt-3 border-t" style="border-color: var(--border-subtle)">
           <div class="p-3.5 rounded-xl border space-y-1.5" style="background: var(--bg-subtle); border-color: var(--border-subtle)">
             <div class="flex justify-between items-center">
-              <span class="font-serif font-semibold text-sm">Fiscc Money Logs</span>
+              <span class="font-serif font-semibold text-sm">Fisc Money Logs</span>
               <span class="font-mono text-[10px] px-2.5 py-0.5 rounded-full font-semibold border" style="background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent)">
-                v4.6.2
+                v4.6.3
               </span>
             </div>
             <p style="color: var(--text-muted);">
-              Type what you spent and Fiscc sorts it. Quick log bar, message decoder, budgets, insights and a layout that adapts from phone to desktop. Made by Sameer Patwardhan.</p>
+              Type what you spent and Fisc sorts it. Quick log bar, message decoder, budgets, insights and a layout that adapts from phone to desktop. Made by Sameer Patwardhan.</p>
           </div>
         </div>
       </div>
@@ -1791,6 +1777,7 @@
        ===================================================================== -->
   <div id="auth-modal" class="modal-overlay">
     <div class="modal-box">
+      <span class="wordmark center" role="img" aria-label="Fisc"><img class="wm-dark" src="icons/fisc-wordmark-for-dark-bg.png" alt="" height="47"><img class="wm-light" src="icons/fisc-wordmark-for-light-bg.png" alt="" height="47"></span>
       <div class="flex justify-between items-center mb-1">
         <h3 id="auth-title" class="font-serif text-lg font-semibold">Sign in to sync</h3>
         <button id="close-auth-x" class="text-sm p-1" style="color: var(--text-faint)">✕</button>
@@ -1894,28 +1881,26 @@
     // --- 1. DYNAMIC WEB APP MANIFEST & OFFLINE SERVICE WORKER ---
     let manifestDataUri = "";
     (function setupPWAEnvironment() {
-      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#07090e"/><path d="M42 26H130L160 56V130L96 172L32 130V36L42 26Z" stroke="#006466" stroke-width="12" fill="none" stroke-linejoin="round"/><path d="M32 90L60 118L124 54" stroke="#006466" stroke-width="14" stroke-linecap="round" fill="none"/></svg>`;
-      const iconDataUrl = "data:image/svg+xml;base64," + btoa(iconSvg);
 
       const manifestObj = {
-        name: "Fiscc Money Logs",
-        short_name: "Fiscc",
+        name: "Fisc",
+        short_name: "Fisc",
         description: "Minimal Daily Log & Financial Statement. Type naturally. Track instantly.",
         start_url: "./",
         display: "standalone",
-        background_color: "#07090e",
-        theme_color: "#006466",
+        background_color: "#f6f6f4",
+        theme_color: "#0f766e",
         scope: "./",
         icons: [
-          { src: "icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-          { src: "icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-          { src: "icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }
+          { src: "./icons/fisc-icon-light-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: "./icons/fisc-icon-light-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+          { src: "./icons/fisc-icon-light-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }
         ]
       };
 
       manifestDataUri = "data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestObj, null, 2));
 
-      // Real service worker file: caches the app shell so Fiscc opens offline.
+      // Real service worker file: caches the app shell so Fisc opens offline.
       if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -2337,7 +2322,7 @@
 
     window.addEventListener("appinstalled", () => {
       deferredPrompt = null;
-      showToast("✓ Fiscc installed as Standalone App!");
+      showToast("✓ Fisc installed as Standalone App!");
       checkPWAInstallState();
     });
 
@@ -3193,7 +3178,7 @@
       const { txns, skipped } = smsState;
       const list = $("sms-review-list");
       if (!$("sms-raw").value.trim()) {
-        list.innerHTML = `<p class="text-xs text-center py-6" style="color: var(--text-faint)">Paste one or many bank, UPI or card messages above. Fiscc reads the amount, date, merchant and whether it was money out or in, then lets you check it before adding.</p>`;
+        list.innerHTML = `<p class="text-xs text-center py-6" style="color: var(--text-faint)">Paste one or many bank, UPI or card messages above. Fisc reads the amount, date, merchant and whether it was money out or in, then lets you check it before adding.</p>`;
       } else if (!txns.length) {
         list.innerHTML = `<p class="text-xs text-center py-5" style="color: var(--text-muted)">Nothing to log from this text.${skipped.length ? " See what was skipped below." : ""}</p>`;
       } else {
@@ -3354,7 +3339,7 @@
         }
       });
 
-      // Optional: open Fiscc with ?sms=<text> (for an iOS Shortcut / automation) to decode straight away
+      // Optional: open Fisc with ?sms=<text> (for an iOS Shortcut / automation) to decode straight away
       try {
         const qs = new URLSearchParams(window.location.search);
         const incoming = qs.get("sms") || qs.get("text");
@@ -4021,7 +4006,7 @@
           deferredPrompt.prompt();
           const { outcome } = await deferredPrompt.userChoice;
           if (outcome === "accepted") {
-            showToast("Installing Fiscc App…");
+            showToast("Installing Fisc App…");
           }
           deferredPrompt = null;
           $("apk-hub-modal").classList.remove("open");
@@ -4112,7 +4097,7 @@
 
       // Reset All Data Safeguard
       $("btn-vault-reset-data").onclick = () => {
-        if (confirm("Are you sure you want to clear all transactions and reset Fiscc? This cannot be undone.")) {
+        if (confirm("Are you sure you want to clear all transactions and reset Fisc? This cannot be undone.")) {
           saveRollingSnapshot("Pre-Reset");
           S.items = [];
           saveStorage(false);
@@ -5242,7 +5227,7 @@
       const fill = $("sts-fill");
       if (!(S.settings.enableCap && cap > 0)) {
         $("sts-value").textContent = "Set a budget";
-        $("sts-sub").innerHTML = `Add a monthly budget and Fiscc tells you what is safe to spend each day.<br><button type="button" id="btn-sts-set" class="btn-ghost mt-2" style="min-height:48px">Set budget</button>`;
+        $("sts-sub").innerHTML = `Add a monthly budget and Fisc tells you what is safe to spend each day.<br><button type="button" id="btn-sts-set" class="btn-ghost mt-2" style="min-height:48px">Set budget</button>`;
         $("btn-sts-set").onclick = () => $("btn-open-settings").click();
         fill.style.width = "0";
         return;
@@ -5637,7 +5622,7 @@
       $("tab-signin").style.color = "var(--text-main)";
       $("tab-signup").style.background = "transparent";
       $("tab-signup").style.color = "var(--text-muted)";
-      $("auth-title").textContent = "Sign In to Fiscc Cloud";
+      $("auth-title").textContent = "Sign In to Fisc Cloud";
       $("auth-submit-btn").textContent = "Sign In";
       $("auth-error-msg").innerHTML = "";
     };
@@ -5647,7 +5632,7 @@
       $("tab-signup").style.color = "var(--text-main)";
       $("tab-signin").style.background = "transparent";
       $("tab-signin").style.color = "var(--text-muted)";
-      $("auth-title").textContent = "Create Fiscc Account";
+      $("auth-title").textContent = "Create Fisc Account";
       $("auth-submit-btn").textContent = "Create Account";
       $("auth-error-msg").innerHTML = "";
     };
@@ -5947,10 +5932,10 @@
           if (isSignUp) {
             const cred = await createUserWithEmailAndPassword(auth, email, pass);
             if (S.items.length > 0 && cred.user) await window.cloudSyncAdd(S.items);
-            showToast("Account created in Fiscc Cloud!");
+            showToast("Account created in Fisc Cloud!");
           } else {
             await signInWithEmailAndPassword(auth, email, pass);
-            showToast("Signed in to Fiscc Cloud!");
+            showToast("Signed in to Fisc Cloud!");
           }
           $("auth-modal").classList.remove("open");
         } catch (err) {
