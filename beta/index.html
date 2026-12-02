@@ -47,7 +47,7 @@
   <!-- Embedded Web App Manifest for Android APK / TWA -->
   <link rel="manifest" href="manifest.json">
 
-  <title>Fisc Money Logs v4.7.0 beta</title>
+  <title>Fisc Money Logs v4.8.0 beta</title>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -692,6 +692,11 @@
     @media (min-width: 1024px) { #current-month-display { flex: 0 1 auto; font-size: 17px !important; min-width: 220px; } }
     #view-trends > section { overflow-x: clip; }
 
+    /* v4.8 */
+    .qb-pill.acct { cursor: pointer; min-height: 40px; border-style: dashed; }
+    .qb-pill.acct.on { background: var(--accent); color: var(--on-accent); border-style: solid; }
+    #edit-fx-note { color: var(--text-muted); }
+
     .banner { border-radius: var(--r2); margin-bottom: var(--s2); border: 1px solid var(--border); }
     input.p-2, select.p-2, textarea.p-2 { padding: 10px 14px; }
     .chart-tip { opacity: 0; } .chart-tip.sel, .group:hover .chart-tip { opacity: 1; }
@@ -787,14 +792,6 @@
           <button id="next-month-btn" type="button" class="icon-btn" aria-label="Next month">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7" /></svg>
           </button>
-          <label for="currency-selector" class="sr-only">Currency</label>
-          <select id="currency-selector" class="font-medium">
-            <option value="₹">₹ INR</option>
-            <option value="$">$ USD</option>
-            <option value="€">€ EUR</option>
-            <option value="£">£ GBP</option>
-            <option value="AED">AED</option>
-          </select>
         </div>
 
         <!-- ============ HOME ============ -->
@@ -862,6 +859,15 @@
                 <span class="block text-xs uppercase font-semibold" style="color: var(--ink-muted)">Savings rate</span>
                 <b id="stat-savings-rate" class="block mt-1 num text-teal-400" style="font-size:16px">0%</b>
               </div>
+            </div>
+          </section>
+
+          <section id="fx-legacy" class="fiscc-card p-4 hidden" role="alert" aria-label="Entries in other currencies" style="border-color: var(--warning)">
+            <h3 class="font-semibold" style="font-size:18px">Some entries were never converted</h3>
+            <p id="fx-legacy-text" class="text-sm mt-1" style="color: var(--ink-muted)"></p>
+            <div class="flex flex-wrap gap-2 mt-3">
+              <button type="button" id="btn-fx-convert" class="btn-primary" style="min-height:48px">Convert at today's rate</button>
+              <button type="button" id="btn-fx-keep" class="btn-ghost" style="min-height:48px">Keep amounts as ₹</button>
             </div>
           </section>
 
@@ -1124,6 +1130,11 @@
               <span class="row-main"><span class="row-title">Cards &amp; accounts</span><span class="row-sub" id="accounts-row-sub">Track spending by card, bank or UPI</span></span>
               <svg class="row-chev" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </button>
+            <button id="btn-open-fx" type="button" class="row">
+              <span class="row-ic" aria-hidden="true">💱</span>
+              <span class="row-main"><span class="row-title">Exchange rates</span><span class="row-sub" id="fx-row-sub">Other currencies convert to ₹ when you add them</span></span>
+              <span class="row-val" aria-hidden="true">Refresh</span>
+            </button>
             <button id="btn-open-about" type="button" class="row">
               <span class="row-ic" aria-hidden="true">ℹ️</span>
               <span class="row-main"><span class="row-title">About &amp; what's new</span><span class="row-sub">How to use Fisc, and what changed <span id="about-new-badge" class="new-badge">NEW</span></span></span>
@@ -1136,7 +1147,7 @@
             </button>
           </div>
 
-          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fisc Money Log v4.7.0 · by Sameer Patwardhan</p>
+          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fisc Money Log v4.8.0 · by Sameer Patwardhan</p>
         </section>
       </main>
     </div>
@@ -1330,11 +1341,19 @@
       </div>
       <div class="about-hero">
         <span class="wordmark center" role="img" aria-label="Fisc"><img class="wm-dark" src="icons/fisc-wordmark-for-dark-bg.png" alt="" height="47"><img class="wm-light" src="icons/fisc-wordmark-for-light-bg.png" alt="" height="47"></span>
-        <p class="text-xs" style="color: var(--ink-muted); text-align:center">Version <b id="about-version">4.7.0</b> · Made by Sameer Patwardhan</p>
+        <p class="text-xs" style="color: var(--ink-muted); text-align:center">Version <b id="about-version">4.8.0</b> · Made by Sameer Patwardhan</p>
         <p style="text-align:center; margin-top:8px">Type what you spent. Fisc sorts it into amount, category, payment method and date.</p>
       </div>
 
-      <h4 class="group-title">What's new in 4.7</h4>
+      <h4 class="group-title">What's new in 4.8</h4>
+      <ul class="about-list">
+        <li><b>Real currency conversion.</b> Type <i>dinner 20 usd</i> or <i>taxi 30 aed</i>. Fisc fetches today's rate, converts to ₹ and keeps the original amount and rate on the entry. Totals are always in ₹.</li>
+        <li><b>Edit sheet:</b> pick any currency for an entry and adjust the rate if your card charged a different one.</li>
+        <li><b>Saved cards now stay saved</b> after a restart, and appear as quick chips under the quick bar.</li>
+        <li>The old currency switch in the month bar is gone, because it only changed the symbol.</li>
+      </ul>
+
+      <h4 class="group-title">Earlier in 4.7</h4>
       <ul class="about-list">
         <li><b>Cards &amp; accounts.</b> Save a card, bank or UPI with its last 4 digits, then see what each one spent this month under Insights.</li>
         <li><b>Smarter matching.</b> Bank messages are matched by last 4 digits. In the quick log, add the name: <i>tea 40 hdfc</i>.</li>
@@ -1358,6 +1377,7 @@
         <li>Everything stays on this device unless you sign in. Signing in syncs your entries across devices.</li>
         <li>Fisc keeps automatic safety copies. Use More → Backup to save your own file now and then.</li>
         <li>Card names are kept on this device. The last 4 digits are never used to charge or contact anything.</li>
+        <li>Exchange rates come from the free ExchangeRate-API (open.er-api.com), updated once a day. Rates are saved on your device so conversion also works offline.</li>
       </ul>
     </div>
   </div>
@@ -1730,7 +1750,7 @@
             <div class="flex justify-between items-center">
               <span class="font-serif font-semibold text-sm">Fisc Money Logs</span>
               <span class="font-mono text-[10px] px-2.5 py-0.5 rounded-full font-semibold border" style="background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent)">
-                v4.7.0
+                v4.8.0
               </span>
             </div>
             <p style="color: var(--text-muted);">
@@ -1776,6 +1796,17 @@
             </select>
           </div>
         </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="edit-cur" class="block font-medium mb-1" style="color: var(--text-muted)">Currency</label>
+            <select id="edit-cur" class="w-full p-2 rounded-lg text-xs"></select>
+          </div>
+          <div id="edit-rate-wrap" style="display:none">
+            <label for="edit-rate" class="block font-medium mb-1" style="color: var(--text-muted)">Rate to home</label>
+            <input type="number" step="any" min="0" id="edit-rate" inputmode="decimal" class="w-full p-2 rounded-lg font-mono text-sm">
+          </div>
+        </div>
+        <p id="edit-fx-note" class="text-xs" style="margin-top:-4px"></p>
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block font-medium mb-1" style="color: var(--text-muted)">Date (Modify When)</label>
@@ -2396,6 +2427,7 @@
             S.customCategories = Array.isArray(parsed.customCategories) ? parsed.customCategories : [];
             S.merchantMap = (parsed.merchantMap && typeof parsed.merchantMap === "object") ? parsed.merchantMap : {};
             S.lastBackupTimestamp = parsed.lastBackupTimestamp || 0;
+            S.accounts = Array.isArray(parsed.accounts) ? parsed.accounts : [];
             S.settings = Object.assign({ 
               enableIncome: true, 
               showDues: true, 
@@ -2654,11 +2686,11 @@
     }
 
     // ---- Amounts ----
-    const CURRENCY_SYM = { rs: "₹", inr: "₹", rupee: "₹", rupees: "₹", "₹": "₹", usd: "$", "$": "$", eur: "€", "€": "€", gbp: "£", "£": "£", aed: "AED", sgd: "SGD" };
+    const CURRENCY_SYM = { rs: "₹", inr: "₹", rupee: "₹", rupees: "₹", "₹": "₹", usd: "$", "$": "$", eur: "€", "€": "€", gbp: "£", "£": "£", aed: "AED", sgd: "SGD", cad: "CAD", aud: "AUD", jpy: "JPY", chf: "CHF", sar: "SAR", thb: "THB", myr: "MYR", cny: "CNY", hkd: "HKD", nzd: "NZD", qar: "QAR", kwd: "KWD", omr: "OMR", bhd: "BHD", zar: "ZAR" };
     const MULT = { k: 1e3, lakh: 1e5, lakhs: 1e5, lac: 1e5, lacs: 1e5, cr: 1e7, crore: 1e7, crores: 1e7 };
     const NUM_SRC = "(\\d[\\d,]*(?:\\.\\d+)?)";
     const MULT_SRC = "(?:\\s*(k|lakhs?|lacs?|crores?|cr)(?![a-z])|(L)(?![a-z]))?";
-    const CUR_WORD_SRC = "(rs|inr|usd|eur|gbp|aed|sgd|rupees?)(?![a-z])";
+    const CUR_WORD_SRC = "(rs|inr|usd|eur|gbp|aed|sgd|cad|aud|jpy|chf|sar|thb|myr|cny|hkd|nzd|qar|kwd|omr|bhd|zar|rupees?)(?![a-z])";
     const UNIT_AFTER = /^\s*(?:people|persons?|pax|ppl|guys|friends|kgs?|gms?|g\b|km|kms|ltrs?|litres?|liters?|ml\b|pcs|pieces?|items?|nights?|days?|hrs?|hours?|mins?|minutes?|x\b|%|st\b|nd\b|rd\b|th\b)/i;
 
     function toNumber(numStr, mult) {
@@ -3392,6 +3424,7 @@
         if (t.ref) item.ref = t.ref;
         if (t.account) item.account = t.account;
         { const am = matchAccountSms(t.account); if (am) tagAcct(item, am); }
+        fxApplyItem(item);
         if (t.merchant) item.merchant = t.merchant;
         if (t.source === "message") item.source = "message";
         // remember category corrections for next time
@@ -3661,6 +3694,7 @@
       $("edit-date").value = itm.date || iso(new Date());
       $("edit-pay").value = itm.payment || "";
       fillEditAcct(itm);
+      fillEditFx(itm);
       $("edit-type").value = itm.type || "expense";
       $("edit-borrower").value = itm.borrower || "";
 
@@ -3718,7 +3752,7 @@
 
       const itm = S.items[idx];
       itm.description = $("edit-desc").value.trim() || "Expense";
-      itm.amount = parseFloat($("edit-amount").value) || itm.amount;
+      { const __prev = itm.amount; itm.amount = parseFloat($("edit-amount").value) || itm.amount; if (applyEditFx(itm) === false) itm.amount = __prev; }
       itm.date = $("edit-date").value || itm.date;
       itm.payment = $("edit-pay").value;
       applyEditAcct(itm);
@@ -3770,7 +3804,7 @@
     // 4. RENDER DASHBOARD & METRICS
     // =========================================================================
     function render(filterQuery = "") {
-      $("currency-selector").value = S.cur;
+      
       $("current-month-display").textContent = monthName(vm);
 
       const monthItems = S.items.filter(i => (i.date || "").startsWith(vm));
@@ -4086,7 +4120,7 @@
       }
       const q = s => `"${String(s || '').replace(/"/g, '""')}"`;
       const rows = [
-        ["Date", "Category", "Description", "Payment Mode", "Card / Account", "Amount", "Currency", "Type", "Status"],
+        ["Date", "Category", "Description", "Payment Mode", "Card / Account", "Amount", "Currency", "Original amount", "Rate", "Type", "Status"],
         ...itemsToExport.map(i => [
           i.date, 
           q(i.category), 
@@ -4095,6 +4129,8 @@
           q(acctText(i)), 
           i.amount, 
           i.currency || S.cur,
+          i.fx ? (i.fx.a + " " + i.fx.c) : "",
+          i.fx ? i.fx.r : "",
           i.type || "expense", 
           i.status || "completed"
         ])
@@ -4357,12 +4393,7 @@
         $("expense-omni-input").focus();
       };
 
-      $("currency-selector").onchange = e => {
-        S.cur = e.target.value;
-        saveStorage();
-        render();
-        showToast(`Currency changed to ${S.cur}`);
-      };
+      
 
       $("prev-month-btn").onclick = () => shiftMonth(-1);
       $("next-month-btn").onclick = () => shiftMonth(1);
@@ -4626,7 +4657,7 @@
       const isLent = t.type === "lent";
       const icon = isInc ? "💰" : (isLent ? "🤝" : getCatIcon(t.category));
       const kind = isInc ? "Income" : (isLent ? `Lent to ${t.borrower || "someone"}` : t.category);
-      const sub = [kind, t.payment, (typeof acctText === "function" ? acctText(t) : ""), t.date].filter(Boolean).map(escapeHtml).join(" · ");
+      const sub = [kind, t.payment, (typeof acctText === "function" ? acctText(t) : ""), (t.fx ? fmtOrig(t.fx.c, t.fx.a) + " @ " + t.fx.r : ""), t.date].filter(Boolean).map(escapeHtml).join(" · ");
       const sign = isInc ? "+" : "";
       const amtColor = isInc ? "var(--success)" : (isLent ? "var(--warning)" : "var(--ink)");
       let extra = "";
@@ -4762,7 +4793,7 @@
 
       // Discard guard + blur validation on the edit sheet
       let editSnap = "";
-      const editFields = ["edit-desc", "edit-amount", "edit-type", "edit-date", "edit-pay", "edit-cat", "edit-manual-cat", "edit-borrower"];
+      const editFields = ["edit-desc", "edit-amount", "edit-cur", "edit-rate", "edit-acct", "edit-type", "edit-date", "edit-pay", "edit-cat", "edit-manual-cat", "edit-borrower"];
       const editSerialize = () => editFields.map(f => ($(f) ? $(f).value : "")).join("␟");
       new MutationObserver(() => {
         if ($("edit-modal").classList.contains("open")) requestAnimationFrame(() => { editSnap = editSerialize(); });
@@ -5178,6 +5209,7 @@
       run("week", () => renderWeek());
       run("welcome", () => renderWelcome());
       run("accounts", () => renderAccounts());
+      run("fxlegacy", () => renderFxLegacy());
       run("yoy", () => { const y = $("yoy-badge"); if (y) y.style.display = /No data for/.test(y.textContent) ? "none" : ""; });
     }
 
@@ -5340,6 +5372,7 @@
       initQuickBar();
       initMonthPicker();
       initAccounts();
+      initFx();
       initSafety();
       renderFrequent();
       const addBtn = document.querySelector(".open-add");
@@ -5605,6 +5638,11 @@
       const bar = $("quickbar"), input = $("qb-input"), form = $("qb-form"), prev = $("qb-preview"), fab = $("fab");
       const grow = () => { input.style.height = "auto"; input.style.height = Math.min(112, input.scrollHeight) + "px"; };
 
+      function appendAcctChips() {
+        const list = acctList(); if (!list.length) return;
+        prev.insertAdjacentHTML("beforeend", list.slice(0, 5).map(a => `<button type="button" class="qb-pill acct${window.__qbAcct === a.id ? " on" : ""}" data-a="${escapeHtml(a.id)}" aria-pressed="${window.__qbAcct === a.id}">${ACCT_KINDS[a.kind][0]} ${escapeHtml(acctLabel(a))}</button>`).join(""));
+        prev.querySelectorAll("button.acct").forEach(b => b.onclick = () => { window.__qbAcct = window.__qbAcct === b.dataset.a ? null : b.dataset.a; buzz(8); renderPreview(); input.focus(); });
+      }
       function renderPreview() {
         const v = input.value.trim();
         if (!v) {
@@ -5620,6 +5658,7 @@
         parsed = parsed.filter(x => !x.isOffsetAction);
         if (!parsed.length) { prev.innerHTML = `<span class="qb-pill hint">Add an amount, e.g. tea 40</span>`; return; }
         prev.innerHTML = parsed.slice(0, 3).map(x => `<span class="qb-pill">${x.type === "income" ? "💰" : getCatIcon(x.category)} ${escapeHtml(x.description || x.category)} · ${escapeHtml(fmt(x.amount, x.currency))}</span>`).join("") + (parsed.length > 3 ? `<span class="qb-pill hint">+${parsed.length - 3} more</span>` : "");
+        appendAcctChips();
       }
 
       input.addEventListener("input", () => { grow(); renderPreview(); });
@@ -5650,6 +5689,11 @@
         updateLiveBadge();
         const added = S.items.filter(i => !before.has(String(i.id)));
         if (failed) return;                       // addExpense already explained what is missing; keep the text to fix
+        if (window.__qbAcct && added.length) {
+          const pa = acctById(window.__qbAcct);
+          if (pa) { added.forEach(it => { if (!it.acct) tagAcct(it, pa); }); saveStorage(); if (window.cloudSyncAdd) window.cloudSyncAdd(added); }
+        }
+        window.__qbAcct = null;
         input.value = ""; grow(); renderPreview();
         if (added.length) { showAddedToast(added); buzz(10); }
         // Tick (or Enter on a phone) logs the entry and puts the keyboard away; desktop keeps typing
@@ -5908,6 +5952,168 @@
       $("about-version").textContent = VER;
       $("btn-open-about").onclick = () => { openSheet("about-sheet"); try { localStorage.setItem("fisc_seen_ver", VER); } catch (e) {} if (badge) badge.classList.remove("on"); };
       $("close-about-x").onclick = () => requestClose("about-sheet");
+    }
+
+
+    // =========================================================================
+    // v4.8: restore saved cards, real currency conversion
+    // =========================================================================
+    function recoverAccounts() {
+      try {
+        if (acctList().length) return;
+        let found = [];
+        (getRollingSnapshots() || []).forEach(s => { const a = s && s.data && s.data.accounts; if (Array.isArray(a) && a.length > found.length) found = a; });
+        if (!found.length) {
+          const seen = new Map();
+          S.items.forEach(i => {
+            const m = String(i.acctName || "").match(/^(.*?)\s*••(\d{4})$/), n = m ? m[1].trim() : String(i.acctName || "").trim();
+            if (!n) return; const k = n.toLowerCase() + "|" + (m ? m[2] : "");
+            if (!seen.has(k)) { const l = n.toLowerCase(); seen.set(k, { id: i.acct || ("ac" + Date.now().toString(36) + seen.size), name: n, last4: m ? m[2] : "", kind: /upi|gpay|phonepe|paytm|bhim/.test(l) ? "upi" : /debit/.test(l) ? "debit" : /saving|current|bank|a\/c|account/.test(l) ? "bank" : /wallet/.test(l) ? "wallet" : "credit" }); }
+          });
+          found = Array.from(seen.values());
+        }
+        if (found.length) { S.accounts = JSON.parse(JSON.stringify(found)); saveStorage(false); setTimeout(() => showToast(`Restored ${found.length} saved ${found.length === 1 ? "card" : "cards"}`), 900); }
+      } catch (e) { console.error("[fiscc] recoverAccounts", e); }
+    }
+
+    const FX_KEY = "fisc_fx";
+    const SYM_CODE = { "₹": "INR", "$": "USD", "€": "EUR", "£": "GBP" };
+    const FX_COMMON = ["INR", "USD", "EUR", "GBP", "AED", "SGD", "AUD", "CAD", "JPY", "CHF", "SAR", "THB", "MYR", "HKD", "CNY", "NZD", "QAR", "KWD", "OMR", "BHD", "ZAR"];
+    const symCode = s => SYM_CODE[s] || String(s || "INR").toUpperCase();
+    const homeSym = () => S.cur || "₹";
+    const homeCode = () => symCode(homeSym());
+    let FX = null;
+    try { FX = JSON.parse(localStorage.getItem(FX_KEY) || "null"); } catch (e) { FX = null; }
+    const fxReady = () => !!(FX && FX.base === homeCode() && FX.rates);
+    function rateToHome(code) {
+      code = String(code || "").toUpperCase();
+      if (code === homeCode()) return 1;
+      if (!fxReady()) return 0;
+      const r = Number(FX.rates[code]);
+      return r > 0 ? Math.round((1 / r) * 1e6) / 1e6 : 0;
+    }
+    function fmtOrig(code, a) {
+      try { return new Intl.NumberFormat(undefined, { style: "currency", currency: code }).format(a); } catch (e) { return code + " " + Number(a).toFixed(2); }
+    }
+    let fxBusy = null;
+    function fxRefresh(force) {
+      if (fxBusy) return fxBusy;
+      if (!force && fxReady() && Date.now() - FX.t < 6 * 3600 * 1000) return Promise.resolve(true);
+      if (navigator.onLine === false) return Promise.resolve(fxReady());
+      const base = homeCode();
+      const ok = d => { if (d && d.rates && typeof d.rates === "object") { FX = { t: Date.now(), base, rates: Object.assign({ [base]: 1 }, d.rates), ts: d.time_last_update_unix ? d.time_last_update_unix * 1000 : Date.now() }; try { localStorage.setItem(FX_KEY, JSON.stringify(FX)); } catch (e) {} return true; } return false; };
+      const get = async url => { const c = new AbortController(), to = setTimeout(() => c.abort(), 8000); try { const r = await fetch(url, { cache: "no-store", signal: c.signal }); return r.ok ? await r.json() : null; } finally { clearTimeout(to); } };
+      fxBusy = (async () => {
+        try { const d = await get("https://open.er-api.com/v6/latest/" + base); if (d && d.result === "success" && ok(d)) return true; } catch (e) {}
+        try { const d = await get("https://api.frankfurter.dev/v1/latest?base=" + base); if (ok(d)) return true; } catch (e) {}
+        return fxReady();
+      })().then(r => { fxBusy = null; renderFxRow(); return r; });
+      return fxBusy;
+    }
+    function fxAgo() {
+      if (!FX) return ""; const m = Math.round((Date.now() - FX.t) / 60000);
+      return m < 2 ? "just now" : m < 90 ? m + " min ago" : m < 2880 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " days ago";
+    }
+    function renderFxRow() {
+      const el = $("fx-row-sub"); if (!el) return;
+      if (!fxReady()) { el.textContent = "Not loaded yet. Tap to fetch today's rates"; return; }
+      const u = rateToHome("USD");
+      el.textContent = (u ? `1 USD = ${homeSym()}${u.toFixed(2)} · ` : "") + "updated " + fxAgo();
+    }
+    // Convert an item whose amount is in another currency (symbol or code) into the home currency
+    function fxApplyItem(it) {
+      const code = symCode(it.currency || homeSym());
+      if (code === homeCode() || it.fx) { it.currency = homeSym(); return true; }
+      const r = rateToHome(code); if (!r) return false;
+      const a = Number(it.amount) || 0;
+      it.fx = { c: code, a, r }; it.amount = Math.round(a * r * 100) / 100; it.currency = homeSym();
+      return true;
+    }
+    function fxCodes() {
+      const h = homeCode(), rest = fxReady() ? Object.keys(FX.rates).filter(c => !FX_COMMON.includes(c)).sort() : [];
+      return [h, ...FX_COMMON.filter(c => c !== h && (!fxReady() || FX.rates[c])), ...rest];
+    }
+    function fxName(c) { try { return new Intl.DisplayNames(undefined, { type: "currency" }).of(c) || ""; } catch (e) { return ""; } }
+
+    // ---- edit sheet ----
+    function updateEditFx() {
+      const code = $("edit-cur").value, home = code === homeCode();
+      $("edit-rate-wrap").style.display = home ? "none" : "";
+      if (!home && !$("edit-rate").value) { const r = rateToHome(code); if (r) $("edit-rate").value = r; }
+      const a = parseFloat($("edit-amount").value) || 0, r = parseFloat($("edit-rate").value) || 0;
+      $("edit-fx-note").textContent = home ? "" : (r ? `Amount is in ${code}. ${fmtOrig(code, a)} = ${fmt(a * r)} at ${r} per ${code}.` : "No rate loaded yet. Enter one, or connect to the internet.");
+    }
+    function fillEditFx(itm) {
+      const sel = $("edit-cur"); if (!sel) return;
+      const codes = fxCodes(), cur = itm.fx ? itm.fx.c : homeCode();
+      if (!codes.includes(cur)) codes.push(cur);
+      sel.innerHTML = codes.map(c => `<option value="${c}">${c}${c === homeCode() ? " (home)" : (fxName(c) ? " · " + escapeHtml(fxName(c)) : "")}</option>`).join("");
+      sel.value = cur;
+      $("edit-rate").value = itm.fx ? itm.fx.r : "";
+      if (itm.fx) $("edit-amount").value = itm.fx.a;
+      updateEditFx();
+    }
+    function applyEditFx(itm) {
+      const code = $("edit-cur") && $("edit-cur").value;
+      if (!code || code === homeCode()) { delete itm.fx; itm.currency = homeSym(); return true; }
+      const a = parseFloat($("edit-amount").value) || 0, r = parseFloat($("edit-rate").value) || rateToHome(code);
+      if (!(a > 0 && r > 0)) { showToast("Add a rate for " + code + " to convert it"); return false; }
+      itm.fx = { c: code, a, r }; itm.amount = Math.round(a * r * 100) / 100; itm.currency = homeSym();
+      return true;
+    }
+    window.__fillEditFx = fillEditFx; window.__applyEditFx = applyEditFx; window.__fxApplyItem = fxApplyItem; window.__fxMissing = txns => { const miss = txns.map(t => symCode(t.currency || homeSym())).find(c => c !== homeCode() && !rateToHome(c)); return miss || ""; };
+
+    // ---- older entries that were saved in another currency without converting ----
+    const legacyItems = () => S.items.filter(i => i.currency && symCode(i.currency) !== homeCode() && !i.fx);
+    function renderFxLegacy() {
+      const card = $("fx-legacy"); if (!card) return;
+      const n = legacyItems().length;
+      card.classList.toggle("hidden", !n);
+      if (n) $("fx-legacy-text").textContent = `${n} older ${n === 1 ? "entry is" : "entries are"} saved in another currency (${Array.from(new Set(legacyItems().map(i => symCode(i.currency)))).join(", ")}) but counted as ${homeSym()} in your totals. Convert at today's rate, or keep the numbers as ${homeSym()}.`;
+    }
+
+    function initFx() {
+      recoverAccounts();
+      // the old symbol-only switch is gone; the home currency stays what the entries were saved in
+      const parseWrapped = parseExpenseText;
+      parseExpenseText = function (text) {
+        const res = parseWrapped.apply(this, arguments);
+        try {
+          if (Array.isArray(res)) res.forEach(it => { if (!it.isOffsetAction && it.currency && symCode(it.currency) !== homeCode()) { if (!fxApplyItem(it)) it.__noRate = symCode(it.currency); } });
+        } catch (e) { console.error("[fiscc] fx parse", e); }
+        return res;
+      };
+      const origAdd = addExpense;
+      addExpense = function () {
+        const el = $("expense-omni-input"), txt = el ? el.value : "";
+        try {
+          const miss = (allCurrencyAmounts(txt) || []).map(a => symCode(a.currency)).find(c => c !== homeCode() && !rateToHome(c));
+          if (miss) { showToast(`Getting today's ${miss} rate. Try again in a moment.`); fxRefresh(true).then(() => renderFxRow()); return; }
+        } catch (e) {}
+        return origAdd.apply(this, arguments);
+      };
+      // SMS review: make sure foreign amounts are converted before saving
+      const origCommit = commitSmsReview;
+      commitSmsReview = function () {
+        const picks = (smsState && smsState.txns || []).filter(t => t.include && Number(t.amount) > 0);
+        const miss = window.__fxMissing(picks);
+        if (miss) { showToast(`Getting today's ${miss} rate. Try again in a moment.`); fxRefresh(true); return; }
+        return origCommit.apply(this, arguments);
+      };
+      $("btn-open-fx").onclick = async () => { showToast("Fetching today's rates…"); const ok = await fxRefresh(true); showToast(ok ? "Rates updated" : "Couldn't reach the rate service"); };
+      $("btn-fx-convert").onclick = async () => {
+        await fxRefresh(false);
+        const ch = []; let miss = 0;
+        legacyItems().forEach(i => { if (fxApplyItem(i)) ch.push(i); else miss++; });
+        saveStorage(); if (ch.length && window.cloudSyncAdd) window.cloudSyncAdd(ch);
+        showToast(miss ? "Some rates aren't available yet. Try again online." : `Converted ${ch.length} ${ch.length === 1 ? "entry" : "entries"}`); render();
+      };
+      $("btn-fx-keep").onclick = () => { const ch = legacyItems(); ch.forEach(i => { i.currency = homeSym(); }); saveStorage(); if (ch.length && window.cloudSyncAdd) window.cloudSyncAdd(ch); render(); showToast("Kept as " + homeSym()); };
+      $("edit-cur").addEventListener("change", () => { $("edit-rate").value = ""; updateEditFx(); if (!$("edit-rate").value && $("edit-cur").value !== homeCode()) fxRefresh(true).then(updateEditFx); });
+      ["edit-amount", "edit-rate"].forEach(i => $(i).addEventListener("input", updateEditFx));
+      renderFxRow(); renderFxLegacy();
+      fxRefresh(false);
+      window.addEventListener("online", () => fxRefresh(false));
     }
 
     loadStorage();
