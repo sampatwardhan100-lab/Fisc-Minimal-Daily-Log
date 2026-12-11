@@ -5,7 +5,7 @@ Say what you spent in plain words ("tea 40, auto 80") or paste a bank or UPI mes
 - **Live app:** https://sampatwardhan100-lab.github.io/Fisc-Minimal-Daily-Log/
 - **Test version:** https://sampatwardhan100-lab.github.io/Fisc-Minimal-Daily-Log/beta/ — new changes land here first. It uses the same sign-in and cloud data as the live app, so test with care.
 
-Current version: **v4.8.0**
+Current version: **v4.9.0**
 
 ## Releasing a change
 
@@ -22,7 +22,7 @@ The live app and the test version keep separate offline caches, so one never ove
 ## Firebase (one time)
 
 1. Authentication → Sign-in method → enable **Email/Password**; Settings → Authorized domains → add `<username>.github.io`.
-2. Firestore → Rules → paste `firestore.rules` → Publish (each user can only read and write their own `users/{uid}` data). If you already have rules, compare them first so you don't remove anything you rely on.
+2. Firestore → Rules → paste `firestore.rules` → Publish (each user can only read and write their own `users/{uid}` data). If you already have rules, compare them first so you don't remove anything you rely on. From v4.9 the saved card list is stored at `users/{uid}/settings/accounts`, so your rules must allow everything under `users/{uid}` (the file here does). If they only allow `users/{uid}/expenses`, cards will stay on the device and the app will tell you so.
 3. The web config is in `index.html`. Publishing your own copy? Replace it with your project's config.
 
 ## What's inside
@@ -44,11 +44,12 @@ The live app and the test version keep separate offline caches, so one never ove
 - Publish the Firestore rules above before anyone else signs in.
 - Consider Firebase **App Check** and a budget alert on the Blaze plan.
 - Add a privacy policy and terms page (you store users' spending data). As the Firebase project owner you can see stored data in the console. Say so.
-- Receipt scan is a simulation, and lent money counts as spend until it is settled.
+- Receipt scan is a simulation.
 - Foldable and dual-screen devices use the standard phone or tablet layout for now.
 
 ## Version history
 
+- **v4.9.0**: saved cards sync with your account, the exchange rate of the entry's own day for past foreign payments, card statement day and limit, lent money stays out of spending.
 - **v4.8.0**: real currency conversion, saved cards persist.
 - **v4.7.0**: cards and accounts, About screen, edit sheet fix.
 - **v4.6.3**: new Fisc logo, wordmark and app icons.
