@@ -47,7 +47,7 @@
   <!-- Embedded Web App Manifest for Android APK / TWA -->
   <link rel="manifest" href="manifest.json">
 
-  <title>Fisc Money Logs v4.8.0</title>
+  <title>Fisc Money Logs v4.9.0</title>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -697,6 +697,12 @@
     .qb-pill.acct.on { background: var(--accent); color: var(--on-accent); border-style: solid; }
     #edit-fx-note { color: var(--text-muted); }
 
+/* v4.9: card limit bar states */
+.acct-bar.warn > i { background: var(--warning); }
+.acct-bar.bad > i { background: var(--danger); }
+#acct-list .row-sub, #acct-breakdown .row-sub { white-space: normal; overflow: visible; text-overflow: clip; }
+#acct-list .row-title, #acct-breakdown .row-title { white-space: normal; }
+
     .banner { border-radius: var(--r2); margin-bottom: var(--s2); border: 1px solid var(--border); }
     input.p-2, select.p-2, textarea.p-2 { padding: 10px 14px; }
     .chart-tip { opacity: 0; } .chart-tip.sel, .group:hover .chart-tip { opacity: 1; }
@@ -937,7 +943,7 @@
           <section id="dues-reminders-card" class="fiscc-card p-4" style="display: none;" aria-label="Dues and EMIs">
             <div class="flex items-center justify-between mb-2 gap-2">
               <h3 class="text-xs uppercase font-semibold" style="color: var(--warning)">⚡ Dues, loans &amp; EMIs</h3>
-              <span class="text-xs" style="color: var(--ink-muted)">Money lent</span>
+              <span id="dues-owed" class="text-xs" style="color: var(--ink-muted)">Money lent</span>
             </div>
             <div id="dues-list" class="divide-y" style="border-color: var(--border)"></div>
           </section>
@@ -1147,7 +1153,7 @@
             </button>
           </div>
 
-          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fisc Money Log v4.8.0 · by Sameer Patwardhan</p>
+          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fisc Money Log v4.9.0 · by Sameer Patwardhan</p>
         </section>
       </main>
     </div>
@@ -1320,6 +1326,17 @@
             </select>
           </div>
         </div>
+        <div class="grid grid-cols-2 gap-2 mt-3">
+          <div>
+            <label for="acct-cycle" class="block font-medium mb-1">Statement day <span style="color: var(--ink-muted); font-weight:400">(optional)</span></label>
+            <input id="acct-cycle" type="number" inputmode="numeric" min="1" max="31" placeholder="e.g. 18" class="w-full num" enterkeyhint="next">
+          </div>
+          <div>
+            <label for="acct-limit" class="block font-medium mb-1">Limit <span style="color: var(--ink-muted); font-weight:400">(optional)</span></label>
+            <input id="acct-limit" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 50000" class="w-full num" enterkeyhint="done">
+          </div>
+        </div>
+        <p class="field-help">Set the day your statement is generated and Fisc counts spending per billing cycle. Add a limit to see how much of it you have used.</p>
         <p id="acct-error" class="text-xs mt-2 hidden" style="color: var(--danger)" role="alert"></p>
         <div class="sticky-foot" style="display:flex; gap:8px">
           <button id="btn-acct-remove" type="button" class="btn-ghost hidden" style="min-height:52px; color: var(--danger)">Remove</button>
@@ -1341,11 +1358,19 @@
       </div>
       <div class="about-hero">
         <span class="wordmark center" role="img" aria-label="Fisc"><img class="wm-dark" src="icons/fisc-wordmark-for-dark-bg.png" alt="" height="47"><img class="wm-light" src="icons/fisc-wordmark-for-light-bg.png" alt="" height="47"></span>
-        <p class="text-xs" style="color: var(--ink-muted); text-align:center">Version <b id="about-version">4.8.0</b> · Made by Sameer Patwardhan</p>
+        <p class="text-xs" style="color: var(--ink-muted); text-align:center">Version <b id="about-version">4.9.0</b> · Made by Sameer Patwardhan</p>
         <p style="text-align:center; margin-top:8px">Type what you spent. Fisc sorts it into amount, category, payment method and date.</p>
       </div>
 
-      <h4 class="group-title">What's new in 4.8</h4>
+      <h4 class="group-title">What's new in 4.9</h4>
+      <ul class="about-list">
+        <li><b>Your cards sync.</b> Saved cards now travel with your account, so a new phone or a cleared app gets them back after you sign in.</li>
+        <li><b>The right rate for the day.</b> A foreign payment dated in the past is converted at that day's rate (for major currencies). The edit sheet says when it used one.</li>
+        <li><b>Billing cycle and limit.</b> Give a card its statement day and a limit. Insights shows this cycle's spending, days left and how much of the limit you have used.</li>
+        <li><b>Lent money is not spending.</b> It leaves your totals and shows as "owed to you" until marked settled.</li>
+      </ul>
+
+      <h4 class="group-title">Earlier in 4.8</h4>
       <ul class="about-list">
         <li><b>Real currency conversion.</b> Type <i>dinner 20 usd</i> or <i>taxi 30 aed</i>. Fisc fetches today's rate, converts to ₹ and keeps the original amount and rate on the entry. Totals are always in ₹.</li>
         <li><b>Edit sheet:</b> pick any currency for an entry and adjust the rate if your card charged a different one.</li>
@@ -1369,15 +1394,15 @@
         <li><b>Edit or delete.</b> Swipe an entry in the Ledger, or tap it for more options. Delete has Undo.</li>
         <li><b>Jump months.</b> Tap the month name to pick any month or year.</li>
         <li><b>Budgets.</b> Home → Set budget shows what is safe to spend today. Insights has category budgets and recurring bills.</li>
-        <li><b>Lent money.</b> Type <i>lent 500 to Rahul</i>. It counts as a spend until you mark it settled.</li>
+        <li><b>Lent money.</b> Type <i>lent 500 to Rahul</i>. It stays out of your spending totals and shows as owed to you until you mark it settled.</li>
       </ul>
 
       <h4 class="group-title">Your data</h4>
       <ul class="about-list">
         <li>Everything stays on this device unless you sign in. Signing in syncs your entries across devices.</li>
         <li>Fisc keeps automatic safety copies. Use More → Backup to save your own file now and then.</li>
-        <li>Card names are kept on this device. The last 4 digits are never used to charge or contact anything.</li>
-        <li>Exchange rates come from the free ExchangeRate-API (open.er-api.com), updated once a day. Rates are saved on your device so conversion also works offline.</li>
+        <li>Card names are saved on this device and, when you are signed in, in your account. The last 4 digits are never used to charge or contact anything.</li>
+        <li>Exchange rates come from the free ExchangeRate-API (open.er-api.com), updated once a day. Rates for past dates come from the European Central Bank via frankfurter.dev. Rates are saved on your device so conversion also works offline.</li>
       </ul>
     </div>
   </div>
@@ -1750,7 +1775,7 @@
             <div class="flex justify-between items-center">
               <span class="font-serif font-semibold text-sm">Fisc Money Logs</span>
               <span class="font-mono text-[10px] px-2.5 py-0.5 rounded-full font-semibold border" style="background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent)">
-                v4.8.0
+                v4.9.0
               </span>
             </div>
             <p style="color: var(--text-muted);">
@@ -3391,7 +3416,7 @@
     function updateSmsSummary() {
       const { txns } = smsState;
       const picks = txns.filter(t => t.include && Number(t.amount) > 0);
-      const out = picks.filter(t => t.type !== "income").reduce((s, t) => s + Number(t.amount), 0);
+      const out = picks.filter(t => t.type !== "income" && t.type !== "lent").reduce((s, t) => s + Number(t.amount), 0);
       const inn = picks.filter(t => t.type === "income").reduce((s, t) => s + Number(t.amount), 0);
       $("sms-summary").textContent = txns.length
         ? `${picks.length} of ${txns.length} selected  •  out ${fmt(out)}  •  in ${fmt(inn)}`
@@ -3808,7 +3833,7 @@
       $("current-month-display").textContent = monthName(vm);
 
       const monthItems = S.items.filter(i => (i.date || "").startsWith(vm));
-      const expenses = monthItems.filter(i => i.type !== "income");
+      const expenses = monthItems.filter(isSpend);
       const incomeItems = monthItems.filter(i => i.type === "income");
 
       const totalExpense = expenses.reduce((sum, itm) => sum + (Number(itm.amount) || 0), 0);
@@ -3822,7 +3847,7 @@
       const [currY, currM] = vm.split("-").map(Number);
       const lastYearMonth = `${currY - 1}-${String(currM).padStart(2, "0")}`;
       const lastYearSpends = S.items
-        .filter(i => (i.date || "").startsWith(lastYearMonth) && i.type !== "income")
+        .filter(i => (i.date || "").startsWith(lastYearMonth) && isSpend(i))
         .reduce((sum, itm) => sum + (Number(itm.amount) || 0), 0);
 
       const yoyBadge = $("yoy-badge");
@@ -3977,7 +4002,7 @@
         months.push(`${yStr}-${mStr}`);
       }
 
-      const totals = months.map(m => S.items.filter(i => (i.date || "").startsWith(m) && i.type !== "income").reduce((s, itm) => s + (Number(itm.amount) || 0), 0));
+      const totals = months.map(m => S.items.filter(i => (i.date || "").startsWith(m) && isSpend(i)).reduce((s, itm) => s + (Number(itm.amount) || 0), 0));
       const maxSpend = Math.max(...totals, 1000);
 
       months.forEach((mKey, idx) => {
@@ -4840,6 +4865,8 @@
     const reduceMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
     const daysIn = ym => { const [y, m] = ym.split("-").map(Number); return new Date(y, m, 0).getDate(); };
+    // v4.9: money lent is not spending (it is owed back). Income is not spending either.
+    function isSpend(i) { return i.type !== "income" && i.type !== "lent"; }
     const sumAmt = list => list.reduce((a, i) => a + (Number(i.amount) || 0), 0);
 
     function dayLabelFor(d) {
@@ -4851,7 +4878,7 @@
 
     function monthStats(ym) {
       const items = S.items.filter(i => (i.date || "").startsWith(ym));
-      const expenses = items.filter(i => i.type !== "income");
+      const expenses = items.filter(isSpend);
       const income = items.filter(i => i.type === "income");
       const byCat = {};
       expenses.forEach(i => { byCat[i.category] = (byCat[i.category] || 0) + (Number(i.amount) || 0); });
@@ -4981,15 +5008,15 @@
       const today = iso(new Date());
       if (st.ym !== today.slice(0, 7)) { card.style.display = "none"; return; }
       card.style.display = "";
-      const todayItems = S.items.filter(i => i.date === today && i.type !== "income");
+      const todayItems = S.items.filter(i => i.date === today && isSpend(i));
       const spent = sumAmt(todayItems);
-      const yest = sumAmt(S.items.filter(i => i.date === isoAgo(1) && i.type !== "income"));
+      const yest = sumAmt(S.items.filter(i => i.date === isoAgo(1) && isSpend(i)));
       $("today-total").textContent = fmt(spent);
       $("today-sub").textContent = todayItems.length
         ? `${todayItems.length} entr${todayItems.length === 1 ? "y" : "ies"} · yesterday ${fmt(yest)}`
         : `Nothing spent yet · yesterday ${fmt(yest)}`;
       const days = [];
-      for (let k = 6; k >= 0; k--) { const d = isoAgo(k); days.push({ d, v: sumAmt(S.items.filter(i => i.date === d && i.type !== "income")) }); }
+      for (let k = 6; k >= 0; k--) { const d = isoAgo(k); days.push({ d, v: sumAmt(S.items.filter(i => i.date === d && isSpend(i))) }); }
       const mx = Math.max(1, ...days.map(x => x.v));
       $("week-bars").innerHTML = days.map((x, i) => `<span class="${i === 6 ? "today" : ""}" style="height:${Math.max(7, (x.v / mx) * 100)}%" title="${escapeHtml(dayLabelFor(x.d))}: ${escapeHtml(fmt(x.v))}"></span>`).join("");
       $("week-bars").setAttribute("aria-label", "Spending in the last 7 days: " + days.map(x => `${dayLabelFor(x.d)} ${fmt(x.v)}`).join(", "));
@@ -5210,6 +5237,7 @@
       run("welcome", () => renderWelcome());
       run("accounts", () => renderAccounts());
       run("fxlegacy", () => renderFxLegacy());
+      run("owed", () => renderOwed());
       run("yoy", () => { const y = $("yoy-badge"); if (y) y.style.display = /No data for/.test(y.textContent) ? "none" : ""; });
     }
 
@@ -5402,7 +5430,7 @@
         return;
       }
       const dim = daysIn(st.ym), dayNo = new Date().getDate(), daysLeft = dim - dayNo + 1;
-      const spentToday = sumAmt(S.items.filter(i => i.date === today && i.type !== "income"));
+      const spentToday = sumAmt(S.items.filter(i => i.date === today && isSpend(i)));
       const before = st.total - spentToday;
       const perDay = (cap - before) / daysLeft;
       const safe = perDay - spentToday;
@@ -5499,7 +5527,7 @@
     function renderWeek() {
       const el = $("week-review");
       if (!el) return;
-      const wk = (a, b) => S.items.filter(i => i.type !== "income" && i.date >= isoAgo(b) && i.date <= isoAgo(a));
+      const wk = (a, b) => S.items.filter(i => isSpend(i) && i.date >= isoAgo(b) && i.date <= isoAgo(a));
       const cur = wk(0, 6), prev = wk(7, 13);
       const c = sumAmt(cur), p = sumAmt(prev);
       if (!c && !p) { el.textContent = ""; return; }
@@ -5805,13 +5833,42 @@
     function acctSpend(ym) {
       const out = {};
       S.items.forEach(i => {
-        if ((i.date || "").slice(0, 7) !== ym || i.type === "income") return;
+        if ((i.date || "").slice(0, 7) !== ym || !isSpend(i)) return;
         const a = acctOf(i), key = a ? a.id : (i.acctName ? "n:" + i.acctName : "");
         const o = out[key] || (out[key] = { total: 0, count: 0, label: a ? acctLabel(a) : (i.acctName || ""), a });
         o.total += Number(i.amount) || 0; o.count++;
       });
       return out;
     }
+
+    // v4.9: what people still owe you
+    function renderOwed() {
+      const el = $("dues-owed"); if (!el) return;
+      const open = S.items.filter(i => i.type === "lent" && i.status !== "settled");
+      const tot = sumAmt(open);
+      el.textContent = open.length ? `${fmt(tot)} owed to you` : "Money lent";
+    }
+
+    // v4.9: billing cycle for a card (statement day), or the calendar month when only a limit is set
+    function acctCycle(a, ref) {
+      const lim = Number(a.limit) > 0, d = Number(a.cycleDay);
+      if (!(d >= 1 && d <= 31) && !lim) return null;
+      const today = new Date((ref || new Date()).getFullYear(), (ref || new Date()).getMonth(), (ref || new Date()).getDate());
+      const dim = (y, m) => new Date(y, m + 1, 0).getDate();
+      let st, en;
+      if (d >= 1 && d <= 31) {
+        const at = (y, m) => new Date(y, m, Math.min(d, dim(y, m)));
+        st = at(today.getFullYear(), today.getMonth());
+        if (today < st) st = at(today.getFullYear(), today.getMonth() - 1);
+        en = at(st.getFullYear(), st.getMonth() + 1);
+      } else { st = new Date(today.getFullYear(), today.getMonth(), 1); en = new Date(today.getFullYear(), today.getMonth() + 1, 1); }
+      const last = new Date(en.getFullYear(), en.getMonth(), en.getDate() - 1);
+      return { start: iso(st), end: iso(en), last: iso(last), lastD: last, startD: st, left: Math.max(1, Math.round((en - today) / MS_DAY)), custom: d >= 1 && d <= 31 };
+    }
+    function acctCycleSpend(a, cyc) {
+      return sumAmt(S.items.filter(i => i.acct === a.id && isSpend(i) && i.date >= cyc.start && i.date < cyc.end));
+    }
+    const dayShort = d => d.toLocaleDateString(undefined, { day: "numeric", month: "short" });
 
     function renderAccounts() {
       const box = $("acct-breakdown"); if (!box) return;
@@ -5828,14 +5885,20 @@
       const rows = keys.map(k => ({ k, o: sp[k] || { total: 0, count: 0, label: "", a: acctById(k) } }))
         .sort((x, y) => y.o.total - x.o.total);
       const max = Math.max(1, ...rows.map(r => r.o.total), untagged);
-      const line = (ic, title, subt, total, share, key) => `<button type="button" class="row" data-acct="${escapeHtml(key)}" aria-label="${escapeHtml(title + ", " + fmt(total) + ", " + subt + ". Show these entries")}">
+      const line = (ic, title, subt, total, share, key, cls) => `<button type="button" class="row" data-acct="${escapeHtml(key)}" aria-label="${escapeHtml(title + ", " + fmt(total) + ", " + subt + ". Show these entries")}">
           <span class="row-ic" aria-hidden="true">${ic}</span>
-          <span class="row-main"><span class="row-title">${escapeHtml(title)}</span><span class="row-sub">${escapeHtml(subt)}</span><span class="acct-bar" aria-hidden="true"><i style="width:${Math.max(2, Math.round(share * 100))}%"></i></span></span>
+          <span class="row-main"><span class="row-title">${escapeHtml(title)}</span><span class="row-sub">${escapeHtml(subt)}</span><span class="acct-bar ${cls || ""}" aria-hidden="true"><i style="width:${Math.max(2, Math.round(share * 100))}%"></i></span></span>
           <span class="row-val">${escapeHtml(fmt(total))}</span></button>`;
       let html = rows.map(r => {
         const a = r.o.a || acctById(r.k);
         const title = a ? acctLabel(a) : r.o.label, ic = a ? ACCT_KINDS[a.kind][0] : "💳";
-        const subt = (a ? ACCT_KINDS[a.kind][1] + " · " : "") + (r.o.count ? `${r.o.count} ${r.o.count === 1 ? "entry" : "entries"}` : "No spends this month");
+        let subt = (a ? ACCT_KINDS[a.kind][1] + " · " : "") + (r.o.count ? `${r.o.count} ${r.o.count === 1 ? "entry" : "entries"}` : "No spends this month");
+        const cyc = a && vm === iso(new Date()).slice(0, 7) ? acctCycle(a) : null;
+        if (cyc) {
+          const cs = acctCycleSpend(a, cyc), lim = Number(a.limit) || 0, pct = lim ? Math.round(cs / lim * 100) : 0;
+          subt = (cyc.custom ? `Cycle ${dayShort(cyc.startD)} to ${dayShort(cyc.lastD)} · ${cyc.left} ${cyc.left === 1 ? "day" : "days"} left` : "This month") + (lim ? ` · ${pct}% of ${fmt(lim)}${cs > lim ? " (over limit)" : ""}` : "");
+          return line(ic, title, subt, cs, lim ? Math.min(1, cs / lim) : cs / max, r.k, lim ? (pct >= 100 ? "bad" : pct >= 80 ? "warn" : "") : "");
+        }
         return line(ic, title, subt, r.o.total, r.o.total / max, r.k);
       }).join("");
       if (untagged > 0) html += `<div class="row row-static"><span class="row-ic" aria-hidden="true">➖</span><span class="row-main"><span class="row-title">No card or account</span><span class="row-sub">${sp[""].count} ${sp[""].count === 1 ? "entry" : "entries"} not tagged</span></span><span class="row-val">${escapeHtml(fmt(untagged))}</span></div>`;
@@ -5847,25 +5910,57 @@
       });
     }
 
+    // v4.9: the saved card list syncs with your account (one small document), newest change wins
+    const ACCT_TS_KEY = "fisc_acct_ts";
+    const acctTs = () => { try { return Number(localStorage.getItem(ACCT_TS_KEY)) || 0; } catch (e) { return 0; } };
+    const setAcctTs = t => { try { localStorage.setItem(ACCT_TS_KEY, String(t)); } catch (e) {} };
+    let acctWarned = false, acctPulling = false;
+    async function acctPush() {
+      if (!window.cloudSyncAccounts) return;
+      const r = await window.cloudSyncAccounts(JSON.parse(JSON.stringify(acctList())), acctTs());
+      if (r === "denied" && !acctWarned) { acctWarned = true; showToast("Cards couldn't sync. Publish the Firestore rules from the README."); }
+    }
+    function acctTouch() { setAcctTs(Date.now()); acctPush(); }
+    async function acctPull() {
+      if (!window.cloudPullAccounts || acctPulling) return;
+      acctPulling = true;
+      try {
+        const cloud = await window.cloudPullAccounts();           // { list, updated } or null
+        if (cloud === "denied") { if (!acctWarned) { acctWarned = true; showToast("Cards couldn't sync. Publish the Firestore rules from the README."); } return; }
+        const local = acctList(), lts = acctTs();
+        if (!cloud || !Array.isArray(cloud.list)) { if (local.length) { if (!lts) setAcctTs(Date.now()); await acctPush(); } return; }
+        if (!lts) {                                                // this device never synced: keep both, no card lost
+          const have = new Set(local.map(a => a.id)); let added = 0;
+          cloud.list.forEach(a => { if (a && a.id && !have.has(a.id)) { local.push(a); added++; } });
+          setAcctTs(Date.now()); await acctPush(); renderAccounts();
+          if (added) showToast(`Got ${added} saved ${added === 1 ? "card" : "cards"} from your account`);
+        } else if ((cloud.updated || 0) > lts) {                   // another device changed the list later
+          S.accounts = JSON.parse(JSON.stringify(cloud.list)); setAcctTs(cloud.updated); saveStorage(false); render();
+        } else if (lts > (cloud.updated || 0)) { await acctPush(); }
+      } catch (e) { console.warn("acct pull", e); } finally { acctPulling = false; }
+    }
+    window.__fisccAcctPull = acctPull;
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") acctPull(); });
+
     let acctEditing = null;
     function renderAcctList() {
       const list = $("acct-list"), sp = acctSpend(vm);
       list.innerHTML = acctList().length ? acctList().map(a => `<button type="button" class="row${acctEditing === a.id ? " editing" : ""}" data-id="${escapeHtml(a.id)}" aria-label="Edit ${escapeHtml(acctLabel(a))}">
         <span class="row-ic" aria-hidden="true">${ACCT_KINDS[a.kind][0]}</span>
-        <span class="row-main"><span class="row-title">${escapeHtml(acctLabel(a))}</span><span class="row-sub">${ACCT_KINDS[a.kind][1]} · ${escapeHtml(fmt((sp[a.id] || { total: 0 }).total))} this month</span></span>
+        <span class="row-main"><span class="row-title">${escapeHtml(acctLabel(a))}</span><span class="row-sub">${ACCT_KINDS[a.kind][1]} · ${escapeHtml(fmt((sp[a.id] || { total: 0 }).total))} this month${a.cycleDay ? " · statement day " + a.cycleDay : ""}${a.limit ? " · limit " + escapeHtml(fmt(a.limit)) : ""}</span></span>
         <span class="row-val" aria-hidden="true">Edit</span></button>`).join("")
         : `<div class="row row-static"><span class="row-ic" aria-hidden="true">💳</span><span class="row-main"><span class="row-title">Nothing saved yet</span><span class="row-sub">Add your first card or account below.</span></span></div>`;
       list.querySelectorAll("button[data-id]").forEach(b => b.onclick = () => editAcct(b.dataset.id));
     }
     function resetAcctForm() {
-      acctEditing = null; $("acct-name").value = ""; $("acct-last4").value = ""; $("acct-kind").value = "credit";
+      acctEditing = null; $("acct-name").value = ""; $("acct-last4").value = ""; $("acct-kind").value = "credit"; $("acct-cycle").value = ""; $("acct-limit").value = "";
       $("acct-form-title").textContent = "Add a card or account"; $("btn-acct-save").textContent = "Save";
       $("btn-acct-remove").classList.add("hidden"); $("btn-acct-cancel").classList.add("hidden"); $("acct-error").classList.add("hidden");
       $("btn-acct-remove").textContent = "Remove"; renderAcctList();
     }
     function editAcct(id) {
       const a = acctById(id); if (!a) return;
-      acctEditing = id; $("acct-name").value = a.name; $("acct-last4").value = a.last4 || ""; $("acct-kind").value = a.kind;
+      acctEditing = id; $("acct-name").value = a.name; $("acct-last4").value = a.last4 || ""; $("acct-kind").value = a.kind; $("acct-cycle").value = a.cycleDay || ""; $("acct-limit").value = a.limit || "";
       $("acct-form-title").textContent = "Edit " + acctLabel(a); $("btn-acct-save").textContent = "Save changes";
       $("btn-acct-remove").classList.remove("hidden"); $("btn-acct-cancel").classList.remove("hidden"); $("acct-error").classList.add("hidden");
       renderAcctList(); $("acct-name").focus();
@@ -5875,18 +5970,21 @@
       const err = $("acct-error"); const fail = m => { err.textContent = m; err.classList.remove("hidden"); };
       if (!name) return fail("Give it a name, like HDFC Regalia.");
       if (last4 && last4.length !== 4) return fail("Last digits should be exactly 4 numbers, or leave it empty.");
+      const cycleDay = parseInt($("acct-cycle").value, 10) || 0, limit = parseFloat($("acct-limit").value) || 0;
+      if ($("acct-cycle").value && !(cycleDay >= 1 && cycleDay <= 31)) return fail("Statement day should be a day of the month, 1 to 31.");
+      if ($("acct-limit").value && !(limit > 0)) return fail("Limit should be an amount above zero, or leave it empty.");
       if (acctList().some(a => a.id !== acctEditing && a.name.toLowerCase() === name.toLowerCase() && (a.last4 || "") === last4)) return fail("You already saved this one.");
       if (acctEditing) {
         const a = acctById(acctEditing), old = acctLabel(a);
-        a.name = name; a.last4 = last4; a.kind = kind;
+        a.name = name; a.last4 = last4; a.kind = kind; a.cycleDay = cycleDay || 0; a.limit = limit || 0;
         const nw = acctLabel(a);
         const changed = S.items.filter(i => i.acct === a.id);
         changed.forEach(i => { i.acctName = nw; });
         saveStorage(); if (changed.length && window.cloudSyncAdd) window.cloudSyncAdd(changed);
-        showToast("Saved " + nw);
+        acctTouch(); showToast("Saved " + nw);
       } else {
-        acctList().push({ id: "ac" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, last4, kind });
-        saveStorage(); showToast("Added " + name + (last4 ? " ••" + last4 : ""));
+        acctList().push({ id: "ac" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, last4, kind, cycleDay: cycleDay || 0, limit: limit || 0 });
+        saveStorage(); acctTouch(); showToast("Added " + name + (last4 ? " ••" + last4 : ""));
       }
       buzz(8); resetAcctForm(); render();
     }
@@ -5896,7 +5994,7 @@
       btn.dataset.armed = "";
       const a = acctById(acctEditing); if (!a) return;
       S.accounts = acctList().filter(x => x.id !== a.id);
-      saveStorage(); showToast(acctLabel(a) + " removed. Past entries keep its name."); resetAcctForm(); render();
+      saveStorage(); acctTouch(); showToast(acctLabel(a) + " removed. Past entries keep its name."); resetAcctForm(); render();
     }
     function openAccounts() { resetAcctForm(); openSheet("accounts-sheet"); }
 
@@ -5946,7 +6044,7 @@
       $("btn-acct-remove").onclick = removeAcct;
       $("acct-last4").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4); });
       // about
-      const VER = "4.7.0";
+      const VER = "4.9.0";
       const badge = $("about-new-badge"), seen = () => { try { return localStorage.getItem("fisc_seen_ver"); } catch (e) { return VER; } };
       if (badge && seen() !== VER) badge.classList.add("on");
       $("about-version").textContent = VER;
@@ -6010,6 +6108,41 @@
       })().then(r => { fxBusy = null; renderFxRow(); return r; });
       return fxBusy;
     }
+    // v4.9: the rate on the day of the entry (ECB currencies, via frankfurter). Others use today's rate.
+    const FXH_KEY = "fisc_fxh";
+    let FXH = {}; try { FXH = JSON.parse(localStorage.getItem(FXH_KEY) || "{}") || {}; } catch (e) { FXH = {}; }
+    const fxhMiss = new Set(), fxhBusy = {};
+    const isPastDate = d => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) && d < iso(new Date());
+    const hKey = (c, d) => homeCode() + "|" + c + "|" + d;
+    // number > 0: known rate for that day; 0: not available (use today's); undefined: not fetched yet
+    function histRate(code, date) {
+      if (!isPastDate(date)) return 0;
+      const k = hKey(code, date);
+      if (FXH[k] > 0) return FXH[k];
+      return fxhMiss.has(k) ? 0 : undefined;
+    }
+    function fxFetchHist(code, date) {
+      const k = hKey(code, date);
+      if (fxhBusy[k]) return fxhBusy[k];
+      if (navigator.onLine === false) { fxhMiss.add(k); return Promise.resolve(0); }
+      fxhBusy[k] = (async () => {
+        const c = new AbortController(), to = setTimeout(() => c.abort(), 8000);
+        try {
+          const r = await fetch(`https://api.frankfurter.dev/v1/${date}?base=${homeCode()}&symbols=${code}`, { cache: "no-store", signal: c.signal });
+          const d = r.ok ? await r.json() : null, v = d && d.rates ? Number(d.rates[code]) : 0;
+          if (v > 0) {
+            FXH[k] = Math.round((1 / v) * 1e6) / 1e6;
+            const ks = Object.keys(FXH); if (ks.length > 500) ks.slice(0, ks.length - 400).forEach(x => delete FXH[x]);
+            try { localStorage.setItem(FXH_KEY, JSON.stringify(FXH)); } catch (e) {}
+            return FXH[k];
+          }
+        } catch (e) {} finally { clearTimeout(to); }
+        fxhMiss.add(k); return 0;
+      })().then(v => { delete fxhBusy[k]; return v; });
+      return fxhBusy[k];
+    }
+    const rateFor = (code, date) => { const h = histRate(code, date); return h > 0 ? h : rateToHome(code); };
+
     function fxAgo() {
       if (!FX) return ""; const m = Math.round((Date.now() - FX.t) / 60000);
       return m < 2 ? "just now" : m < 90 ? m + " min ago" : m < 2880 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " days ago";
@@ -6021,12 +6154,13 @@
       el.textContent = (u ? `1 USD = ${homeSym()}${u.toFixed(2)} · ` : "") + "updated " + fxAgo();
     }
     // Convert an item whose amount is in another currency (symbol or code) into the home currency
-    function fxApplyItem(it) {
+    function fxApplyItem(it, todayOnly) {
       const code = symCode(it.currency || homeSym());
       if (code === homeCode() || it.fx) { it.currency = homeSym(); return true; }
-      const r = rateToHome(code); if (!r) return false;
+      const h = todayOnly ? 0 : histRate(code, it.date), r = h > 0 ? h : rateToHome(code); if (!r) return false;
       const a = Number(it.amount) || 0;
-      it.fx = { c: code, a, r }; it.amount = Math.round(a * r * 100) / 100; it.currency = homeSym();
+      it.fx = { c: code, a, r }; if (h > 0) it.fx.h = 1;
+      it.amount = Math.round(a * r * 100) / 100; it.currency = homeSym();
       return true;
     }
     function fxCodes() {
@@ -6039,9 +6173,10 @@
     function updateEditFx() {
       const code = $("edit-cur").value, home = code === homeCode();
       $("edit-rate-wrap").style.display = home ? "none" : "";
-      if (!home && !$("edit-rate").value) { const r = rateToHome(code); if (r) $("edit-rate").value = r; }
+      const dt = ($("edit-date") || {}).value;
+      if (!home && !$("edit-rate").value) { const r = rateFor(code, dt); if (r) $("edit-rate").value = r; }
       const a = parseFloat($("edit-amount").value) || 0, r = parseFloat($("edit-rate").value) || 0;
-      $("edit-fx-note").textContent = home ? "" : (r ? `Amount is in ${code}. ${fmtOrig(code, a)} = ${fmt(a * r)} at ${r} per ${code}.` : "No rate loaded yet. Enter one, or connect to the internet.");
+      $("edit-fx-note").textContent = home ? "" : (r ? `Amount is in ${code}. ${fmtOrig(code, a)} = ${fmt(a * r)} at ${r} per ${code}${histRate(code, dt) > 0 && histRate(code, dt) === r ? " (rate from " + dt + ")" : ""}.` : "No rate loaded yet. Enter one, or connect to the internet.");
     }
     function fillEditFx(itm) {
       const sel = $("edit-cur"); if (!sel) return;
@@ -6056,9 +6191,10 @@
     function applyEditFx(itm) {
       const code = $("edit-cur") && $("edit-cur").value;
       if (!code || code === homeCode()) { delete itm.fx; itm.currency = homeSym(); return true; }
-      const a = parseFloat($("edit-amount").value) || 0, r = parseFloat($("edit-rate").value) || rateToHome(code);
+      const a = parseFloat($("edit-amount").value) || 0, r = parseFloat($("edit-rate").value) || rateFor(code, $("edit-date").value);
       if (!(a > 0 && r > 0)) { showToast("Add a rate for " + code + " to convert it"); return false; }
-      itm.fx = { c: code, a, r }; itm.amount = Math.round(a * r * 100) / 100; itm.currency = homeSym();
+      const hd = histRate(code, $("edit-date").value);
+      itm.fx = { c: code, a, r }; if (hd > 0 && hd === r) itm.fx.h = 1; itm.amount = Math.round(a * r * 100) / 100; itm.currency = homeSym();
       return true;
     }
     window.__fillEditFx = fillEditFx; window.__applyEditFx = applyEditFx; window.__fxApplyItem = fxApplyItem; window.__fxMissing = txns => { const miss = txns.map(t => symCode(t.currency || homeSym())).find(c => c !== homeCode() && !rateToHome(c)); return miss || ""; };
@@ -6079,7 +6215,15 @@
       parseExpenseText = function (text) {
         const res = parseWrapped.apply(this, arguments);
         try {
-          if (Array.isArray(res)) res.forEach(it => { if (!it.isOffsetAction && it.currency && symCode(it.currency) !== homeCode()) { if (!fxApplyItem(it)) it.__noRate = symCode(it.currency); } });
+          if (Array.isArray(res)) res.forEach(it => {
+            if (it.isOffsetAction || !it.currency || symCode(it.currency) === homeCode()) return;
+            const code = symCode(it.currency);
+            if (histRate(code, it.date) === undefined) {          // past day, rate not fetched yet: fetch, then refresh the preview
+              it.__needHist = it.date;
+              fxFetchHist(code, it.date).then(() => { try { updateLiveBadge(); const f = $("qb-input"); if (f) f.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {} });
+            }
+            if (!fxApplyItem(it)) it.__noRate = code;
+          });
         } catch (e) { console.error("[fiscc] fx parse", e); }
         return res;
       };
@@ -6089,6 +6233,8 @@
         try {
           const miss = (allCurrencyAmounts(txt) || []).map(a => symCode(a.currency)).find(c => c !== homeCode() && !rateToHome(c));
           if (miss) { showToast(`Getting today's ${miss} rate. Try again in a moment.`); fxRefresh(true).then(() => renderFxRow()); return; }
+          const pend = (parseExpenseText(txt) || []).find(i => i.__needHist);
+          if (pend) { showToast(`Getting the rate for ${pend.__needHist}. Try again in a moment.`); return; }
         } catch (e) {}
         return origAdd.apply(this, arguments);
       };
@@ -6098,18 +6244,25 @@
         const picks = (smsState && smsState.txns || []).filter(t => t.include && Number(t.amount) > 0);
         const miss = window.__fxMissing(picks);
         if (miss) { showToast(`Getting today's ${miss} rate. Try again in a moment.`); fxRefresh(true); return; }
+        const hp = picks.find(t => { const c = symCode(t.currency || homeSym()); return c !== homeCode() && histRate(c, t.date) === undefined; });
+        if (hp) { fxFetchHist(symCode(hp.currency || homeSym()), hp.date); showToast(`Getting the rate for ${hp.date}. Try again in a moment.`); return; }
         return origCommit.apply(this, arguments);
       };
       $("btn-open-fx").onclick = async () => { showToast("Fetching today's rates…"); const ok = await fxRefresh(true); showToast(ok ? "Rates updated" : "Couldn't reach the rate service"); };
       $("btn-fx-convert").onclick = async () => {
         await fxRefresh(false);
         const ch = []; let miss = 0;
-        legacyItems().forEach(i => { if (fxApplyItem(i)) ch.push(i); else miss++; });
+        legacyItems().forEach(i => { if (fxApplyItem(i, true)) ch.push(i); else miss++; });
         saveStorage(); if (ch.length && window.cloudSyncAdd) window.cloudSyncAdd(ch);
         showToast(miss ? "Some rates aren't available yet. Try again online." : `Converted ${ch.length} ${ch.length === 1 ? "entry" : "entries"}`); render();
       };
       $("btn-fx-keep").onclick = () => { const ch = legacyItems(); ch.forEach(i => { i.currency = homeSym(); }); saveStorage(); if (ch.length && window.cloudSyncAdd) window.cloudSyncAdd(ch); render(); showToast("Kept as " + homeSym()); };
-      $("edit-cur").addEventListener("change", () => { $("edit-rate").value = ""; updateEditFx(); if (!$("edit-rate").value && $("edit-cur").value !== homeCode()) fxRefresh(true).then(updateEditFx); });
+      $("edit-cur").addEventListener("change", () => {
+        $("edit-rate").value = ""; updateEditFx();
+        const code = $("edit-cur").value, dt = $("edit-date").value;
+        if (code !== homeCode() && histRate(code, dt) === undefined) fxFetchHist(code, dt).then(() => { $("edit-rate").value = ""; updateEditFx(); });
+        if (!$("edit-rate").value && code !== homeCode()) fxRefresh(true).then(updateEditFx);
+      });
       ["edit-amount", "edit-rate"].forEach(i => $(i).addEventListener("input", updateEditFx));
       renderFxRow(); renderFxLegacy();
       fxRefresh(false);
@@ -6192,6 +6345,7 @@
         getDocs,
         deleteDoc, 
         doc, 
+        getDoc, 
         onSnapshot 
       } = await import("https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js");
 
@@ -6253,6 +6407,7 @@
           if (window.__fisccSyncError) window.__fisccSyncError(false);
           const userRef = collection(db, "users", user.uid, "expenses");
           const snap = await getDocs(userRef);
+          if (window.__fisccAcctPull) window.__fisccAcctPull();
           const cloudItems = [];
           snap.forEach(d => cloudItems.push({ id: d.id, ...d.data() }));
 
@@ -6437,6 +6592,30 @@
           saveStorage(false);
         } catch (e) {
           console.warn("Cloud sync trigger error", e);
+        }
+      };
+
+      // v4.9: saved cards, one small document per user
+      window.cloudSyncAccounts = async (list, updated) => {
+        const u = auth.currentUser;
+        if (!u || !u.uid) return "offline";
+        try {
+          await setDoc(doc(db, "users", u.uid, "settings", "accounts"), { list: list || [], updated: updated || Date.now() });
+          return "ok";
+        } catch (e) {
+          console.warn("Cards sync failed", e);
+          return e && e.code === "permission-denied" ? "denied" : "error";
+        }
+      };
+      window.cloudPullAccounts = async () => {
+        const u = auth.currentUser;
+        if (!u || !u.uid) return null;
+        try {
+          const d = await getDoc(doc(db, "users", u.uid, "settings", "accounts"));
+          return d.exists() ? d.data() : null;
+        } catch (e) {
+          console.warn("Cards pull failed", e);
+          return e && e.code === "permission-denied" ? "denied" : null;
         }
       };
 
