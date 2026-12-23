@@ -5,7 +5,7 @@ Say what you spent in plain words ("tea 40, auto 80") or paste a bank or UPI mes
 - **Live app:** https://sampatwardhan100-lab.github.io/Fisc-Minimal-Daily-Log/
 - **Test version:** https://sampatwardhan100-lab.github.io/Fisc-Minimal-Daily-Log/beta/ — new changes land here first. It uses the same sign-in and cloud data as the live app, so test with care.
 
-Current version: **v4.9.0**
+Current version: **v4.9.1**
 
 ## Releasing a change
 
@@ -22,7 +22,7 @@ The live app and the test version keep separate offline caches, so one never ove
 ## Firebase (one time)
 
 1. Authentication → Sign-in method → enable **Email/Password**; Settings → Authorized domains → add `<username>.github.io`.
-2. Firestore → Rules → paste `firestore.rules` → Publish (each user can only read and write their own `users/{uid}` data). If you already have rules, compare them first so you don't remove anything you rely on. From v4.9 the saved card list is stored at `users/{uid}/settings/accounts`, so your rules must allow everything under `users/{uid}` (the file here does). If they only allow `users/{uid}/expenses`, cards will stay on the device and the app will tell you so.
+2. Firestore → Rules → paste `firestore.rules` → Publish (each user can only read and write their own `users/{uid}` data). If you already have rules, compare them first so you don't remove anything you rely on. From v4.9 the saved card list is stored at `users/{uid}/settings/accounts`, and from v4.9.1 your settings at `users/{uid}/settings/prefs`, so your rules must allow everything under `users/{uid}` (the file here does). If they only allow `users/{uid}/expenses`, cards and settings stay on the device, the app tells you so, and "remove data from this device" on sign-out will refuse to run.
 3. The web config is in `index.html`. Publishing your own copy? Replace it with your project's config.
 
 ## What's inside
@@ -49,6 +49,7 @@ The live app and the test version keep separate offline caches, so one never ove
 
 ## Version history
 
+- **v4.9.1**: privacy. Fisc opens on a sign-in screen when you are signed out; signing out lets you remove your data from the device or keep it; budgets, goals and categories now sync with your account.
 - **v4.9.0**: saved cards sync with your account, the exchange rate of the entry's own day for past foreign payments, card statement day and limit, lent money stays out of spending.
 - **v4.8.0**: real currency conversion, saved cards persist.
 - **v4.7.0**: cards and accounts, About screen, edit sheet fix.
