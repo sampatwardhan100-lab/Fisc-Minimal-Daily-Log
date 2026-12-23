@@ -47,7 +47,7 @@
   <!-- Embedded Web App Manifest for Android APK / TWA -->
   <link rel="manifest" href="manifest.json">
 
-  <title>Fisc Money Logs v4.9.0 beta</title>
+  <title>Fisc Money Logs v4.9.1 beta</title>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -703,6 +703,18 @@
 #acct-list .row-sub, #acct-breakdown .row-sub { white-space: normal; overflow: visible; text-overflow: clip; }
 #acct-list .row-title, #acct-breakdown .row-title { white-space: normal; }
 
+/* v4.9.1: sign-in gate */
+#auth-gate { position: fixed; inset: 0; z-index: 1500; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 24px; overflow-y: auto; }
+#auth-gate[hidden] { display: none; }
+.gate-box { width: 100%; max-width: 380px; display: grid; gap: 12px; text-align: center; }
+.gate-box h1 { font-size: 24px; font-weight: 700; margin: 8px 0 0; color: var(--ink); }
+.gate-lead { color: var(--ink-muted); font-size: 15px; line-height: 1.5; margin: 0 0 8px; }
+.gate-note { border: 1px solid var(--border-strong); border-radius: 12px; padding: 10px 12px; font-size: 13px; color: var(--ink); background: var(--surface); }
+.gate-link { background: none; border: 0; color: var(--ink-muted); text-decoration: underline; font-size: 14px; padding: 12px; min-height: 44px; cursor: pointer; }
+html.gated, html.gated body { overflow: hidden; }
+#auth-modal { z-index: 1600; }
+#toast { z-index: 2200; }
+
     .banner { border-radius: var(--r2); margin-bottom: var(--s2); border: 1px solid var(--border); }
     input.p-2, select.p-2, textarea.p-2 { padding: 10px 14px; }
     .chart-tip { opacity: 0; } .chart-tip.sel, .group:hover .chart-tip { opacity: 1; }
@@ -1153,7 +1165,7 @@
             </button>
           </div>
 
-          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fisc Money Log v4.9.0 · by Sameer Patwardhan</p>
+          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fisc Money Log v4.9.1 · by Sameer Patwardhan</p>
         </section>
       </main>
     </div>
@@ -1271,6 +1283,36 @@
   <!-- =====================================================================
        SHEET: MONTH AND YEAR PICKER
        ===================================================================== -->
+  <!-- v4.9.1: sign-in screen shown before anything else when you are not signed in -->
+  <div id="auth-gate" hidden role="dialog" aria-modal="true" aria-labelledby="gate-title">
+    <div class="gate-box">
+      <span class="wordmark center" role="img" aria-label="Fisc"><img class="wm-dark" src="icons/fisc-wordmark-for-dark-bg.png" alt="" height="47"><img class="wm-light" src="icons/fisc-wordmark-for-light-bg.png" alt="" height="47"></span>
+      <h1 id="gate-title">Welcome to Fisc</h1>
+      <p class="gate-lead">Sign in to see your entries. They live in your account and sync across your devices.</p>
+      <p id="gate-note" class="gate-note hidden" role="status"></p>
+      <button id="gate-signin" type="button" class="btn-primary w-full" style="min-height:52px">Sign in</button>
+      <button id="gate-signup" type="button" class="btn-ghost w-full" style="min-height:52px">Create account</button>
+      <button id="gate-local" type="button" class="gate-link">Use on this device only, no account</button>
+    </div>
+  </div>
+
+  <div id="signout-sheet" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="signout-title">
+    <div class="modal-box">
+      <div class="sheet-head">
+        <h3 id="signout-title">Sign out?</h3>
+        <button id="close-signout-x" type="button" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <p class="field-help" style="margin-top:0">Your entries, cards and settings stay safe in your account. Sign back in any time to get them back.</p>
+      <p id="signout-warn" class="field-help hidden" style="color: var(--warning)">You're offline, so Fisc can't check that everything is saved online. Removing data from this device is off until you're back online.</p>
+      <div class="grid gap-2 mt-3">
+        <button id="btn-signout-wipe" type="button" class="btn-primary w-full" style="min-height:52px">Sign out and remove data from this device</button>
+        <button id="btn-signout-keep" type="button" class="btn-ghost w-full" style="min-height:52px">Sign out, keep data on this device</button>
+        <button id="btn-signout-cancel" type="button" class="btn-ghost w-full" style="min-height:52px">Cancel</button>
+      </div>
+      <p class="field-help">Choose "remove" on a shared or borrowed device. "Keep" leaves your entries stored in this browser, hidden behind the sign-in screen.</p>
+    </div>
+  </div>
+
   <div id="month-sheet" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="month-sheet-title">
     <div class="modal-box">
       <div class="sheet-head">
@@ -1358,9 +1400,16 @@
       </div>
       <div class="about-hero">
         <span class="wordmark center" role="img" aria-label="Fisc"><img class="wm-dark" src="icons/fisc-wordmark-for-dark-bg.png" alt="" height="47"><img class="wm-light" src="icons/fisc-wordmark-for-light-bg.png" alt="" height="47"></span>
-        <p class="text-xs" style="color: var(--ink-muted); text-align:center">Version <b id="about-version">4.9.0</b> · Made by Sameer Patwardhan</p>
+        <p class="text-xs" style="color: var(--ink-muted); text-align:center">Version <b id="about-version">4.9.1</b> · Made by Sameer Patwardhan</p>
         <p style="text-align:center; margin-top:8px">Type what you spent. Fisc sorts it into amount, category, payment method and date.</p>
       </div>
+
+      <h4 class="group-title">What's new in 4.9.1</h4>
+      <ul class="about-list">
+        <li><b>Sign-in screen first.</b> When you are not signed in, Fisc opens on a sign-in screen and shows none of your entries.</li>
+        <li><b>Sign out your way.</b> Choose to remove your data from this device (best on a shared computer) or keep it. Either way it stays in your account.</li>
+        <li><b>Settings sync.</b> Budgets, savings goal, categories and merchant memory now come back when you sign in on a new device.</li>
+      </ul>
 
       <h4 class="group-title">What's new in 4.9</h4>
       <ul class="about-list">
@@ -1775,7 +1824,7 @@
             <div class="flex justify-between items-center">
               <span class="font-serif font-semibold text-sm">Fisc Money Logs</span>
               <span class="font-mono text-[10px] px-2.5 py-0.5 rounded-full font-semibold border" style="background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent)">
-                v4.9.0
+                v4.9.1
               </span>
             </div>
             <p style="color: var(--text-muted);">
@@ -5397,6 +5446,7 @@
       document.querySelectorAll(".modal-box").forEach(b => { if (!b.querySelector(".sheet-grab")) { const g = document.createElement("div"); g.className = "sheet-grab"; g.setAttribute("aria-hidden", "true"); b.insertBefore(g, b.firstChild); } });
       initGestures();
       initFeatures2();
+      initPrivacy();
       initQuickBar();
       initMonthPicker();
       initAccounts();
@@ -5916,9 +5966,10 @@
     const setAcctTs = t => { try { localStorage.setItem(ACCT_TS_KEY, String(t)); } catch (e) {} };
     let acctWarned = false, acctPulling = false;
     async function acctPush() {
-      if (!window.cloudSyncAccounts) return;
+      if (!window.cloudSyncAccounts) return "none";
       const r = await window.cloudSyncAccounts(JSON.parse(JSON.stringify(acctList())), acctTs());
       if (r === "denied" && !acctWarned) { acctWarned = true; showToast("Cards couldn't sync. Publish the Firestore rules from the README."); }
+      return r;
     }
     function acctTouch() { setAcctTs(Date.now()); acctPush(); }
     async function acctPull() {
@@ -5939,8 +5990,178 @@
         } else if (lts > (cloud.updated || 0)) { await acctPush(); }
       } catch (e) { console.warn("acct pull", e); } finally { acctPulling = false; }
     }
-    window.__fisccAcctPull = acctPull;
-    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") acctPull(); });
+    window.__fisccAcctPull = () => { acctPull(); if (window.__fiscPrefsPull) window.__fiscPrefsPull(); };
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && window.fisccCurrentUser) window.__fisccAcctPull(); });
+
+    // =========================================================================
+    // v4.9.1 privacy: sign-in screen first, sign-out can remove data from this device,
+    // and your settings (budgets, categories, goals) are kept in your account too
+    // =========================================================================
+    const MODE_KEY = "fisc_mode", OWNER_KEY = "fisc_owner", PREFS_TS_KEY = "fisc_prefs_ts", NOTICE_KEY = "fisc_notice";
+    const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+    const lsDel = k => { try { localStorage.removeItem(k); } catch (e) {} };
+    const signedInHint = () => !!lsGet("fiscc_auth_email");
+
+    const gate = {
+      active: false,
+      evaluate() { (!signedInHint() && lsGet(MODE_KEY) !== "local") ? this.show() : this.hide(); },
+      show() {
+        const g = $("auth-gate"); if (!g) return;
+        if (!this.active) {
+          this.active = true; g.hidden = false;
+          document.documentElement.classList.add("gated");
+          [...document.body.children].forEach(el => {
+            if (el === g || el.id === "auth-modal" || el.id === "toast" || el.id === "app-lock-screen" || /^(SCRIPT|STYLE|LINK)$/.test(el.tagName)) return;
+            if (!el.hasAttribute("inert")) { el.setAttribute("inert", ""); el.setAttribute("data-gate-inert", "1"); }
+          });
+        }
+        const n = lsGet(NOTICE_KEY), note = $("gate-note");
+        if (n && note) { note.textContent = n === "wiped" ? "You're signed out. Your data was removed from this device and is still in your account." : "You're signed out."; note.classList.remove("hidden"); lsDel(NOTICE_KEY); }
+      },
+      hide() {
+        const g = $("auth-gate"); if (!g || !this.active) { if (g) g.hidden = true; return; }
+        this.active = false; g.hidden = true;
+        document.documentElement.classList.remove("gated");
+        document.querySelectorAll("[data-gate-inert]").forEach(el => { el.removeAttribute("inert"); el.removeAttribute("data-gate-inert"); });
+      }
+    };
+    window.fiscGate = gate;
+
+    // remove everything this device holds about the ledger (the account itself is untouched)
+    async function wipeLocal(keepAuth) {
+      window.__fiscWiping = true;
+      saveStorage = function () {};                      // nothing may write the ledger back while we clean up
+      const KEEP = new Set(["fisc_fx", "fisc_fxh", "fisc_seen_ver", "fiscc_remembered_email", NOTICE_KEY]);
+      if (keepAuth) KEEP.add("fiscc_auth_email");
+      try { Object.keys(localStorage).forEach(k => { if (!KEEP.has(k)) localStorage.removeItem(k); }); } catch (e) {}
+      try { sessionStorage.clear(); } catch (e) {}
+      try { if (IDB.db) { IDB.db.close(); IDB.db = null; } } catch (e) {}
+      try {
+        const names = indexedDB.databases ? (await indexedDB.databases()).map(d => d.name).filter(Boolean) : ["fiscc-safety"];
+        await Promise.all(names.filter(n => !(keepAuth && /^firebase/i.test(n))).map(n => new Promise(res => {
+          const q = indexedDB.deleteDatabase(n); q.onsuccess = q.onerror = q.onblocked = () => res();
+        })));
+      } catch (e) {}
+    }
+    window.fiscWipeLocal = wipeLocal;
+
+    // signed in as someone else than the data on this device belongs to: never mix two accounts
+    window.fiscOwnerGuard = function (email) {
+      const o = lsGet(OWNER_KEY), mail = String(email || "").toLowerCase();
+      if (o && o.toLowerCase() !== mail) { wipeLocal(true).then(() => { lsSet(OWNER_KEY, mail); location.reload(); }); return true; }
+      if (!o) lsSet(OWNER_KEY, mail);
+      return false;
+    };
+
+    // ---- settings sync (budgets, goals, categories, merchant memory, currency, theme) ----
+    const PREF_LOCK = ["lockPin", "lockPinHash", "lockSalt", "enableLock", "enableBiometric"];
+    function prefsData() {
+      const st = Object.assign({}, S.settings || {}); PREF_LOCK.forEach(k => delete st[k]);
+      return { cur: S.cur, theme: S.theme, customCategories: S.customCategories || [], merchantMap: S.merchantMap || {}, settings: st };
+    }
+    const stable = v => JSON.stringify(v, (k, x) => (x && typeof x === "object" && !Array.isArray(x)) ? Object.keys(x).sort().reduce((o, y) => (o[y] = x[y], o), {}) : x);
+    function prefsIsDefault() {
+      const st = S.settings || {};
+      return !(S.customCategories || []).length && !Object.keys(S.merchantMap || {}).length && !st.catBudgets && !st.savingsGoal && !st.enableSavings && !st.enableCap && (S.cur || "₹") === "₹";
+    }
+    const prefsTs = () => Number(lsGet(PREFS_TS_KEY)) || 0;
+    let prefsSeen = "", prefsTimer = 0, prefsWarned = false;
+    async function prefsPushNow() {
+      if (!window.cloudSyncPrefs || !window.fisccCurrentUser) return true;
+      const r = await window.cloudSyncPrefs(prefsData(), prefsTs() || Date.now());
+      if (r === "denied" && !prefsWarned) { prefsWarned = true; showToast("Settings couldn't sync. Publish the Firestore rules from the README."); }
+      return r === "ok";
+    }
+    function prefsChanged() {
+      if (window.__fiscWiping) return;
+      const sig = stable(prefsData());
+      if (sig === prefsSeen) return;
+      prefsSeen = sig; lsSet(PREFS_TS_KEY, String(Date.now()));
+      if (!window.fisccCurrentUser) return;
+      clearTimeout(prefsTimer); prefsTimer = setTimeout(prefsPushNow, 2500);
+    }
+    function applyPrefs(d, ts, merge) {
+      if (d.cur) S.cur = d.cur;
+      if (d.theme) S.theme = d.theme;
+      const cc = Array.isArray(d.customCategories) ? d.customCategories : [], mm = (d.merchantMap && typeof d.merchantMap === "object") ? d.merchantMap : {};
+      S.customCategories = merge ? Array.from(new Set([...(S.customCategories || []), ...cc])) : cc;
+      S.merchantMap = merge ? Object.assign({}, S.merchantMap, mm) : mm;
+      const keep = {}; PREF_LOCK.forEach(k => { if (S.settings && k in S.settings) keep[k] = S.settings[k]; });
+      S.settings = Object.assign({}, S.settings, d.settings || {}, keep);
+      prefsSeen = stable(prefsData()); lsSet(PREFS_TS_KEY, String(ts || Date.now()));
+      saveStorage(false); try { applyTheme(S.theme); } catch (e) {} render();
+    }
+    async function prefsPull() {
+      if (!window.cloudPullPrefs || window.__fiscWiping) return;
+      try {
+        const cloud = await window.cloudPullPrefs(), lts = prefsTs();
+        if (cloud === "denied") { if (!prefsWarned) { prefsWarned = true; showToast("Settings couldn't sync. Publish the Firestore rules from the README."); } return; }
+        if (!cloud || !cloud.data) { if (!prefsIsDefault()) { if (!lts) lsSet(PREFS_TS_KEY, String(Date.now())); await prefsPushNow(); } return; }
+        if (!lts) applyPrefs(cloud.data, cloud.updated, !prefsIsDefault());   // never synced here: account settings win, nothing local is lost
+        else if ((cloud.updated || 0) > lts) applyPrefs(cloud.data, cloud.updated);
+        else if (lts > (cloud.updated || 0)) await prefsPushNow();
+      } catch (e) { console.warn("prefs pull", e); }
+    }
+    window.__fiscPrefsPull = prefsPull;
+
+    // ---- sign out ----
+    async function ensureSafeToRemove() {
+      const A = window.__fiscAuth;
+      if (!A || !window.fisccCurrentUser) return { ok: false, why: "not signed in" };
+      if (navigator.onLine === false) return { ok: false, why: "offline" };
+      const r = await A.ensureSynced(S.items);
+      if (!r || !r.ok) return { ok: false, why: "entries" };
+      if (acctList().length) {
+        if (!acctTs()) setAcctTs(Date.now());
+        if ((await acctPush()) !== "ok") return { ok: false, why: "cards" };
+      }
+      if (!prefsIsDefault()) { if (!prefsTs()) lsSet(PREFS_TS_KEY, String(Date.now())); if (!(await prefsPushNow())) return { ok: false, why: "settings" }; }
+      return { ok: true };
+    }
+    async function doSignOut(wipe) {
+      const b1 = $("btn-signout-wipe"), b2 = $("btn-signout-keep"); b1.disabled = b2.disabled = true;
+      try {
+        if (wipe) {
+          const r = await ensureSafeToRemove();
+          if (!r.ok) {
+            showToast(r.why === "offline" ? "You're offline, so nothing was removed." : "Couldn't confirm everything is saved online. Nothing was removed.");
+            return;
+          }
+        }
+        const email = lsGet("fiscc_auth_email");
+        if (window.__fiscAuth) await window.__fiscAuth.signOut();
+        lsDel("fiscc_auth_email");
+        if (wipe) { lsSet(NOTICE_KEY, "wiped"); await wipeLocal(false); lsSet(NOTICE_KEY, "wiped"); }
+        else { lsSet(NOTICE_KEY, "kept"); if (email && !lsGet(OWNER_KEY)) lsSet(OWNER_KEY, email); }
+        location.reload();
+      } finally { b1.disabled = b2.disabled = false; }
+    }
+    function openSignOut() {
+      const email = lsGet("fiscc_auth_email") || (window.fisccCurrentUser && window.fisccCurrentUser.email) || "";
+      $("signout-title").textContent = email ? "Sign out of " + email + "?" : "Sign out?";
+      const off = navigator.onLine === false;
+      $("signout-warn").classList.toggle("hidden", !off);
+      $("btn-signout-wipe").disabled = off;
+      openSheet("signout-sheet");
+    }
+    window.fiscOpenSignOut = openSignOut;
+
+    function initPrivacy() {
+      saveStorage = (function (orig) { return function () { const r = orig.apply(this, arguments); try { prefsChanged(); } catch (e) {} return r; }; })(saveStorage);
+      prefsSeen = stable(prefsData());
+      gate.evaluate();
+      const on = (id, fn) => { const el = $(id); if (el) el.addEventListener("click", fn); };
+      const needAuth = () => { if (!$("btn-open-auth").onclick) { showToast("Sign-in isn't available right now. Check your connection, or use this device only."); return false; } return true; };
+      on("gate-signin", () => { if (needAuth()) { $("btn-open-auth").click(); $("tab-signin").click(); } });
+      on("gate-signup", () => { if (needAuth()) { $("btn-open-auth").click(); $("tab-signup").click(); } });
+      on("gate-local", () => { lsSet(MODE_KEY, "local"); gate.evaluate(); });
+      on("btn-sign-out", openSignOut);
+      on("close-signout-x", () => closeSheet("signout-sheet"));
+      on("btn-signout-cancel", () => closeSheet("signout-sheet"));
+      on("btn-signout-wipe", () => doSignOut(true));
+      on("btn-signout-keep", () => doSignOut(false));
+    }
 
     let acctEditing = null;
     function renderAcctList() {
@@ -6044,7 +6265,7 @@
       $("btn-acct-remove").onclick = removeAcct;
       $("acct-last4").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4); });
       // about
-      const VER = "4.9.0";
+      const VER = "4.9.1";
       const badge = $("about-new-badge"), seen = () => { try { return localStorage.getItem("fisc_seen_ver"); } catch (e) { return VER; } };
       if (badge && seen() !== VER) badge.classList.add("on");
       $("about-version").textContent = VER;
@@ -6534,6 +6755,8 @@
         if (user && user.email) {
           window.fisccCurrentUser = user;
           localStorage.setItem("fiscc_auth_email", user.email);
+          if (window.fiscOwnerGuard && window.fiscOwnerGuard(user.email)) return;
+          if (window.fiscGate) window.fiscGate.evaluate();
 
           updateSyncStatus("Cloud Synced", navigator.onLine);
           $("btn-open-auth").classList.add("hidden");
@@ -6554,6 +6777,7 @@
           $("account-box").classList.remove("inline-flex");
           $("reconcile-banner").classList.add("hidden");
           if (unsub) { unsub(); unsub = null; }
+          if (window.fiscGate) window.fiscGate.evaluate();
         }
       });
 
@@ -6619,6 +6843,30 @@
         }
       };
 
+      // v4.9.1: budgets, goals, categories, merchant memory, currency and theme (never the app lock)
+      window.cloudSyncPrefs = async (data, updated) => {
+        const u = auth.currentUser;
+        if (!u || !u.uid) return "offline";
+        try {
+          await setDoc(doc(db, "users", u.uid, "settings", "prefs"), { data: JSON.parse(JSON.stringify(data || {})), updated: updated || Date.now() });
+          return "ok";
+        } catch (e) {
+          console.warn("Settings sync failed", e);
+          return e && e.code === "permission-denied" ? "denied" : "error";
+        }
+      };
+      window.cloudPullPrefs = async () => {
+        const u = auth.currentUser;
+        if (!u || !u.uid) return null;
+        try {
+          const d = await getDoc(doc(db, "users", u.uid, "settings", "prefs"));
+          return d.exists() ? d.data() : null;
+        } catch (e) {
+          console.warn("Settings pull failed", e);
+          return e && e.code === "permission-denied" ? "denied" : null;
+        }
+      };
+
       window.cloudSyncDelete = async (id) => {
         const u = auth.currentUser;
         if (!u || !u.uid) return;
@@ -6673,16 +6921,29 @@
         }
       };
 
-      $("btn-sign-out").onclick = async () => {
-        try { await signOut(auth); } catch (e) {}
-        window.fisccCurrentUser = null;
-        localStorage.removeItem("fiscc_auth_email");
-        updateSyncStatus("Local Mode", true);
-        $("btn-open-auth").classList.remove("hidden");
-        $("account-box").classList.add("hidden");
-        $("account-box").classList.remove("inline-flex");
-        $("reconcile-banner").classList.add("hidden");
-        showToast("Signed out to Local Mode");
+      // v4.9.1: the Sign out button now opens a sheet (features.js); these are the account primitives it uses
+      window.__fiscAuth = {
+        signOut: async () => {
+          try { await signOut(auth); } catch (e) {}
+          window.fisccCurrentUser = null;
+          localStorage.removeItem("fiscc_auth_email");
+          if (unsub) { unsub(); unsub = null; }
+        },
+        ensureSynced: async (items) => {
+          const u = auth.currentUser;
+          if (!u || !u.uid) return { ok: false };
+          try {
+            const snap = await getDocs(collection(db, "users", u.uid, "expenses"));
+            const have = new Set();
+            snap.forEach(d => have.add(String(d.id)));
+            const missing = (items || []).filter(i => !have.has(String(i.id)));
+            for (const itm of missing) {
+              const { id, ...data } = itm;
+              await setDoc(doc(db, "users", u.uid, "expenses", String(id)), data, { merge: true });
+            }
+            return { ok: true, pushed: missing.length };
+          } catch (e) { console.warn("ensureSynced failed", e); return { ok: false }; }
+        }
       };
 
     } catch (err) {
