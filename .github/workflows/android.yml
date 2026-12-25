@@ -2,7 +2,7 @@ name: Build Android APK
 
 # Builds an installable Android app (APK) for Fisc.
 # Run it any time: GitHub → Actions → "Build Android APK" → Run workflow. The APK appears at the bottom of the run
-# page under "Artifacts" (fisc-android-apk). It also rebuilds when the Android files here change.
+# page under "Artifacts" (fisc-android-apk), and as a direct download under Releases → "Fisc for Android". It also rebuilds when the Android files here change.
 on:
   workflow_dispatch:
   push:
@@ -10,6 +10,9 @@ on:
     paths:
       - "android-app/**"
       - ".github/workflows/android.yml"
+
+permissions:
+  contents: write
 
 jobs:
   apk:
@@ -65,3 +68,15 @@ jobs:
           path: android-app/fisc-android.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish a download link
+        working-directory: android-app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android-latest --yes --cleanup-tag || true
+          gh release create android-latest fisc-android.apk \
+            --target "${{ github.sha }}" \
+            --title "Fisc for Android (latest build)" \
+            --notes "Download fisc-android.apk below and open it on your Android phone. Build ${{ github.run_number }} from ${{ github.ref_name }}." \
+            --prerelease

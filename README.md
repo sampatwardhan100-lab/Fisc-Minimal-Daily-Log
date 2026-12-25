@@ -67,8 +67,8 @@ The live app and the test version keep separate offline caches, so one never ove
 Fisc also comes as an installable Android app. It is a thin shell around the live web app (`android-app/`, built with Capacitor), so it always runs the latest version and needs no reinstall for updates. Your data is the same account and cloud data as the web app.
 
 **Get the APK**
-1. On GitHub open **Actions → Build Android APK → Run workflow** (about 5 minutes).
-2. Open the finished run and download **fisc-android-apk** at the bottom. Unzip it to get `fisc-android.apk`.
+1. On GitHub open **Actions → Build Android APK → Run workflow** (about 5 minutes). It rebuilds by itself whenever the Android files change.
+2. When it finishes, open **Releases → Fisc for Android (latest build)** (on your phone is easiest) and download `fisc-android.apk`.
 3. Copy it to your phone, open it, and allow "install unknown apps" for the app you opened it from.
 
 **Keeping updates installable (optional, once).** Each build is signed with a fresh temporary key, so installing a new build over an old one fails until you uninstall the old app (your data is in your account). To avoid that, make one key and save it as a secret:
