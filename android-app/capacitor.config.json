@@ -1,0 +1,23 @@
+{
+  "appId": "app.fisc.money",
+  "appName": "Fisc",
+  "webDir": "www",
+  "backgroundColor": "#0e0f10",
+  "server": {
+    "url": "https://sampatwardhan100-lab.github.io/Fisc-Minimal-Daily-Log/",
+    "cleartext": false,
+    "errorPath": "offline.html",
+    "allowNavigation": [
+      "sampatwardhan100-lab.github.io",
+      "*.firebaseapp.com",
+      "*.googleapis.com",
+      "www.gstatic.com",
+      "cdn.tailwindcss.com",
+      "open.er-api.com",
+      "api.frankfurter.dev"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
