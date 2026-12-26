@@ -5,7 +5,7 @@ Say what you spent in plain words ("tea 40, auto 80") or paste a bank or UPI mes
 - **Live app:** https://sampatwardhan100-lab.github.io/Fisc-Minimal-Daily-Log/
 - **Test version:** https://sampatwardhan100-lab.github.io/Fisc-Minimal-Daily-Log/beta/ — new changes land here first. It uses the same sign-in and cloud data as the live app, so test with care.
 
-Current version: **v4.9.1**
+Current version: **v4.9.2**
 
 ## Releasing a change
 
@@ -49,6 +49,7 @@ The live app and the test version keep separate offline caches, so one never ove
 
 ## Version history
 
+- **v4.9.2**: Android app (see below). Exports use the share sheet inside it.
 - **v4.9.1**: privacy. Fisc opens on a sign-in screen when you are signed out; signing out lets you remove your data from the device or keep it; budgets, goals and categories now sync with your account.
 - **v4.9.0**: saved cards sync with your account, the exchange rate of the entry's own day for past foreign payments, card statement day and limit, lent money stays out of spending.
 - **v4.8.0**: real currency conversion, saved cards persist.
@@ -60,3 +61,19 @@ The live app and the test version keep separate offline caches, so one never ove
 - **v4.3**: safe-to-spend, goals, category budgets, recurring bills, weekly review.
 - **v4.0**: Mobile Core redesign.
 - **v3.8**: message decoder.
+
+## Android app
+
+Fisc also comes as an installable Android app. It is a thin shell around the live web app (`android-app/`, built with Capacitor), so it always runs the latest version and needs no reinstall for updates. Your data is the same account and cloud data as the web app.
+
+**Get the APK**
+1. On GitHub open **Actions → Build Android APK → Run workflow** (about 5 minutes). It rebuilds by itself whenever the Android files change.
+2. When it finishes, open **Releases → Fisc for Android (latest build)** (on your phone is easiest) and download `fisc-android.apk`.
+3. Copy it to your phone, open it, and allow "install unknown apps" for the app you opened it from.
+
+**Keeping updates installable (optional, once).** Each build is signed with a fresh temporary key, so installing a new build over an old one fails until you uninstall the old app (your data is in your account). To avoid that, make one key and save it as a secret:
+1. `keytool -genkey -v -keystore debug.keystore -alias androiddebugkey -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"`
+2. `base64 -i debug.keystore | pbcopy` (Mac) and add it under Settings → Secrets and variables → Actions as `ANDROID_DEBUG_KEYSTORE_B64`.
+3. Keep `debug.keystore` somewhere safe. Never commit it.
+
+Notes: the app id is `app.fisc.money` and cannot change once the app is published. This build is for installing on your own devices. Publishing to Google Play needs a release-signed bundle and a developer account, which is a separate step.

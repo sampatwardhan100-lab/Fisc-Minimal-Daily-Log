@@ -1,0 +1,82 @@
+name: Build Android APK
+
+# Builds an installable Android app (APK) for Fisc.
+# Run it any time: GitHub → Actions → "Build Android APK" → Run workflow. The APK appears at the bottom of the run
+# page under "Artifacts" (fisc-android-apk), and as a direct download under Releases → "Fisc for Android". It also rebuilds when the Android files here change.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "android-app/**"
+      - ".github/workflows/android.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: android-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: android-app/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install Capacitor
+        run: npm ci
+
+      - name: Optional stable signing key (keeps updates installing over the old app)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            mkdir -p ~/.android
+            echo "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+            echo "Using the saved signing key."
+          else
+            echo "No saved signing key: this build is signed with a temporary key."
+          fi
+
+      - name: Sync web shell into the Android project
+        run: npx cap sync android
+
+      - name: Build APK
+        working-directory: android-app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon -PfiscVersionCode=${{ github.run_number }} -PfiscVersionName=1.0.${{ github.run_number }}
+
+      - name: Name the APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk fisc-android.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fisc-android-apk
+          path: android-app/fisc-android.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish a download link
+        working-directory: android-app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android-latest --yes --cleanup-tag || true
+          gh release create android-latest fisc-android.apk \
+            --target "${{ github.sha }}" \
+            --title "Fisc for Android (latest build)" \
+            --notes "Download fisc-android.apk below and open it on your Android phone. Build ${{ github.run_number }} from ${{ github.ref_name }}." \
+            --prerelease

@@ -47,7 +47,7 @@
   <!-- Embedded Web App Manifest for Android APK / TWA -->
   <link rel="manifest" href="manifest.json">
 
-  <title>Fisc Money Logs v4.9.1 beta</title>
+  <title>Fisc Money Logs v4.9.2 beta</title>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -1165,7 +1165,7 @@ html.gated, html.gated body { overflow: hidden; }
             </button>
           </div>
 
-          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fisc Money Log v4.9.1 · by Sameer Patwardhan</p>
+          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fisc Money Log v4.9.2 · by Sameer Patwardhan</p>
         </section>
       </main>
     </div>
@@ -1400,9 +1400,14 @@ html.gated, html.gated body { overflow: hidden; }
       </div>
       <div class="about-hero">
         <span class="wordmark center" role="img" aria-label="Fisc"><img class="wm-dark" src="icons/fisc-wordmark-for-dark-bg.png" alt="" height="47"><img class="wm-light" src="icons/fisc-wordmark-for-light-bg.png" alt="" height="47"></span>
-        <p class="text-xs" style="color: var(--ink-muted); text-align:center">Version <b id="about-version">4.9.1</b> · Made by Sameer Patwardhan</p>
+        <p class="text-xs" style="color: var(--ink-muted); text-align:center">Version <b id="about-version">4.9.2</b> · Made by Sameer Patwardhan</p>
         <p style="text-align:center; margin-top:8px">Type what you spent. Fisc sorts it into amount, category, payment method and date.</p>
       </div>
+
+            <h4 class="group-title">What's new in 4.9.2</h4>
+      <ul class="about-list">
+        <li><b>Android app.</b> Fisc now also comes as an installable Android app. Exports (CSV and backup) open the share sheet there so you can save them to Files or Drive.</li>
+      </ul>
 
       <h4 class="group-title">What's new in 4.9.1</h4>
       <ul class="about-list">
@@ -1824,7 +1829,7 @@ html.gated, html.gated body { overflow: hidden; }
             <div class="flex justify-between items-center">
               <span class="font-serif font-semibold text-sm">Fisc Money Logs</span>
               <span class="font-mono text-[10px] px-2.5 py-0.5 rounded-full font-semibold border" style="background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent)">
-                v4.9.1
+                v4.9.2
               </span>
             </div>
             <p style="color: var(--text-muted);">
@@ -4178,6 +4183,18 @@ html.gated, html.gated body { overflow: hidden; }
     }
 
     function downloadBlob(filename, content, type) {
+      // v4.9.2: inside the Android app, hand the file to the system share sheet (save to Files / Drive / send)
+      const cap = window.Capacitor;
+      if (cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform() && typeof cap.registerPlugin === "function") {
+        (async () => {
+          try {
+            const Fs = cap.registerPlugin("Filesystem"), Sh = cap.registerPlugin("Share");
+            const w = await Fs.writeFile({ path: filename, data: String(content), directory: "CACHE", encoding: "utf8" });
+            await Sh.share({ title: filename, files: [w.uri], dialogTitle: "Save or share " + filename });
+          } catch (e) { if (!/cancel/i.test(String((e && e.message) || e))) showToast("Couldn't save the file"); }
+        })();
+        return;
+      }
       const blob = new Blob([content], { type });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -6265,7 +6282,7 @@ html.gated, html.gated body { overflow: hidden; }
       $("btn-acct-remove").onclick = removeAcct;
       $("acct-last4").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4); });
       // about
-      const VER = "4.9.1";
+      const VER = "4.9.2";
       const badge = $("about-new-badge"), seen = () => { try { return localStorage.getItem("fisc_seen_ver"); } catch (e) { return VER; } };
       if (badge && seen() !== VER) badge.classList.add("on");
       $("about-version").textContent = VER;
