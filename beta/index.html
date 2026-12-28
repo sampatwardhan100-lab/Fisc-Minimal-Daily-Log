@@ -47,7 +47,7 @@
   <!-- Embedded Web App Manifest for Android APK / TWA -->
   <link rel="manifest" href="manifest.json">
 
-  <title>Fisc Money Logs v4.10.1 beta</title>
+  <title>Fisc Money Logs v4.10.2 beta</title>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -556,12 +556,12 @@
     .mini-bars { display: flex; align-items: flex-end; gap: 4px; height: 44px; }
     .mini-bars span { flex: 1; min-width: 6px; border-radius: 3px 3px 0 0; background: var(--border-strong); min-height: 3px; transform-origin: bottom; animation: growy 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
     .mini-bars span.today { background: var(--accent-ink); }
-    .donut-wrap { display: flex; align-items: center; gap: var(--s4); }
-    .donut { width: 132px; height: 132px; flex-shrink: 0; }
+    .donut-wrap { display: flex; flex-direction: column; align-items: center; gap: var(--s3); }
+    .donut { width: 176px; height: 176px; flex-shrink: 0; }
     .donut circle { fill: none; stroke-width: 18; }
     .donut .seg { transition: stroke-dasharray 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
-    .donut-legend { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-    .donut-legend button { display: flex; align-items: center; gap: 8px; min-height: 48px; background: transparent; border: 0; color: var(--ink); text-align: left; font-size: 14px; padding: 0 4px; border-radius: var(--r1); }
+    .donut-legend { width: 100%; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; row-gap: 0; }
+    .donut-legend button { display: flex; align-items: center; gap: 6px; min-height: 44px; min-width: 0; background: transparent; border: 0; color: var(--ink); text-align: left; font-size: 13px; padding: 0 4px; border-radius: var(--r1); }
     .donut-legend .dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
     .donut-legend .pct { margin-left: auto; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
     #daily-bars { display: flex; align-items: flex-end; gap: 2px; height: 120px; position: relative; touch-action: pan-y; }
@@ -1183,7 +1183,7 @@ html.gated, html.gated body { overflow: hidden; }
             </button>
           </div>
 
-          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fisc Money Log v4.10.1 · by Sameer Patwardhan</p>
+          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fisc Money Log v4.10.2 · by Sameer Patwardhan</p>
         </section>
       </main>
     </div>
@@ -1512,11 +1512,16 @@ html.gated, html.gated body { overflow: hidden; }
       </div>
       <div class="about-hero">
         <span class="wordmark center" role="img" aria-label="Fisc"><img class="wm-dark" src="icons/fisc-wordmark-for-dark-bg.png" alt="" height="47"><img class="wm-light" src="icons/fisc-wordmark-for-light-bg.png" alt="" height="47"></span>
-        <p class="text-xs" style="color: var(--ink-muted); text-align:center">Version <b id="about-version">4.10.1</b> · Made by Sameer Patwardhan</p>
+        <p class="text-xs" style="color: var(--ink-muted); text-align:center">Version <b id="about-version">4.10.2</b> · Made by Sameer Patwardhan</p>
         <p style="text-align:center; margin-top:8px">Type what you spent. Fisc sorts it into amount, category, payment method and date.</p>
       </div>
 
-      <h4 class="group-title">What's new in 4.10.1</h4>
+      <h4 class="group-title">What's new in 4.10.2</h4>
+      <ul class="about-list">
+        <li><b>Clearer spending chart.</b> Bigger donut with the total inside the ring, a two-column legend, and the grouped slice is now called "Smaller ones" so it is not mistaken for the Other category.</li>
+      </ul>
+
+      <h4 class="group-title">Earlier in 4.10.1</h4>
       <ul class="about-list">
         <li><b>Neater subscriptions and goals.</b> Whole-rupee amounts, due dates that turn amber and red as they near, clearer progress bars, and your top savings goals on Home.</li>
       </ul>
@@ -1953,7 +1958,7 @@ html.gated, html.gated body { overflow: hidden; }
             <div class="flex justify-between items-center">
               <span class="font-serif font-semibold text-sm">Fisc Money Logs</span>
               <span class="font-mono text-[10px] px-2.5 py-0.5 rounded-full font-semibold border" style="background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent)">
-                v4.10.1
+                v4.10.2
               </span>
             </div>
             <p style="color: var(--text-muted);">
@@ -5306,7 +5311,7 @@ html.gated, html.gated body { overflow: hidden; }
       const top = rows.slice(0, 5);
       const rest = rows.slice(5).reduce((a, r) => a + r[1], 0);
       const parts = top.map(([c, v], i) => ({ c, v, color: `var(--c${i + 1})`, filter: true }));
-      if (rest > 0) parts.push({ c: "Other", v: rest, color: "var(--c6)", filter: false });
+      if (rest > 0) parts.push({ c: "Smaller ones", v: rest, color: "var(--c6)", filter: false });
       const R = 48, C = 2 * Math.PI * R;
       let acc = 0;
       const segs = parts.map(p => {
@@ -5318,11 +5323,11 @@ html.gated, html.gated body { overflow: hidden; }
       const legend = parts.map(p => {
         const pct = Math.round((p.v / st.total) * 100);
         const inner = `<span class="dot" style="background:${p.color}"></span><span class="truncate">${p.filter ? getCatIcon(p.c) + " " : ""}${escapeHtml(p.c)}</span><span class="pct">${pct}%</span>`;
-        return p.filter ? `<button type="button" onclick="window.toggleCategoryFilter(${JSON.stringify(p.c).replace(/"/g, "&quot;")})" aria-label="${escapeHtml(p.c)} ${pct} percent, ${escapeHtml(fmt(p.v))}. Show in ledger">${inner}</button>` : `<div class="flex items-center gap-2" style="min-height:48px; padding: 0 4px; font-size:14px">${inner}</div>`;
+        return p.filter ? `<button type="button" onclick="window.toggleCategoryFilter(${JSON.stringify(p.c).replace(/"/g, "&quot;")})" aria-label="${escapeHtml(p.c)} ${pct} percent, ${escapeHtml(fmt(p.v))}. Show in ledger">${inner}</button>` : `<div class="flex items-center gap-2" style="min-height:44px; min-width:0; padding: 0 4px; font-size:14px">${inner}</div>`;
       }).join("");
       box.innerHTML = `<div class="donut-wrap">
         <div style="position:relative"><svg class="donut" viewBox="0 0 132 132" role="img" aria-label="Category split of ${escapeHtml(fmt(st.total))}"><g transform="rotate(-90 66 66)"><circle cx="66" cy="66" r="${R}" style="stroke:var(--border)"/>${segs}</g></svg>
-        <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none"><span class="text-xs" style="color:var(--ink-muted)">Total</span><b class="num" style="font-size:14px">${escapeHtml(fmt(st.total))}</b></div></div>
+        <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none"><span class="text-xs" style="color:var(--ink-muted)">Total</span><b class="num" style="font-size:17px">${escapeHtml(fmt(Math.round(st.total)).replace(/\.00$/, ""))}</b></div></div>
         <div class="donut-legend">${legend}</div></div>`;
       requestAnimationFrame(() => requestAnimationFrame(() => box.querySelectorAll(".seg").forEach(c => { c.setAttribute("stroke-dasharray", c.dataset.dash); })));
     }
@@ -6610,7 +6615,7 @@ html.gated, html.gated body { overflow: hidden; }
       $("btn-acct-remove").onclick = removeAcct;
       $("acct-last4").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4); });
       // about
-      const VER = "4.10.1";
+      const VER = "4.10.2";
       const badge = $("about-new-badge"), seen = () => { try { return localStorage.getItem("fisc_seen_ver"); } catch (e) { return VER; } };
       if (badge && seen() !== VER) badge.classList.add("on");
       $("about-version").textContent = VER;
