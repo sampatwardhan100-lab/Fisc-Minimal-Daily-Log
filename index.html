@@ -47,7 +47,7 @@
   <!-- Embedded Web App Manifest for Android APK / TWA -->
   <link rel="manifest" href="manifest.json">
 
-  <title>Fisc Money Logs v4.11.0</title>
+  <title>Fisc Money Logs v4.11.1</title>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -1213,7 +1213,7 @@ html.gated, html.gated body { overflow: hidden; }
             </button>
           </div>
 
-          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fisc Money Log v4.11.0 · by Sameer Patwardhan</p>
+          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fisc Money Log v4.11.1 · by Sameer Patwardhan</p>
         </section>
       </main>
     </div>
@@ -1542,11 +1542,16 @@ html.gated, html.gated body { overflow: hidden; }
       </div>
       <div class="about-hero">
         <span class="wordmark center" role="img" aria-label="Fisc"><img class="wm-dark" src="icons/fisc-wordmark-for-dark-bg.png" alt="" height="47"><img class="wm-light" src="icons/fisc-wordmark-for-light-bg.png" alt="" height="47"></span>
-        <p class="text-xs" style="color: var(--ink-muted); text-align:center">Version <b id="about-version">4.11.0</b> · Made by Sameer Patwardhan</p>
+        <p class="text-xs" style="color: var(--ink-muted); text-align:center">Version <b id="about-version">4.11.1</b> · Made by Sameer Patwardhan</p>
         <p style="text-align:center; margin-top:8px">Type what you spent. Fisc sorts it into amount, category, payment method and date.</p>
       </div>
 
-      <h4 class="group-title">What's new in 4.11.0</h4>
+      <h4 class="group-title">What's new in 4.11.1</h4>
+      <ul class="about-list">
+        <li><b>Cards and settings sync more reliably.</b> They now also sync when your Firebase rules only cover entries, and refresh every minute while the app is open.</li>
+      </ul>
+
+      <h4 class="group-title">Earlier in 4.11</h4>
       <ul class="about-list">
         <li><b>Playful style.</b> More → Style → Playful. Adds a quick-action row on Home (Add, Paste SMS, Bills, Goals, Cards), round coloured category icons and softer corners. Classic stays the default and you can switch back any time.</li>
       </ul>
@@ -1998,7 +2003,7 @@ html.gated, html.gated body { overflow: hidden; }
             <div class="flex justify-between items-center">
               <span class="font-serif font-semibold text-sm">Fisc Money Logs</span>
               <span class="font-mono text-[10px] px-2.5 py-0.5 rounded-full font-semibold border" style="background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent)">
-                v4.11.0
+                v4.11.1
               </span>
             </div>
             <p style="color: var(--text-muted);">
@@ -6204,6 +6209,8 @@ html.gated, html.gated body { overflow: hidden; }
     }
     window.__fisccAcctPull = () => { acctPull(); if (window.__fiscPrefsPull) window.__fiscPrefsPull(); };
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && window.fisccCurrentUser) window.__fisccAcctPull(); });
+    window.addEventListener("online", () => { if (window.fisccCurrentUser) window.__fisccAcctPull(); });
+    setInterval(() => { if (document.visibilityState === "visible" && window.fisccCurrentUser && navigator.onLine !== false) window.__fisccAcctPull(); }, 60000);
 
     // =========================================================================
     // v4.9.1 privacy: sign-in screen first, sign-out can remove data from this device,
@@ -6716,7 +6723,7 @@ html.gated, html.gated body { overflow: hidden; }
       $("btn-acct-remove").onclick = removeAcct;
       $("acct-last4").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4); });
       // about
-      const VER = "4.11.0";
+      const VER = "4.11.1";
       const badge = $("about-new-badge"), seen = () => { try { return localStorage.getItem("fisc_seen_ver"); } catch (e) { return VER; } };
       if (badge && seen() !== VER) badge.classList.add("on");
       $("about-version").textContent = VER;
@@ -7081,7 +7088,7 @@ html.gated, html.gated body { overflow: hidden; }
           const snap = await getDocs(userRef);
           if (window.__fisccAcctPull) window.__fisccAcctPull();
           const cloudItems = [];
-          snap.forEach(d => cloudItems.push({ id: d.id, ...d.data() }));
+          snap.forEach(d => { if (!String(d.id).startsWith(META_PREFIX)) cloudItems.push({ id: d.id, ...d.data() }); });
 
           const manualPull = !!window.__manualPull; window.__manualPull = false;
           if (cloudItems.length > 0) {
@@ -7178,7 +7185,7 @@ html.gated, html.gated body { overflow: hidden; }
         if (unsub) unsub();
         unsub = onSnapshot(userRef, snap => {
           const cloudItems = [];
-          snap.forEach(d => cloudItems.push({ id: d.id, ...d.data() }));
+          snap.forEach(d => { if (!String(d.id).startsWith(META_PREFIX)) cloudItems.push({ id: d.id, ...d.data() }); });
 
           if (cloudItems.length > 0) {
             // If banner is not currently open, update live
@@ -7270,53 +7277,42 @@ html.gated, html.gated body { overflow: hidden; }
         }
       };
 
-      // v4.9: saved cards, one small document per user
-      window.cloudSyncAccounts = async (list, updated) => {
+
+      // v4.11.1: settings documents. Normally users/{uid}/settings/{name}. If the published rules only
+      // cover users/{uid}/expenses, the same small document is kept there instead (hidden from the entry list).
+      const META_PREFIX = "__fisc_";
+      const metaFallback = name => doc(db, "users", auth.currentUser.uid, "expenses", META_PREFIX + name);
+      async function metaWrite(name, payload) {
         const u = auth.currentUser;
         if (!u || !u.uid) return "offline";
-        try {
-          await setDoc(doc(db, "users", u.uid, "settings", "accounts"), { list: list || [], updated: updated || Date.now() });
-          return "ok";
-        } catch (e) {
-          console.warn("Cards sync failed", e);
-          return e && e.code === "permission-denied" ? "denied" : "error";
+        try { await setDoc(doc(db, "users", u.uid, "settings", name), payload); return "ok"; }
+        catch (e) {
+          if (!(e && e.code === "permission-denied")) { console.warn(name + " sync failed", e); return "error"; }
+          try { await setDoc(metaFallback(name), Object.assign({ date: "1970-01-01", amount: 0, type: "meta", category: "Other", description: "Fisc settings (ignore)" }, payload)); return "ok"; }
+          catch (e2) { console.warn(name + " fallback failed", e2); return e2 && e2.code === "permission-denied" ? "denied" : "error"; }
         }
-      };
-      window.cloudPullAccounts = async () => {
+      }
+      async function metaRead(name) {
         const u = auth.currentUser;
         if (!u || !u.uid) return null;
-        try {
-          const d = await getDoc(doc(db, "users", u.uid, "settings", "accounts"));
-          return d.exists() ? d.data() : null;
-        } catch (e) {
-          console.warn("Cards pull failed", e);
-          return e && e.code === "permission-denied" ? "denied" : null;
-        }
-      };
+        let main = null, denied = false;
+        try { const d = await getDoc(doc(db, "users", u.uid, "settings", name)); if (d.exists()) main = d.data(); }
+        catch (e) { denied = !!(e && e.code === "permission-denied"); if (!denied) console.warn(name + " pull failed", e); }
+        let fb = null;
+        try { const d = await getDoc(metaFallback(name)); if (d.exists()) fb = d.data(); }
+        catch (e) { if (e && e.code === "permission-denied" && denied && !main) return "denied"; }
+        const pick = (main && fb) ? ((fb.updated || 0) > (main.updated || 0) ? fb : main) : (main || fb);
+        if (!pick && denied) return "denied";
+        return pick || null;
+      }
+
+      // v4.9: saved cards, one small document per user
+      window.cloudSyncAccounts = (list, updated) => metaWrite("accounts", { list: list || [], updated: updated || Date.now() });
+      window.cloudPullAccounts = () => metaRead("accounts");
 
       // v4.9.1: budgets, goals, categories, merchant memory, currency and theme (never the app lock)
-      window.cloudSyncPrefs = async (data, updated) => {
-        const u = auth.currentUser;
-        if (!u || !u.uid) return "offline";
-        try {
-          await setDoc(doc(db, "users", u.uid, "settings", "prefs"), { data: JSON.parse(JSON.stringify(data || {})), updated: updated || Date.now() });
-          return "ok";
-        } catch (e) {
-          console.warn("Settings sync failed", e);
-          return e && e.code === "permission-denied" ? "denied" : "error";
-        }
-      };
-      window.cloudPullPrefs = async () => {
-        const u = auth.currentUser;
-        if (!u || !u.uid) return null;
-        try {
-          const d = await getDoc(doc(db, "users", u.uid, "settings", "prefs"));
-          return d.exists() ? d.data() : null;
-        } catch (e) {
-          console.warn("Settings pull failed", e);
-          return e && e.code === "permission-denied" ? "denied" : null;
-        }
-      };
+      window.cloudSyncPrefs = (data, updated) => metaWrite("prefs", { data: JSON.parse(JSON.stringify(data || {})), updated: updated || Date.now() });
+      window.cloudPullPrefs = () => metaRead("prefs");
 
       window.cloudSyncDelete = async (id) => {
         const u = auth.currentUser;

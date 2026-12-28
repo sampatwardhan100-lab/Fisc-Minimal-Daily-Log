@@ -5,7 +5,7 @@ Say what you spent in plain words ("tea 40, auto 80") or paste a bank or UPI mes
 - **Live app:** https://sampatwardhan100-lab.github.io/Fisc-Minimal-Daily-Log/
 - **Test version:** https://sampatwardhan100-lab.github.io/Fisc-Minimal-Daily-Log/beta/ — new changes land here first. It uses the same sign-in and cloud data as the live app, so test with care.
 
-Current version: **v4.11.0**
+Current version: **v4.11.1**
 
 ## Releasing a change
 
@@ -49,6 +49,7 @@ The live app and the test version keep separate offline caches, so one never ove
 
 ## Version history
 
+- **v4.11.1**: cards and settings sync even with entries-only Firestore rules; refresh every minute.
 - **v4.11.0**: optional Playful style (quick-action row on Home, round coloured category icons, softer corners).
 - **v4.10.3**: quality pass from a five-tester review (escaping, small-screen chart, labels and keyboard focus, month-end subscriptions).
 - **v4.10.2**: clearer spending chart on Insights.
