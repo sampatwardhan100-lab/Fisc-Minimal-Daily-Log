@@ -47,7 +47,7 @@
   <!-- Embedded Web App Manifest for Android APK / TWA -->
   <link rel="manifest" href="manifest.json">
 
-  <title>Fisc Money Logs v4.9.2 beta</title>
+  <title>Fisc Money Logs v4.10.0 beta</title>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -1148,6 +1148,16 @@ html.gated, html.gated body { overflow: hidden; }
               <span class="row-main"><span class="row-title">Cards &amp; accounts</span><span class="row-sub" id="accounts-row-sub">Track spending by card, bank or UPI</span></span>
               <svg class="row-chev" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </button>
+            <button id="btn-open-subs" type="button" class="row">
+              <span class="row-ic" aria-hidden="true">🔁</span>
+              <span class="row-main"><span class="row-title">Subscriptions</span><span class="row-sub" id="subs-row-sub">Netflix, rent, EMIs and other repeating bills</span></span>
+              <svg class="row-chev" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
+            <button id="btn-open-goals" type="button" class="row">
+              <span class="row-ic" aria-hidden="true">🎯</span>
+              <span class="row-main"><span class="row-title">Savings goals</span><span class="row-sub" id="goals-row-sub">Save towards a trip, gadget or emergency fund</span></span>
+              <svg class="row-chev" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
             <button id="btn-open-fx" type="button" class="row">
               <span class="row-ic" aria-hidden="true">💱</span>
               <span class="row-main"><span class="row-title">Exchange rates</span><span class="row-sub" id="fx-row-sub">Other currencies convert to ₹ when you add them</span></span>
@@ -1165,7 +1175,7 @@ html.gated, html.gated body { overflow: hidden; }
             </button>
           </div>
 
-          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fisc Money Log v4.9.2 · by Sameer Patwardhan</p>
+          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fisc Money Log v4.10.0 · by Sameer Patwardhan</p>
         </section>
       </main>
     </div>
@@ -1389,6 +1399,100 @@ html.gated, html.gated body { overflow: hidden; }
     </div>
   </div>
 
+
+  <!-- =====================================================================
+       SHEETS: SUBSCRIPTIONS AND SAVINGS GOALS
+       ===================================================================== -->
+  <div id="subs-sheet" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="subs-sheet-title">
+    <div class="modal-box">
+      <div class="sheet-head">
+        <h3 id="subs-sheet-title">Subscriptions</h3>
+        <button id="close-subs-x" type="button" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <p class="field-help" style="margin-top:0">Bills that repeat. They show on Home in the week before they are due, and one tap on Log adds the expense and moves the date forward.</p>
+      <p id="subs-total" class="font-semibold" style="font-size:15px; margin-top:8px"></p>
+      <div id="subs-list" class="rows" style="margin-top:8px"></div>
+      <div id="subs-suggest"></div>
+      <h4 id="sub-form-title" class="group-title">Add a subscription</h4>
+      <form id="sub-form" autocomplete="off" novalidate>
+        <label for="sub-name" class="block font-medium mb-1">Name</label>
+        <input id="sub-name" type="text" maxlength="40" placeholder="Netflix, Rent, Car EMI" class="w-full" enterkeyhint="next">
+        <div class="grid grid-cols-2 gap-2 mt-3">
+          <div>
+            <label for="sub-amount" class="block font-medium mb-1">Amount</label>
+            <input id="sub-amount" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 649" class="w-full num" enterkeyhint="next">
+          </div>
+          <div>
+            <label for="sub-every" class="block font-medium mb-1">Repeats</label>
+            <select id="sub-every" class="w-full"><option value="month">Every month</option><option value="year">Every year</option><option value="week">Every week</option></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 mt-3">
+          <div>
+            <label for="sub-next" class="block font-medium mb-1">Next due</label>
+            <input id="sub-next" type="date" class="w-full">
+          </div>
+          <div>
+            <label for="sub-cat" class="block font-medium mb-1">Category</label>
+            <select id="sub-cat" class="w-full"></select>
+          </div>
+        </div>
+        <p id="sub-error" class="text-xs mt-2 hidden" style="color: var(--danger)" role="alert"></p>
+        <div class="sticky-foot" style="display:flex; gap:8px; flex-wrap:wrap">
+          <button id="btn-sub-remove" type="button" class="btn-ghost hidden" style="min-height:52px; color: var(--danger)">Remove</button>
+          <button id="btn-sub-pause" type="button" class="btn-ghost hidden" style="min-height:52px">Pause</button>
+          <button id="btn-sub-log" type="button" class="btn-ghost hidden" style="min-height:52px">Log now</button>
+          <button id="btn-sub-cancel" type="button" class="btn-ghost hidden" style="min-height:52px">Cancel</button>
+          <button id="btn-sub-save" type="submit" class="btn-primary" style="min-height:52px; flex:1">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="goals-sheet" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="goals-sheet-title">
+    <div class="modal-box">
+      <div class="sheet-head">
+        <h3 id="goals-sheet-title">Savings goals</h3>
+        <button id="close-goals-x" type="button" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <p class="field-help" style="margin-top:0">Set money aside for things you are saving towards. Add to a goal whenever you put money away. This is separate from your spending, so it never changes your totals.</p>
+      <div id="goals-list" class="rows" style="margin-top:12px"></div>
+      <h4 id="goal-form-title" class="group-title">Add a goal</h4>
+      <form id="goal-form" autocomplete="off" novalidate>
+        <label for="goal-name" class="block font-medium mb-1">Name</label>
+        <input id="goal-name" type="text" maxlength="40" placeholder="Goa trip, New laptop, Emergency fund" class="w-full" enterkeyhint="next">
+        <div class="grid grid-cols-2 gap-2 mt-3">
+          <div>
+            <label for="goal-target" class="block font-medium mb-1">Target</label>
+            <input id="goal-target" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 60000" class="w-full num" enterkeyhint="next">
+          </div>
+          <div>
+            <label for="goal-by" class="block font-medium mb-1">By <span style="color: var(--ink-muted); font-weight:400">(optional)</span></label>
+            <input id="goal-by" type="date" class="w-full">
+          </div>
+        </div>
+        <div id="goal-saved-wrap" class="mt-3">
+          <label for="goal-saved" class="block font-medium mb-1">Already saved <span style="color: var(--ink-muted); font-weight:400">(optional)</span></label>
+          <input id="goal-saved" type="number" inputmode="decimal" min="0" step="any" placeholder="0" class="w-full num" enterkeyhint="done">
+        </div>
+        <div id="goal-money" class="hidden mt-3 fiscc-card p-3">
+          <label for="goal-amt" class="block font-medium mb-1">Add or take out money</label>
+          <input id="goal-amt" type="number" inputmode="decimal" min="0" step="any" placeholder="Amount" class="w-full num">
+          <div style="display:flex; gap:8px; margin-top:8px">
+            <button id="btn-goal-add" type="button" class="btn-primary" style="min-height:48px; flex:1">Add</button>
+            <button id="btn-goal-take" type="button" class="btn-ghost" style="min-height:48px; flex:1">Take out</button>
+          </div>
+        </div>
+        <p id="goal-error" class="text-xs mt-2 hidden" style="color: var(--danger)" role="alert"></p>
+        <div class="sticky-foot" style="display:flex; gap:8px">
+          <button id="btn-goal-remove" type="button" class="btn-ghost hidden" style="min-height:52px; color: var(--danger)">Remove</button>
+          <button id="btn-goal-cancel" type="button" class="btn-ghost hidden" style="min-height:52px">Cancel</button>
+          <button id="btn-goal-save" type="submit" class="btn-primary" style="min-height:52px; flex:1">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- =====================================================================
        SHEET: ABOUT, HOW TO USE, WHAT'S NEW
        ===================================================================== -->
@@ -1400,11 +1504,18 @@ html.gated, html.gated body { overflow: hidden; }
       </div>
       <div class="about-hero">
         <span class="wordmark center" role="img" aria-label="Fisc"><img class="wm-dark" src="icons/fisc-wordmark-for-dark-bg.png" alt="" height="47"><img class="wm-light" src="icons/fisc-wordmark-for-light-bg.png" alt="" height="47"></span>
-        <p class="text-xs" style="color: var(--ink-muted); text-align:center">Version <b id="about-version">4.9.2</b> · Made by Sameer Patwardhan</p>
+        <p class="text-xs" style="color: var(--ink-muted); text-align:center">Version <b id="about-version">4.10.0</b> · Made by Sameer Patwardhan</p>
         <p style="text-align:center; margin-top:8px">Type what you spent. Fisc sorts it into amount, category, payment method and date.</p>
       </div>
 
-            <h4 class="group-title">What's new in 4.9.2</h4>
+      <h4 class="group-title">What's new in 4.10</h4>
+      <ul class="about-list">
+        <li><b>Subscriptions.</b> More → Subscriptions. Add Netflix, rent, EMIs or anything that repeats. Fisc shows what is due this week on Home, and Log adds it and moves the date on. Repeating bills Fisc spots in your entries can be added in one tap.</li>
+        <li><b>Savings goals.</b> More → Savings goals. Several goals with a target, an optional date and how much to set aside each month. Add money as you save. It never changes your spending totals.</li>
+        <li>Both sync with your account along with your other settings.</li>
+      </ul>
+
+      <h4 class="group-title">Earlier in 4.9.2</h4>
       <ul class="about-list">
         <li><b>Android app.</b> Fisc now also comes as an installable Android app. Exports (CSV and backup) open the share sheet there so you can save them to Files or Drive.</li>
       </ul>
@@ -1829,7 +1940,7 @@ html.gated, html.gated body { overflow: hidden; }
             <div class="flex justify-between items-center">
               <span class="font-serif font-semibold text-sm">Fisc Money Logs</span>
               <span class="font-mono text-[10px] px-2.5 py-0.5 rounded-full font-semibold border" style="background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent)">
-                v4.9.2
+                v4.10.0
               </span>
             </div>
             <p style="color: var(--text-muted);">
@@ -2507,6 +2618,8 @@ html.gated, html.gated body { overflow: hidden; }
             S.merchantMap = (parsed.merchantMap && typeof parsed.merchantMap === "object") ? parsed.merchantMap : {};
             S.lastBackupTimestamp = parsed.lastBackupTimestamp || 0;
             S.accounts = Array.isArray(parsed.accounts) ? parsed.accounts : [];
+            S.subs = Array.isArray(parsed.subs) ? parsed.subs : [];
+            S.goals = Array.isArray(parsed.goals) ? parsed.goals : [];
             S.settings = Object.assign({ 
               enableIncome: true, 
               showDues: true, 
@@ -5299,6 +5412,7 @@ html.gated, html.gated body { overflow: hidden; }
       run("sts", () => renderSts(st));
       run("catbud", () => renderCatBudgets(st));
       run("recurring", () => renderRecurring());
+      run("plans", () => renderPlans());
       run("week", () => renderWeek());
       run("welcome", () => renderWelcome());
       run("accounts", () => renderAccounts());
@@ -5467,6 +5581,7 @@ html.gated, html.gated body { overflow: hidden; }
       initQuickBar();
       initMonthPicker();
       initAccounts();
+      initPlans();
       initFx();
       initSafety();
       renderFrequent();
@@ -6075,12 +6190,12 @@ html.gated, html.gated body { overflow: hidden; }
     const PREF_LOCK = ["lockPin", "lockPinHash", "lockSalt", "enableLock", "enableBiometric"];
     function prefsData() {
       const st = Object.assign({}, S.settings || {}); PREF_LOCK.forEach(k => delete st[k]);
-      return { cur: S.cur, theme: S.theme, customCategories: S.customCategories || [], merchantMap: S.merchantMap || {}, settings: st };
+      return { cur: S.cur, theme: S.theme, customCategories: S.customCategories || [], merchantMap: S.merchantMap || {}, settings: st, subs: S.subs || [], goals: S.goals || [] };
     }
     const stable = v => JSON.stringify(v, (k, x) => (x && typeof x === "object" && !Array.isArray(x)) ? Object.keys(x).sort().reduce((o, y) => (o[y] = x[y], o), {}) : x);
     function prefsIsDefault() {
       const st = S.settings || {};
-      return !(S.customCategories || []).length && !Object.keys(S.merchantMap || {}).length && !st.catBudgets && !st.savingsGoal && !st.enableSavings && !st.enableCap && (S.cur || "₹") === "₹";
+      return !(S.customCategories || []).length && !Object.keys(S.merchantMap || {}).length && !st.catBudgets && !st.savingsGoal && !st.enableSavings && !st.enableCap && !(S.subs || []).length && !(S.goals || []).length && (S.cur || "₹") === "₹";
     }
     const prefsTs = () => Number(lsGet(PREFS_TS_KEY)) || 0;
     let prefsSeen = "", prefsTimer = 0, prefsWarned = false;
@@ -6104,6 +6219,9 @@ html.gated, html.gated body { overflow: hidden; }
       const cc = Array.isArray(d.customCategories) ? d.customCategories : [], mm = (d.merchantMap && typeof d.merchantMap === "object") ? d.merchantMap : {};
       S.customCategories = merge ? Array.from(new Set([...(S.customCategories || []), ...cc])) : cc;
       S.merchantMap = merge ? Object.assign({}, S.merchantMap, mm) : mm;
+      const un = (a, b) => { const seen = new Set(a.map(x => x.id)); return a.concat(b.filter(x => x && !seen.has(x.id))); };
+      const cs = Array.isArray(d.subs) ? d.subs : [], cg = Array.isArray(d.goals) ? d.goals : [];
+      S.subs = merge ? un(cs, S.subs || []) : cs; S.goals = merge ? un(cg, S.goals || []) : cg;
       const keep = {}; PREF_LOCK.forEach(k => { if (S.settings && k in S.settings) keep[k] = S.settings[k]; });
       S.settings = Object.assign({}, S.settings, d.settings || {}, keep);
       prefsSeen = stable(prefsData()); lsSet(PREFS_TS_KEY, String(ts || Date.now()));
@@ -6252,6 +6370,184 @@ html.gated, html.gated body { overflow: hidden; }
     }
     window.__fillEditAcct = fillEditAcct; window.__applyEditAcct = applyEditAcct; window.__matchAccountSms = matchAccountSms; window.__tagAcct = tagAcct;
 
+
+    // =========================================================================
+    // v4.10: subscriptions you manage, savings goals
+    // =========================================================================
+    const planList = k => Array.isArray(S[k]) ? S[k] : (S[k] = []);
+    const planId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    const SUB_EVERY = { week: "week", month: "month", year: "year" };
+    function subAdvance(dateIso, every) {
+      const d = new Date(dateIso + "T00:00:00"), day = d.getDate();
+      if (every === "week") d.setDate(d.getDate() + 7);
+      else {
+        d.setDate(1);
+        d.setMonth(d.getMonth() + (every === "year" ? 12 : 1));
+        d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
+      }
+      return iso(d);
+    }
+    const subPerMonth = s => (Number(s.amount) || 0) * (s.every === "year" ? 1 / 12 : s.every === "week" ? 52 / 12 : 1);
+    const subDays = s => Math.round((new Date(s.next + "T00:00:00") - new Date(iso(new Date()) + "T00:00:00")) / MS_DAY);
+    function subWhen(s) {
+      const n = subDays(s);
+      return n < 0 ? `${-n} day${n === -1 ? "" : "s"} overdue` : n === 0 ? "Due today" : n === 1 ? "Due tomorrow" : `Due in ${n} days`;
+    }
+    function subLog(id) {
+      const s = planList("subs").find(x => x.id === id); if (!s) return;
+      const today = iso(new Date());
+      const item = { id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 4), amount: Number(s.amount) || 0, currency: S.cur, category: s.cat || "Subscriptions", description: s.name, payment: "UPI", date: today, type: "expense", createdAt: Date.now(), fromSub: s.id };
+      S.items.unshift(item);
+      let n = subAdvance(s.next, s.every), guard = 0;
+      while (n <= today && guard++ < 60) n = subAdvance(n, s.every);   // skip periods already passed
+      s.next = n;
+      saveStorage(); render(); try { renderSubsList(); } catch (e) {}
+      showToast(`Logged ${s.name}. Next on ${new Date(n + "T00:00:00").toLocaleDateString(undefined, { day: "numeric", month: "short" })}.`);
+    }
+    function renderSubsList() {
+      const list = planList("subs").slice().sort((a, b) => (a.paused ? 1 : 0) - (b.paused ? 1 : 0) || a.next.localeCompare(b.next));
+      const act = list.filter(s => !s.paused), mo = act.reduce((a, s) => a + subPerMonth(s), 0);
+      $("subs-total").textContent = act.length ? `${act.length} active · about ${fmt(Math.round(mo))} a month · ${fmt(Math.round(mo * 12))} a year` : "";
+      $("subs-list").innerHTML = list.length ? list.map(s => `<button type="button" class="row${subEditing === s.id ? " editing" : ""}" data-id="${escapeHtml(s.id)}" aria-label="Edit ${escapeHtml(s.name)}">
+        <span class="row-ic" aria-hidden="true">${getCatIcon(s.cat || "Subscriptions")}</span>
+        <span class="row-main"><span class="row-title">${escapeHtml(s.name)}</span><span class="row-sub">${s.paused ? "Paused" : escapeHtml(subWhen(s))} · every ${SUB_EVERY[s.every] || "month"}</span></span>
+        <span class="row-val">${escapeHtml(fmt(s.amount))}</span></button>`).join("")
+        : `<div class="row row-static"><span class="row-ic" aria-hidden="true">🔁</span><span class="row-main"><span class="row-title">No subscriptions yet</span><span class="row-sub">Add Netflix, rent, an EMI or anything that repeats.</span></span></div>`;
+      $("subs-list").querySelectorAll("button[data-id]").forEach(b => b.onclick = () => editSub(b.dataset.id));
+      // suggestions from your own entries
+      const have = new Set(planList("subs").map(s => s.name.trim().toLowerCase()));
+      let sug = []; try { sug = computeRecurring().filter(r => !have.has(String(r.name).trim().toLowerCase())).slice(0, 4); } catch (e) {}
+      $("subs-suggest").innerHTML = sug.length ? `<h4 class="group-title">Found in your entries</h4><div class="rows">${sug.map((r, i) => `<div class="row row-static"><span class="row-ic" aria-hidden="true">${getCatIcon(r.cat)}</span><span class="row-main"><span class="row-title">${escapeHtml(r.name)}</span><span class="row-sub">${escapeHtml(fmt(r.amount))} every month</span></span><button type="button" class="btn-ghost" data-sug="${i}" style="min-height:44px">Track</button></div>`).join("")}</div>` : "";
+      $("subs-suggest").querySelectorAll("button[data-sug]").forEach(b => b.onclick = () => {
+        const r = sug[Number(b.dataset.sug)]; if (!r) return;
+        planList("subs").push({ id: planId("sub"), name: r.name, amount: Math.round(r.amount * 100) / 100, every: "month", next: r.next, cat: r.cat || "Subscriptions" });
+        saveStorage(); renderSubsList(); render();
+      });
+    }
+    let subEditing = null;
+    function subCatOptions() {
+      const cats = Object.keys(BASE_CAT_ICONS).filter(c => c !== "Income").concat((S.customCategories || []).filter(c => !BASE_CAT_ICONS[c]));
+      $("sub-cat").innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+    }
+    function resetSubForm() {
+      subEditing = null; subCatOptions();
+      $("sub-name").value = ""; $("sub-amount").value = ""; $("sub-every").value = "month"; $("sub-next").value = iso(new Date()); $("sub-cat").value = "Subscriptions";
+      $("sub-form-title").textContent = "Add a subscription"; $("btn-sub-save").textContent = "Save";
+      ["btn-sub-remove", "btn-sub-cancel", "btn-sub-pause", "btn-sub-log"].forEach(i => $(i).classList.add("hidden"));
+      $("sub-error").classList.add("hidden"); renderSubsList();
+    }
+    function editSub(id) {
+      const s = planList("subs").find(x => x.id === id); if (!s) return;
+      subEditing = id; subCatOptions();
+      $("sub-name").value = s.name; $("sub-amount").value = s.amount; $("sub-every").value = s.every || "month"; $("sub-next").value = s.next;
+      $("sub-cat").value = s.cat || "Subscriptions";
+      $("sub-form-title").textContent = "Edit subscription"; $("btn-sub-save").textContent = "Save changes";
+      ["btn-sub-remove", "btn-sub-cancel", "btn-sub-pause", "btn-sub-log"].forEach(i => $(i).classList.remove("hidden"));
+      $("btn-sub-pause").textContent = s.paused ? "Resume" : "Pause";
+      $("sub-error").classList.add("hidden"); renderSubsList();
+      $("sub-name").scrollIntoView({ block: "nearest" });
+    }
+    function saveSub() {
+      const name = $("sub-name").value.trim(), amt = Number($("sub-amount").value), next = $("sub-next").value, err = $("sub-error");
+      const bad = m => { err.textContent = m; err.classList.remove("hidden"); };
+      if (!name) return bad("Give it a name.");
+      if (!(amt > 0)) return bad("Enter the amount.");
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(next)) return bad("Pick the next due date.");
+      const rec = { name: name.slice(0, 40), amount: amt, every: $("sub-every").value, next, cat: $("sub-cat").value };
+      if (subEditing) Object.assign(planList("subs").find(x => x.id === subEditing) || {}, rec);
+      else planList("subs").push(Object.assign({ id: planId("sub") }, rec));
+      saveStorage(); showToast(subEditing ? "Saved" : "Subscription added"); resetSubForm(); render();
+    }
+    function renderPlansHome() {
+      const card = $("upcoming-card"); if (!card) return;
+      const due = planList("subs").filter(s => !s.paused && subDays(s) <= 7 && subDays(s) >= -30).sort((a, b) => a.next.localeCompare(b.next));
+      if (!due.length || vm !== iso(new Date()).slice(0, 7)) return;
+      const rows = due.map(s => `<div class="row row-static"><span class="row-ic" aria-hidden="true">${getCatIcon(s.cat || "Subscriptions")}</span><span class="row-main"><span class="row-title">${escapeHtml(s.name)}</span><span class="row-sub">${escapeHtml(subWhen(s))} · ${escapeHtml(fmt(s.amount))}</span></span><button type="button" class="btn-ghost" data-sublog="${escapeHtml(s.id)}" style="min-height:44px">Log</button></div>`).join("");
+      const list = $("upcoming-list");
+      const names = new Set(due.map(s => s.name.trim().toLowerCase()));
+      const rest = Array.from(list.children).filter(el => !names.has(((el.querySelector(".row-title") || {}).textContent || "").trim().toLowerCase()));
+      list.innerHTML = rows + rest.map(el => el.outerHTML).join("");
+      card.style.display = "";
+      list.querySelectorAll("button[data-sublog]").forEach(b => b.onclick = () => subLog(b.dataset.sublog));
+    }
+
+    // ---- savings goals ----
+    let goalEditing = null;
+    const goalPct = g => g.target > 0 ? Math.max(0, Math.min(100, (Number(g.saved) || 0) / g.target * 100)) : 0;
+    function goalNeed(g) {
+      if (!g.by || (Number(g.saved) || 0) >= g.target) return "";
+      const now = new Date(), end = new Date(g.by + "T00:00:00");
+      const months = (end.getFullYear() - now.getFullYear()) * 12 + end.getMonth() - now.getMonth() + (end.getDate() >= now.getDate() ? 0 : -1) + 1;
+      if (end < now) return "Past its date";
+      return `${fmt(Math.ceil((g.target - g.saved) / Math.max(1, months)))} a month`;
+    }
+    function renderGoalsList() {
+      const list = planList("goals");
+      $("goals-list").innerHTML = list.length ? list.map(g => {
+        const done = (Number(g.saved) || 0) >= g.target;
+        return `<button type="button" class="row${goalEditing === g.id ? " editing" : ""}" data-id="${escapeHtml(g.id)}" aria-label="Edit ${escapeHtml(g.name)}" style="flex-wrap:wrap">
+        <span class="row-ic" aria-hidden="true">${done ? "🎉" : "🎯"}</span>
+        <span class="row-main"><span class="row-title">${escapeHtml(g.name)}</span><span class="row-sub">${escapeHtml(fmt(g.saved || 0))} of ${escapeHtml(fmt(g.target))} · ${Math.round(goalPct(g))}%${goalNeed(g) ? " · " + escapeHtml(goalNeed(g)) : ""}</span></span>
+        <span style="flex-basis:100%; height:6px; border-radius:3px; background: var(--border); overflow:hidden; margin-top:8px"><span style="display:block; height:100%; width:${goalPct(g)}%; background: ${done ? "var(--success)" : "var(--accent-ink)"}"></span></span></button>`;
+      }).join("") : `<div class="row row-static"><span class="row-ic" aria-hidden="true">🎯</span><span class="row-main"><span class="row-title">No goals yet</span><span class="row-sub">Save for a trip, a gadget or an emergency fund.</span></span></div>`;
+      $("goals-list").querySelectorAll("button[data-id]").forEach(b => b.onclick = () => editGoal(b.dataset.id));
+    }
+    function resetGoalForm() {
+      goalEditing = null; $("goal-name").value = ""; $("goal-target").value = ""; $("goal-saved").value = ""; $("goal-by").value = ""; $("goal-amt").value = "";
+      $("goal-form-title").textContent = "Add a goal"; $("btn-goal-save").textContent = "Save";
+      ["btn-goal-remove", "btn-goal-cancel", "goal-money"].forEach(i => $(i).classList.add("hidden"));
+      $("goal-saved-wrap").classList.remove("hidden"); $("goal-error").classList.add("hidden"); renderGoalsList();
+    }
+    function editGoal(id) {
+      const g = planList("goals").find(x => x.id === id); if (!g) return;
+      goalEditing = id; $("goal-name").value = g.name; $("goal-target").value = g.target; $("goal-by").value = g.by || ""; $("goal-amt").value = "";
+      $("goal-form-title").textContent = "Edit goal"; $("btn-goal-save").textContent = "Save changes";
+      ["btn-goal-remove", "btn-goal-cancel", "goal-money"].forEach(i => $(i).classList.remove("hidden"));
+      $("goal-saved-wrap").classList.add("hidden"); $("goal-error").classList.add("hidden"); renderGoalsList();
+      $("goal-name").scrollIntoView({ block: "nearest" });
+    }
+    function saveGoal() {
+      const name = $("goal-name").value.trim(), target = Number($("goal-target").value), err = $("goal-error");
+      const bad = m => { err.textContent = m; err.classList.remove("hidden"); };
+      if (!name) return bad("Give the goal a name.");
+      if (!(target > 0)) return bad("Enter the amount you want to reach.");
+      const by = $("goal-by").value || "";
+      if (goalEditing) Object.assign(planList("goals").find(x => x.id === goalEditing) || {}, { name: name.slice(0, 40), target, by });
+      else planList("goals").push({ id: planId("goal"), name: name.slice(0, 40), target, saved: Math.max(0, Number($("goal-saved").value) || 0), by, created: Date.now() });
+      saveStorage(); showToast(goalEditing ? "Saved" : "Goal added"); resetGoalForm();
+    }
+    function goalMoney(sign) {
+      const g = planList("goals").find(x => x.id === goalEditing); const v = Number($("goal-amt").value);
+      if (!g || !(v > 0)) { const e = $("goal-error"); e.textContent = "Enter an amount first."; e.classList.remove("hidden"); return; }
+      const was = Number(g.saved) || 0;
+      g.saved = Math.max(0, Math.round((was + sign * v) * 100) / 100);
+      saveStorage(); $("goal-amt").value = ""; $("goal-error").classList.add("hidden"); renderGoalsList();
+      showToast(sign > 0 && g.saved >= g.target && was < g.target ? `🎉 ${g.name} reached!` : (sign > 0 ? "Added to " : "Taken from ") + g.name);
+    }
+    function initPlans() {
+      const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
+      on("btn-open-subs", () => { resetSubForm(); openSheet("subs-sheet"); });
+      on("close-subs-x", () => closeSheet("subs-sheet"));
+      on("btn-open-goals", () => { resetGoalForm(); openSheet("goals-sheet"); });
+      on("close-goals-x", () => closeSheet("goals-sheet"));
+      $("sub-form").addEventListener("submit", e => { e.preventDefault(); saveSub(); });
+      $("goal-form").addEventListener("submit", e => { e.preventDefault(); saveGoal(); });
+      on("btn-sub-cancel", resetSubForm); on("btn-goal-cancel", resetGoalForm);
+      on("btn-sub-remove", () => { S.subs = planList("subs").filter(x => x.id !== subEditing); saveStorage(); showToast("Removed"); resetSubForm(); render(); });
+      on("btn-sub-pause", () => { const s = planList("subs").find(x => x.id === subEditing); if (s) { s.paused = !s.paused; saveStorage(); resetSubForm(); render(); } });
+      on("btn-sub-log", () => { if (subEditing) { subLog(subEditing); resetSubForm(); } });
+      on("btn-goal-remove", () => { S.goals = planList("goals").filter(x => x.id !== goalEditing); saveStorage(); showToast("Removed"); resetGoalForm(); });
+      on("btn-goal-add", () => goalMoney(1)); on("btn-goal-take", () => goalMoney(-1));
+      renderPlansRows = () => {
+        const act = planList("subs").filter(s => !s.paused);
+        $("subs-row-sub").textContent = act.length ? `${act.length} active · about ${fmt(Math.round(act.reduce((a, s) => a + subPerMonth(s), 0)))} a month` : "Netflix, rent, EMIs and other repeating bills";
+        const gl = planList("goals");
+        $("goals-row-sub").textContent = gl.length ? `${gl.length} goal${gl.length === 1 ? "" : "s"} · ${fmt(gl.reduce((a, g) => a + (Number(g.saved) || 0), 0))} saved` : "Save towards a trip, gadget or emergency fund";
+      };
+    }
+    let renderPlansRows = () => {};
+    function renderPlans() { try { renderPlansHome(); renderPlansRows(); } catch (e) { console.error("[fiscc] plans", e); } }
+
     function initAccounts() {
       // typed lines: attach the account named in the text, and tidy the name out of the description
       const origParse = parseExpenseText;
@@ -6282,7 +6578,7 @@ html.gated, html.gated body { overflow: hidden; }
       $("btn-acct-remove").onclick = removeAcct;
       $("acct-last4").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4); });
       // about
-      const VER = "4.9.2";
+      const VER = "4.10.0";
       const badge = $("about-new-badge"), seen = () => { try { return localStorage.getItem("fisc_seen_ver"); } catch (e) { return VER; } };
       if (badge && seen() !== VER) badge.classList.add("on");
       $("about-version").textContent = VER;
