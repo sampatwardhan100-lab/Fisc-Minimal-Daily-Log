@@ -47,7 +47,7 @@
   <!-- Embedded Web App Manifest for Android APK / TWA -->
   <link rel="manifest" href="manifest.json">
 
-  <title>Fisc Money Logs v4.10.3</title>
+  <title>Fisc Money Logs v4.11.0</title>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -267,6 +267,19 @@
       animation: spin 0.7s linear infinite; margin-left: 8px; display: inline-block;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
+
+
+    /* ---------- v4.11 Playful style (opt-in) ---------- */
+    #quick-actions { display: none; }
+    html[data-style="playful"] { --r2: 18px; --r3: 28px; }
+    html[data-style="playful"] .fiscc-card, html[data-style="playful"] .rows { border-radius: 24px; }
+    html[data-style="playful"] .hero { background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 34%, var(--surface)) 0%, var(--surface) 72%); }
+    html[data-style="playful"] .row-ic { border-radius: 50%; width: 46px; height: 46px; font-size: 22px; background: var(--tint, var(--surface-2)); }
+    html[data-style="playful"] #quick-actions { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 2px 0; }
+    .qa-btn { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 84px; padding: 6px 0 2px; background: transparent; border: 0; color: var(--ink); font-size: 12px; font-weight: 600; }
+    .qa-btn .qa-ic { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; background: var(--tint, var(--accent-soft)); transition: transform .15s; }
+    .qa-btn:active .qa-ic { transform: scale(.92); }
+    @media (prefers-reduced-motion: reduce) { .qa-btn .qa-ic { transition: none; } }
 
     /* ---------- Cards and list rows ---------- */
     .fiscc-card {
@@ -910,6 +923,14 @@ html.gated, html.gated body { overflow: hidden; }
             </div>
           </section>
 
+          <nav id="quick-actions" aria-label="Quick actions">
+            <button type="button" class="qa-btn" data-qa="add"><span class="qa-ic" style="--tint:hsl(168 65% 45% / .28)" aria-hidden="true">➕</span>Add</button>
+            <button type="button" class="qa-btn" data-qa="sms"><span class="qa-ic" style="--tint:hsl(210 75% 55% / .28)" aria-hidden="true">📩</span>Paste SMS</button>
+            <button type="button" class="qa-btn" data-qa="subs"><span class="qa-ic" style="--tint:hsl(32 90% 55% / .28)" aria-hidden="true">🔁</span>Bills</button>
+            <button type="button" class="qa-btn" data-qa="goals"><span class="qa-ic" style="--tint:hsl(330 75% 60% / .26)" aria-hidden="true">🎯</span>Goals</button>
+            <button type="button" class="qa-btn" data-qa="cards"><span class="qa-ic" style="--tint:hsl(265 70% 62% / .26)" aria-hidden="true">💳</span>Cards</button>
+          </nav>
+
           <section id="sts-card" class="fiscc-card p-4" aria-label="Safe to spend today">
             <p class="text-xs uppercase font-semibold" style="color: var(--ink-muted)">Safe to spend today</p>
             <p id="sts-value" class="font-semibold num" style="font-size: 30px; line-height: 1.2">-</p>
@@ -1129,6 +1150,15 @@ html.gated, html.gated body { overflow: hidden; }
             </div>
           </div>
 
+          <h3 class="group-title">Style</h3>
+          <div class="fiscc-card p-3">
+            <div class="pal-grid style-seg" role="group" aria-label="Interface style">
+              <button type="button" data-st="classic" aria-pressed="true"><span>Classic</span><span class="tick" aria-hidden="true">✓</span></button>
+              <button type="button" data-st="playful" aria-pressed="false"><span>Playful</span><span class="tick" aria-hidden="true">✓</span></button>
+            </div>
+            <p class="field-help" style="margin-bottom:0">Playful adds a quick-action row on Home, round coloured category icons and softer corners.</p>
+          </div>
+
           <h3 class="group-title">Tools</h3>
           <div class="rows">
             <button id="btn-more-sms" type="button" class="row">
@@ -1183,7 +1213,7 @@ html.gated, html.gated body { overflow: hidden; }
             </button>
           </div>
 
-          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fisc Money Log v4.10.3 · by Sameer Patwardhan</p>
+          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fisc Money Log v4.11.0 · by Sameer Patwardhan</p>
         </section>
       </main>
     </div>
@@ -1512,11 +1542,16 @@ html.gated, html.gated body { overflow: hidden; }
       </div>
       <div class="about-hero">
         <span class="wordmark center" role="img" aria-label="Fisc"><img class="wm-dark" src="icons/fisc-wordmark-for-dark-bg.png" alt="" height="47"><img class="wm-light" src="icons/fisc-wordmark-for-light-bg.png" alt="" height="47"></span>
-        <p class="text-xs" style="color: var(--ink-muted); text-align:center">Version <b id="about-version">4.10.3</b> · Made by Sameer Patwardhan</p>
+        <p class="text-xs" style="color: var(--ink-muted); text-align:center">Version <b id="about-version">4.11.0</b> · Made by Sameer Patwardhan</p>
         <p style="text-align:center; margin-top:8px">Type what you spent. Fisc sorts it into amount, category, payment method and date.</p>
       </div>
 
-      <h4 class="group-title">What's new in 4.10.3</h4>
+      <h4 class="group-title">What's new in 4.11.0</h4>
+      <ul class="about-list">
+        <li><b>Playful style.</b> More → Style → Playful. Adds a quick-action row on Home (Add, Paste SMS, Bills, Goals, Cards), round coloured category icons and softer corners. Classic stays the default and you can switch back any time.</li>
+      </ul>
+
+      <h4 class="group-title">Earlier in 4.10.3</h4>
       <ul class="about-list">
         <li><b>Quality pass.</b> Category names with quotes or symbols no longer break buttons, the 6-month chart fits small phones, dates in lists are shorter, subscriptions due on the 31st stay on the 31st, quick log no longer ignores a different entry typed right after one, and screen readers and keyboards get labelled controls and properly contained pop-ups.</li>
       </ul>
@@ -1963,7 +1998,7 @@ html.gated, html.gated body { overflow: hidden; }
             <div class="flex justify-between items-center">
               <span class="font-serif font-semibold text-sm">Fisc Money Logs</span>
               <span class="font-mono text-[10px] px-2.5 py-0.5 rounded-full font-semibold border" style="background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent)">
-                v4.10.3
+                v4.11.0
               </span>
             </div>
             <p style="color: var(--text-muted);">
@@ -4918,7 +4953,7 @@ html.gated, html.gated body { overflow: hidden; }
       return `
         <div class="swipe${fresh}" data-id="${sid}"><div class="sw-bg sw-edit" aria-hidden="true">✏️ Edit</div><div class="sw-bg sw-del" aria-hidden="true">Delete 🗑️</div>
         <button type="button" class="row" onclick="openEntrySheet(${jsArg(t.id)})" aria-label="${escapeHtml(label)}">
-          <span class="row-ic" aria-hidden="true">${icon}</span>
+          <span class="row-ic" style="--tint:${catTint(isInc ? "Income" : isLent ? "Lent" : t.category)}" aria-hidden="true">${icon}</span>
           <span class="row-main">
             <span class="row-title">${escapeHtml(t.description)}</span>
             <span class="row-sub">${sub}</span>
@@ -5456,6 +5491,7 @@ html.gated, html.gated body { overflow: hidden; }
       run("catbud", () => renderCatBudgets(st));
       run("recurring", () => renderRecurring());
       run("plans", () => renderPlans());
+      run("style", () => applyUiStyle());
       run("week", () => renderWeek());
       run("welcome", () => renderWelcome());
       run("accounts", () => renderAccounts());
@@ -5625,6 +5661,7 @@ html.gated, html.gated body { overflow: hidden; }
       initMonthPicker();
       initAccounts();
       initPlans();
+      initUiStyle();
       initFx();
       initSafety();
       renderFrequent();
@@ -6238,7 +6275,7 @@ html.gated, html.gated body { overflow: hidden; }
     const stable = v => JSON.stringify(v, (k, x) => (x && typeof x === "object" && !Array.isArray(x)) ? Object.keys(x).sort().reduce((o, y) => (o[y] = x[y], o), {}) : x);
     function prefsIsDefault() {
       const st = S.settings || {};
-      return !(S.customCategories || []).length && !Object.keys(S.merchantMap || {}).length && !st.catBudgets && !st.savingsGoal && !st.enableSavings && !st.enableCap && !(S.subs || []).length && !(S.goals || []).length && (S.cur || "₹") === "₹";
+      return !(S.customCategories || []).length && !Object.keys(S.merchantMap || {}).length && !st.catBudgets && !st.savingsGoal && !st.enableSavings && !st.enableCap && !(S.subs || []).length && !(S.goals || []).length && !st.uiStyle && (S.cur || "₹") === "₹";
     }
     const prefsTs = () => Number(lsGet(PREFS_TS_KEY)) || 0;
     let prefsSeen = "", prefsTimer = 0, prefsWarned = false;
@@ -6621,6 +6658,33 @@ html.gated, html.gated body { overflow: hidden; }
         el.setAttribute("aria-label", t.replace(/\s+/g, " ").slice(0, 60));
       });
     }
+
+    // =========================================================================
+    // v4.11: Playful interface style (opt-in)
+    // =========================================================================
+    function catTint(c) {
+      let h = 0; String(c || "").split("").forEach(ch => { h = (h * 31 + ch.charCodeAt(0)) % 360; });
+      return `hsl(${h} 70% 55% / .24)`;
+    }
+    function applyUiStyle() {
+      const v = S.settings && S.settings.uiStyle === "playful" ? "playful" : "classic";
+      if (document.documentElement.dataset.style !== v) document.documentElement.dataset.style = v;
+      document.querySelectorAll(".style-seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.st === v)));
+    }
+    function initUiStyle() {
+      document.querySelectorAll(".style-seg button").forEach(b => b.addEventListener("click", () => {
+        S.settings.uiStyle = b.dataset.st === "playful" ? "playful" : "";
+        saveStorage(); applyUiStyle(); render();
+        showToast(b.dataset.st === "playful" ? "Playful style on" : "Classic style on");
+      }));
+      const qa = $("quick-actions");
+      if (qa) qa.addEventListener("click", e => {
+        const b = e.target.closest("button[data-qa]"); if (!b) return;
+        const go = { add: () => openAddSheet(), sms: () => $("btn-open-sms").click(), subs: () => $("btn-open-subs").click(), goals: () => $("btn-open-goals").click(), cards: () => $("btn-open-accounts").click() }[b.dataset.qa];
+        if (go) go();
+      });
+      applyUiStyle();
+    }
     function initAccounts() {
       labelOrphans();
       // typed lines: attach the account named in the text, and tidy the name out of the description
@@ -6652,7 +6716,7 @@ html.gated, html.gated body { overflow: hidden; }
       $("btn-acct-remove").onclick = removeAcct;
       $("acct-last4").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4); });
       // about
-      const VER = "4.10.3";
+      const VER = "4.11.0";
       const badge = $("about-new-badge"), seen = () => { try { return localStorage.getItem("fisc_seen_ver"); } catch (e) { return VER; } };
       if (badge && seen() !== VER) badge.classList.add("on");
       $("about-version").textContent = VER;
