@@ -36,7 +36,7 @@ jobs:
           java-version: 21
 
       - name: Install Capacitor
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
       - name: Optional stable signing key (keeps updates installing over the old app)
         env:
