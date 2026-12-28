@@ -47,7 +47,7 @@
   <!-- Embedded Web App Manifest for Android APK / TWA -->
   <link rel="manifest" href="manifest.json">
 
-  <title>Fisc Money Logs v4.10.1 beta</title>
+  <title>Fisc Money Logs v4.11.2 beta</title>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -267,6 +267,19 @@
       animation: spin 0.7s linear infinite; margin-left: 8px; display: inline-block;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
+
+
+    /* ---------- v4.11 Playful style (opt-in) ---------- */
+    #quick-actions { display: none; }
+    html[data-style="playful"] { --r2: 18px; --r3: 28px; }
+    html[data-style="playful"] .fiscc-card, html[data-style="playful"] .rows { border-radius: 24px; }
+    html[data-style="playful"] .hero { background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 34%, var(--surface)) 0%, var(--surface) 72%); }
+    html[data-style="playful"] .row-ic { border-radius: 50%; width: 46px; height: 46px; font-size: 22px; background: var(--tint, var(--surface-2)); }
+    html[data-style="playful"] #quick-actions { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 2px 0; }
+    .qa-btn { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 84px; padding: 6px 0 2px; background: transparent; border: 0; color: var(--ink); font-size: 12px; font-weight: 600; }
+    .qa-btn .qa-ic { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; background: var(--tint, var(--accent-soft)); transition: transform .15s; }
+    .qa-btn:active .qa-ic { transform: scale(.92); }
+    @media (prefers-reduced-motion: reduce) { .qa-btn .qa-ic { transition: none; } }
 
     /* ---------- Cards and list rows ---------- */
     .fiscc-card {
@@ -556,12 +569,12 @@
     .mini-bars { display: flex; align-items: flex-end; gap: 4px; height: 44px; }
     .mini-bars span { flex: 1; min-width: 6px; border-radius: 3px 3px 0 0; background: var(--border-strong); min-height: 3px; transform-origin: bottom; animation: growy 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
     .mini-bars span.today { background: var(--accent-ink); }
-    .donut-wrap { display: flex; align-items: center; gap: var(--s4); }
-    .donut { width: 132px; height: 132px; flex-shrink: 0; }
+    .donut-wrap { display: flex; flex-direction: column; align-items: center; gap: var(--s3); }
+    .donut { width: 176px; height: 176px; flex-shrink: 0; }
     .donut circle { fill: none; stroke-width: 18; }
     .donut .seg { transition: stroke-dasharray 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
-    .donut-legend { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-    .donut-legend button { display: flex; align-items: center; gap: 8px; min-height: 48px; background: transparent; border: 0; color: var(--ink); text-align: left; font-size: 14px; padding: 0 4px; border-radius: var(--r1); }
+    .donut-legend { width: 100%; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; row-gap: 0; }
+    .donut-legend button { display: flex; align-items: center; gap: 6px; min-height: 44px; min-width: 0; background: transparent; border: 0; color: var(--ink); text-align: left; font-size: 13px; padding: 0 4px; border-radius: var(--r1); }
     .donut-legend .dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
     .donut-legend .pct { margin-left: auto; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
     #daily-bars { display: flex; align-items: flex-end; gap: 2px; height: 120px; position: relative; touch-action: pan-y; }
@@ -910,6 +923,14 @@ html.gated, html.gated body { overflow: hidden; }
             </div>
           </section>
 
+          <nav id="quick-actions" aria-label="Quick actions">
+            <button type="button" class="qa-btn" data-qa="add"><span class="qa-ic" style="--tint:hsl(168 65% 45% / .28)" aria-hidden="true">➕</span>Add</button>
+            <button type="button" class="qa-btn" data-qa="sms"><span class="qa-ic" style="--tint:hsl(210 75% 55% / .28)" aria-hidden="true">📩</span>Paste SMS</button>
+            <button type="button" class="qa-btn" data-qa="subs"><span class="qa-ic" style="--tint:hsl(32 90% 55% / .28)" aria-hidden="true">🔁</span>Bills</button>
+            <button type="button" class="qa-btn" data-qa="goals"><span class="qa-ic" style="--tint:hsl(330 75% 60% / .26)" aria-hidden="true">🎯</span>Goals</button>
+            <button type="button" class="qa-btn" data-qa="cards"><span class="qa-ic" style="--tint:hsl(265 70% 62% / .26)" aria-hidden="true">💳</span>Cards</button>
+          </nav>
+
           <section id="sts-card" class="fiscc-card p-4" aria-label="Safe to spend today">
             <p class="text-xs uppercase font-semibold" style="color: var(--ink-muted)">Safe to spend today</p>
             <p id="sts-value" class="font-semibold num" style="font-size: 30px; line-height: 1.2">-</p>
@@ -1129,11 +1150,25 @@ html.gated, html.gated body { overflow: hidden; }
             </div>
           </div>
 
+          <h3 class="group-title">Style</h3>
+          <div class="fiscc-card p-3">
+            <div class="pal-grid style-seg" role="group" aria-label="Interface style">
+              <button type="button" data-st="classic" aria-pressed="true"><span>Classic</span><span class="tick" aria-hidden="true">✓</span></button>
+              <button type="button" data-st="playful" aria-pressed="false"><span>Playful</span><span class="tick" aria-hidden="true">✓</span></button>
+            </div>
+            <p class="field-help" style="margin-bottom:0">Playful adds a quick-action row on Home, round coloured category icons and softer corners.</p>
+          </div>
+
           <h3 class="group-title">Tools</h3>
           <div class="rows">
             <button id="btn-more-sms" type="button" class="row">
               <span class="row-ic" aria-hidden="true">📩</span>
               <span class="row-main"><span class="row-title">Paste a bank message</span><span class="row-sub">Decode SMS / iMessage alerts</span></span>
+              <svg class="row-chev" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
+            <button id="btn-open-shortcut" type="button" class="row">
+              <span class="row-ic" aria-hidden="true">⚡</span>
+              <span class="row-main"><span class="row-title">iPhone auto-log</span><span class="row-sub">Bank SMS to Fisc, via Shortcuts</span></span>
               <svg class="row-chev" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </button>
             <button id="scan-receipt-btn" type="button" class="row">
@@ -1158,22 +1193,22 @@ html.gated, html.gated body { overflow: hidden; }
             </button>
             <button id="btn-open-subs" type="button" class="row">
               <span class="row-ic" aria-hidden="true">🔁</span>
-              <span class="row-main"><span class="row-title">Subscriptions</span><span class="row-sub" id="subs-row-sub">Netflix, rent, EMIs and other repeating bills</span></span>
+              <span class="row-main"><span class="row-title">Subscriptions</span><span class="row-sub" id="subs-row-sub">Netflix, rent, EMIs, repeating bills</span></span>
               <svg class="row-chev" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </button>
             <button id="btn-open-goals" type="button" class="row">
               <span class="row-ic" aria-hidden="true">🎯</span>
-              <span class="row-main"><span class="row-title">Savings goals</span><span class="row-sub" id="goals-row-sub">Save towards a trip, gadget or emergency fund</span></span>
+              <span class="row-main"><span class="row-title">Savings goals</span><span class="row-sub" id="goals-row-sub">Trips, gadgets, emergency fund</span></span>
               <svg class="row-chev" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </button>
             <button id="btn-open-fx" type="button" class="row">
               <span class="row-ic" aria-hidden="true">💱</span>
-              <span class="row-main"><span class="row-title">Exchange rates</span><span class="row-sub" id="fx-row-sub">Other currencies convert to ₹ when you add them</span></span>
+              <span class="row-main"><span class="row-title">Exchange rates</span><span class="row-sub" id="fx-row-sub">Foreign amounts convert to ₹</span></span>
               <span class="row-val" aria-hidden="true">Refresh</span>
             </button>
             <button id="btn-open-about" type="button" class="row">
               <span class="row-ic" aria-hidden="true">ℹ️</span>
-              <span class="row-main"><span class="row-title">About &amp; what's new</span><span class="row-sub">How to use Fisc, and what changed <span id="about-new-badge" class="new-badge">NEW</span></span></span>
+              <span class="row-main"><span class="row-title">About Fisc <span id="about-new-badge" class="new-badge">NEW</span></span><span class="row-sub">How to use it, what's new</span></span>
               <svg class="row-chev" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </button>
             <button id="btn-open-settings" type="button" class="row">
@@ -1183,7 +1218,7 @@ html.gated, html.gated body { overflow: hidden; }
             </button>
           </div>
 
-          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fisc Money Log v4.10.1 · by Sameer Patwardhan</p>
+          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fisc Money Log v4.11.2 · by Sameer Patwardhan</p>
         </section>
       </main>
     </div>
@@ -1457,6 +1492,33 @@ html.gated, html.gated body { overflow: hidden; }
     </div>
   </div>
 
+  <div id="shortcut-sheet" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="shortcut-sheet-title">
+    <div class="modal-box">
+      <div class="sheet-head">
+        <h3 id="shortcut-sheet-title">iPhone auto-log</h3>
+        <button id="close-shortcut-x" type="button" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <p class="field-help" style="margin-top:0">iPhone does not let any app read your messages, but Shortcuts can. A one-time automation hands each bank message to Fisc, which decodes it and asks you to confirm. Takes about 2 minutes.</p>
+      <h4 class="group-title">1. Your Fisc link</h4>
+      <input id="sc-link" type="text" readonly class="w-full" aria-label="Fisc link for Shortcuts">
+      <div class="grid grid-cols-2 gap-2 mt-2">
+        <button id="btn-sc-copy" type="button" class="pill-btn">Copy link</button>
+        <button id="btn-sc-test" type="button" class="pill-btn">Test with a sample</button>
+      </div>
+      <h4 class="group-title">2. Build the automation</h4>
+      <ol style="padding-left:20px;line-height:1.55;font-size:14px;list-style:decimal">
+        <li>Open <b>Shortcuts</b> → <b>Automation</b> tab → <b>+</b> → <b>Message</b>.</li>
+        <li>Under <b>Message Contains</b>, type <b>debited</b> (leave Sender empty, or pick your bank). Choose <b>Run Immediately</b> → Next.</li>
+        <li>Tap <b>Create New Shortcut</b>. Add the action <b>URL Encode</b> (search "encode") and set its input to <b>Shortcut Input</b>.</li>
+        <li>Add a <b>Text</b> action. Paste your link from step 1, then tap after it and insert the <b>URL Encoded Text</b> variable.</li>
+        <li>Add <b>Open URLs</b>, with the Text as its input. Tap <b>Done</b>.</li>
+        <li>Repeat for other words your bank uses, such as <b>spent</b>, <b>credited</b>, <b>UPI</b>.</li>
+      </ol>
+      <p class="field-help">Each time a matching message arrives, Fisc opens in Safari with it decoded. Check it and tap Save. Sign in once in Safari so entries reach your account. They sync to your home-screen app and your other devices.</p>
+      <p class="field-help">Android APK: this needs no shortcut. Notification reading can be added in the app instead.</p>
+    </div>
+  </div>
+
   <div id="goals-sheet" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="goals-sheet-title">
     <div class="modal-box">
       <div class="sheet-head">
@@ -1512,11 +1574,36 @@ html.gated, html.gated body { overflow: hidden; }
       </div>
       <div class="about-hero">
         <span class="wordmark center" role="img" aria-label="Fisc"><img class="wm-dark" src="icons/fisc-wordmark-for-dark-bg.png" alt="" height="47"><img class="wm-light" src="icons/fisc-wordmark-for-light-bg.png" alt="" height="47"></span>
-        <p class="text-xs" style="color: var(--ink-muted); text-align:center">Version <b id="about-version">4.10.1</b> · Made by Sameer Patwardhan</p>
+        <p class="text-xs" style="color: var(--ink-muted); text-align:center">Version <b id="about-version">4.11.2</b> · Made by Sameer Patwardhan</p>
         <p style="text-align:center; margin-top:8px">Type what you spent. Fisc sorts it into amount, category, payment method and date.</p>
       </div>
 
-      <h4 class="group-title">What's new in 4.10.1</h4>
+      <h4 class="group-title">What's new in 4.11.2</h4>
+      <ul class="about-list">
+        <li><b>iPhone auto-log guide.</b> More → iPhone auto-log walks you through a Shortcuts automation that sends bank messages to Fisc.</li>
+      </ul>
+
+      <h4 class="group-title">Also in 4.11.1</h4>
+      <ul class="about-list">
+        <li><b>Cards and settings sync more reliably.</b> They now also sync when your Firebase rules only cover entries, and refresh every minute while the app is open.</li>
+      </ul>
+
+      <h4 class="group-title">Earlier in 4.11</h4>
+      <ul class="about-list">
+        <li><b>Playful style.</b> More → Style → Playful. Adds a quick-action row on Home (Add, Paste SMS, Bills, Goals, Cards), round coloured category icons and softer corners. Classic stays the default and you can switch back any time.</li>
+      </ul>
+
+      <h4 class="group-title">Earlier in 4.10.3</h4>
+      <ul class="about-list">
+        <li><b>Quality pass.</b> Category names with quotes or symbols no longer break buttons, the 6-month chart fits small phones, dates in lists are shorter, subscriptions due on the 31st stay on the 31st, quick log no longer ignores a different entry typed right after one, and screen readers and keyboards get labelled controls and properly contained pop-ups.</li>
+      </ul>
+
+      <h4 class="group-title">Earlier in 4.10.2</h4>
+      <ul class="about-list">
+        <li><b>Clearer spending chart.</b> Bigger donut with the total inside the ring, a two-column legend, and the grouped slice is now called "Smaller ones" so it is not mistaken for the Other category.</li>
+      </ul>
+
+      <h4 class="group-title">Earlier in 4.10.1</h4>
       <ul class="about-list">
         <li><b>Neater subscriptions and goals.</b> Whole-rupee amounts, due dates that turn amber and red as they near, clearer progress bars, and your top savings goals on Home.</li>
       </ul>
@@ -1953,7 +2040,7 @@ html.gated, html.gated body { overflow: hidden; }
             <div class="flex justify-between items-center">
               <span class="font-serif font-semibold text-sm">Fisc Money Logs</span>
               <span class="font-mono text-[10px] px-2.5 py-0.5 rounded-full font-semibold border" style="background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent)">
-                v4.10.1
+                v4.11.2
               </span>
             </div>
             <p style="color: var(--text-muted);">
@@ -2454,6 +2541,7 @@ html.gated, html.gated body { overflow: hidden; }
       return d.toLocaleString(undefined, { month: "long", year: "numeric" });
     }
 
+    const jsArg = v => JSON.stringify(String(v)).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
     function escapeHtml(str) {
       return String(str || "")
         .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -2581,7 +2669,7 @@ html.gated, html.gated body { overflow: hidden; }
             <span style="color: var(--text-faint)"> &bull; ${escapeHtml(s.dateStr)}</span>
             <span class="block text-[10px]" style="color: var(--text-muted)">${s.itemCount} transactions</span>
           </div>
-          <button type="button" onclick="restoreFromSnapshot('${s.id}')" class="px-2.5 py-1 rounded border text-xs font-medium hover:border-teal-400" style="background: var(--bg-subtle); border-color: var(--border-highlight); color: var(--text-main);">
+          <button type="button" onclick="restoreFromSnapshot(${jsArg(s.id)})" class="px-2.5 py-1 rounded border text-xs font-medium hover:border-teal-400" style="background: var(--bg-subtle); border-color: var(--border-highlight); color: var(--text-main);">
             Restore
           </button>
         </div>
@@ -4117,7 +4205,7 @@ html.gated, html.gated body { overflow: hidden; }
             </div>
             <div class="flex items-center gap-2">
               <span class="font-mono font-semibold">${fmt(d.amount, d.currency)}</span>
-              <button onclick="settleDue('${d.id}')" class="px-2 py-0.5 rounded text-[11px] font-medium border" style="background: var(--bg-surface); border-color: var(--border-subtle); color: var(--accent-ink);">
+              <button onclick="settleDue(${jsArg(d.id)})" class="px-2 py-0.5 rounded text-[11px] font-medium border" style="background: var(--bg-surface); border-color: var(--border-subtle); color: var(--accent-ink);">
                 Settle
               </button>
             </div>
@@ -4137,7 +4225,7 @@ html.gated, html.gated body { overflow: hidden; }
         ? catRows.map(([c, v]) => {
           const isFiltered = activeCategoryFilter === c;
           return `
-            <div role="button" tabindex="0" style="min-height:48px; ${isFiltered ? 'border-color: var(--accent);' : ''}" class="flex items-center gap-3 text-xs cursor-pointer p-1 rounded-lg ${isFiltered ? 'border' : ''}" onclick="toggleCategoryFilter('${escapeHtml(c)}')">
+            <div role="button" tabindex="0" style="min-height:48px; ${isFiltered ? 'border-color: var(--accent);' : ''}" class="flex items-center gap-3 text-xs cursor-pointer p-1 rounded-lg ${isFiltered ? 'border' : ''}" onclick="toggleCategoryFilter(${jsArg(c)})">
               <span class="w-24 truncate font-medium flex items-center gap-1.5">
                 <span>${getCatIcon(c)}</span>
                 <span class="truncate ${isFiltered ? 'font-bold' : ''}" style="color: ${isFiltered ? 'var(--accent-ink)' : 'inherit'}">${escapeHtml(c)}</span>
@@ -4193,11 +4281,12 @@ html.gated, html.gated body { overflow: hidden; }
         const isSelected = mKey === vm;
 
         const col = document.createElement("div");
-        col.className = "flex-1 flex flex-col items-center h-full justify-end group cursor-pointer";
+        col.className = "flex-1 flex flex-col items-center h-full justify-end group cursor-pointer min-w-0";
+        col.style.minWidth = "0";
         col.title = `${shortName} ${y}: ${fmt(totals[idx])}`;
         col.innerHTML = `
-          <div class="chart-tip ${isSelected ? 'sel' : ''} transition-opacity mb-1 text-[10px] font-mono font-medium px-2 py-0.5 rounded border pointer-events-none whitespace-nowrap" style="background: var(--bg-surface); border-color: var(--border-highlight);">
-            ${fmt(totals[idx])}
+          <div class="chart-tip ${isSelected ? 'sel' : ''} transition-opacity mb-1 text-[10px] font-mono font-medium px-2 py-0.5 rounded border pointer-events-none whitespace-nowrap" style="background: var(--bg-surface); border-color: var(--border-highlight);${idx === months.length - 1 ? ' align-self:flex-end;' : idx === 0 ? ' align-self:flex-start;' : ''}">
+            ${fmt(Math.round(totals[idx])).replace(/\.00$/, "")}
           </div>
           <div class="w-full max-w-[42px] rounded-t-md transition-all duration-300" style="height: ${heightPct}%; background: ${isSelected ? 'var(--accent)' : 'var(--bg-subtle)'}; border-top: 1px solid var(--border-highlight);"></div>
           <span class="mt-2 text-[11px] font-mono ${isSelected ? 'font-bold' : ''}" style="color: ${isSelected ? 'var(--text-main)' : 'var(--text-faint)'}">
@@ -4276,8 +4365,8 @@ html.gated, html.gated body { overflow: hidden; }
       const allCategories = [...Object.entries(BASE_CAT_ICONS), ...S.customCategories.map(c => [c, "🏷️"])];
 
       container.innerHTML = allCategories.map(([name, icon]) => `
-        <button class="flex-shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs transition" style="background: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-muted);" onclick="appendTag('${name}')">
-          <span>${icon}</span> <span>${name}</span>
+        <button class="flex-shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs transition" style="background: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-muted);" onclick="appendTag(${jsArg(name)})">
+          <span>${icon}</span> <span>${escapeHtml(name)}</span>
         </button>
       `).join("");
 
@@ -4808,10 +4897,14 @@ html.gated, html.gated body { overflow: hidden; }
         if (open && idx < 0) {
           sheetStack.push(el.id);
           el.setAttribute("aria-hidden", "false");
+          el.__opener = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
+          const box = el.querySelector(".modal-box");
+          if (box) { box.setAttribute("tabindex", "-1"); requestAnimationFrame(() => { try { box.focus({ preventScroll: true }); } catch (e) {} }); }
           onStackChange();
         } else if (!open && idx >= 0) {
           sheetStack.splice(idx, 1);
           el.setAttribute("aria-hidden", "true");
+          { const op = el.__opener; el.__opener = null; if (op && document.contains(op) && !sheetStack.length) { try { op.focus({ preventScroll: true }); } catch (e) {} } }
           if (el.id === "add-sheet") {
             const inp = $("expense-omni-input");
             if (inp && inp.value.trim()) showToast("Draft kept. Open Add to continue.");
@@ -4848,6 +4941,15 @@ html.gated, html.gated body { overflow: hidden; }
     });
     document.addEventListener("keydown", e => {
       if (e.key === "Escape" && sheetStack.length) requestClose(sheetStack[sheetStack.length - 1]);
+      if (e.key === "Tab" && sheetStack.length) {
+        const top = $(sheetStack[sheetStack.length - 1]); if (!top) return;
+        const f = Array.from(top.querySelectorAll("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])")).filter(x => !x.disabled && x.offsetParent !== null && x.type !== "hidden");
+        if (!f.length) return;
+        const first = f[0], last = f[f.length - 1], a = document.activeElement;
+        if (!top.contains(a) || a.classList.contains("modal-box")) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+        else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+      }
     });
 
     // Keep sheets above the on-screen keyboard
@@ -4869,12 +4971,17 @@ html.gated, html.gated body { overflow: hidden; }
 
     // ---------- Rows ----------
     const CHEV = '<svg class="row-chev" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>';
+    function shortDate(d) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); if (!m) return d || "";
+      const x = new Date(+m[1], +m[2] - 1, +m[3]), now = new Date();
+      return x.toLocaleDateString(undefined, x.getFullYear() === now.getFullYear() ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" });
+    }
     function rowHtml(t) {
       const isInc = t.type === "income";
       const isLent = t.type === "lent";
       const icon = isInc ? "💰" : (isLent ? "🤝" : getCatIcon(t.category));
       const kind = isInc ? "Income" : (isLent ? `Lent to ${t.borrower || "someone"}` : t.category);
-      const sub = [kind, t.payment, (typeof acctText === "function" ? acctText(t) : ""), (t.fx ? fmtOrig(t.fx.c, t.fx.a) + " @ " + t.fx.r : ""), t.date].filter(Boolean).map(escapeHtml).join(" · ");
+      const sub = [kind, t.payment, (typeof acctText === "function" ? acctText(t) : ""), (t.fx ? fmtOrig(t.fx.c, t.fx.a) + " @ " + t.fx.r : ""), shortDate(t.date)].filter(Boolean).map(escapeHtml).join(" · ");
       const sign = isInc ? "+" : "";
       const amtColor = isInc ? "var(--success)" : (isLent ? "var(--warning)" : "var(--ink)");
       let extra = "";
@@ -4887,8 +4994,8 @@ html.gated, html.gated body { overflow: hidden; }
       const fresh = window.__justAdded && window.__justAdded === String(t.id) ? " just-added" : "";
       return `
         <div class="swipe${fresh}" data-id="${sid}"><div class="sw-bg sw-edit" aria-hidden="true">✏️ Edit</div><div class="sw-bg sw-del" aria-hidden="true">Delete 🗑️</div>
-        <button type="button" class="row" onclick="openEntrySheet('${sid}')" aria-label="${escapeHtml(label)}">
-          <span class="row-ic" aria-hidden="true">${icon}</span>
+        <button type="button" class="row" onclick="openEntrySheet(${jsArg(t.id)})" aria-label="${escapeHtml(label)}">
+          <span class="row-ic" style="--tint:${catTint(isInc ? "Income" : isLent ? "Lent" : t.category)}" aria-hidden="true">${icon}</span>
           <span class="row-main">
             <span class="row-title">${escapeHtml(t.description)}</span>
             <span class="row-sub">${sub}</span>
@@ -5306,7 +5413,7 @@ html.gated, html.gated body { overflow: hidden; }
       const top = rows.slice(0, 5);
       const rest = rows.slice(5).reduce((a, r) => a + r[1], 0);
       const parts = top.map(([c, v], i) => ({ c, v, color: `var(--c${i + 1})`, filter: true }));
-      if (rest > 0) parts.push({ c: "Other", v: rest, color: "var(--c6)", filter: false });
+      if (rest > 0) parts.push({ c: "Smaller ones", v: rest, color: "var(--c6)", filter: false });
       const R = 48, C = 2 * Math.PI * R;
       let acc = 0;
       const segs = parts.map(p => {
@@ -5318,11 +5425,11 @@ html.gated, html.gated body { overflow: hidden; }
       const legend = parts.map(p => {
         const pct = Math.round((p.v / st.total) * 100);
         const inner = `<span class="dot" style="background:${p.color}"></span><span class="truncate">${p.filter ? getCatIcon(p.c) + " " : ""}${escapeHtml(p.c)}</span><span class="pct">${pct}%</span>`;
-        return p.filter ? `<button type="button" onclick="window.toggleCategoryFilter(${JSON.stringify(p.c).replace(/"/g, "&quot;")})" aria-label="${escapeHtml(p.c)} ${pct} percent, ${escapeHtml(fmt(p.v))}. Show in ledger">${inner}</button>` : `<div class="flex items-center gap-2" style="min-height:48px; padding: 0 4px; font-size:14px">${inner}</div>`;
+        return p.filter ? `<button type="button" onclick="window.toggleCategoryFilter(${JSON.stringify(p.c).replace(/"/g, "&quot;")})" aria-label="${escapeHtml(p.c)} ${pct} percent, ${escapeHtml(fmt(p.v))}. Show in ledger">${inner}</button>` : `<div class="flex items-center gap-2" style="min-height:44px; min-width:0; padding: 0 4px; font-size:14px">${inner}</div>`;
       }).join("");
       box.innerHTML = `<div class="donut-wrap">
         <div style="position:relative"><svg class="donut" viewBox="0 0 132 132" role="img" aria-label="Category split of ${escapeHtml(fmt(st.total))}"><g transform="rotate(-90 66 66)"><circle cx="66" cy="66" r="${R}" style="stroke:var(--border)"/>${segs}</g></svg>
-        <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none"><span class="text-xs" style="color:var(--ink-muted)">Total</span><b class="num" style="font-size:14px">${escapeHtml(fmt(st.total))}</b></div></div>
+        <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none"><span class="text-xs" style="color:var(--ink-muted)">Total</span><b class="num" style="font-size:17px">${escapeHtml(fmt(Math.round(st.total)).replace(/\.00$/, ""))}</b></div></div>
         <div class="donut-legend">${legend}</div></div>`;
       requestAnimationFrame(() => requestAnimationFrame(() => box.querySelectorAll(".seg").forEach(c => { c.setAttribute("stroke-dasharray", c.dataset.dash); })));
     }
@@ -5426,6 +5533,7 @@ html.gated, html.gated body { overflow: hidden; }
       run("catbud", () => renderCatBudgets(st));
       run("recurring", () => renderRecurring());
       run("plans", () => renderPlans());
+      run("style", () => applyUiStyle());
       run("week", () => renderWeek());
       run("welcome", () => renderWelcome());
       run("accounts", () => renderAccounts());
@@ -5595,6 +5703,8 @@ html.gated, html.gated body { overflow: hidden; }
       initMonthPicker();
       initAccounts();
       initPlans();
+      initShortcutGuide();
+      initUiStyle();
       initFx();
       initSafety();
       renderFrequent();
@@ -5901,8 +6011,8 @@ html.gated, html.gated body { overflow: hidden; }
         e.preventDefault();
         const v = input.value.trim();
         if (!v) { input.focus(); return; }
-        if (Date.now() - (window.__qbLast || 0) < 500) return;   // ignore a double tap
-        window.__qbLast = Date.now();
+        if (v === window.__qbLastText && Date.now() - (window.__qbLast || 0) < 500) return;   // ignore a double tap of the same text
+        window.__qbLast = Date.now(); window.__qbLastText = v;
         const before = new Set(S.items.map(i => String(i.id)));
         const bank = looksLikeBankMessage(v);
         $("expense-omni-input").value = v;
@@ -6137,6 +6247,8 @@ html.gated, html.gated body { overflow: hidden; }
     }
     window.__fisccAcctPull = () => { acctPull(); if (window.__fiscPrefsPull) window.__fiscPrefsPull(); };
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && window.fisccCurrentUser) window.__fisccAcctPull(); });
+    window.addEventListener("online", () => { if (window.fisccCurrentUser) window.__fisccAcctPull(); });
+    setInterval(() => { if (document.visibilityState === "visible" && window.fisccCurrentUser && navigator.onLine !== false) window.__fisccAcctPull(); }, 60000);
 
     // =========================================================================
     // v4.9.1 privacy: sign-in screen first, sign-out can remove data from this device,
@@ -6208,7 +6320,7 @@ html.gated, html.gated body { overflow: hidden; }
     const stable = v => JSON.stringify(v, (k, x) => (x && typeof x === "object" && !Array.isArray(x)) ? Object.keys(x).sort().reduce((o, y) => (o[y] = x[y], o), {}) : x);
     function prefsIsDefault() {
       const st = S.settings || {};
-      return !(S.customCategories || []).length && !Object.keys(S.merchantMap || {}).length && !st.catBudgets && !st.savingsGoal && !st.enableSavings && !st.enableCap && !(S.subs || []).length && !(S.goals || []).length && (S.cur || "₹") === "₹";
+      return !(S.customCategories || []).length && !Object.keys(S.merchantMap || {}).length && !st.catBudgets && !st.savingsGoal && !st.enableSavings && !st.enableCap && !(S.subs || []).length && !(S.goals || []).length && !st.uiStyle && (S.cur || "₹") === "₹";
     }
     const prefsTs = () => Number(lsGet(PREFS_TS_KEY)) || 0;
     let prefsSeen = "", prefsTimer = 0, prefsWarned = false;
@@ -6392,8 +6504,8 @@ html.gated, html.gated body { overflow: hidden; }
     const SUB_EVERY = { week: "weekly", month: "monthly", year: "yearly" };
     const fmt0 = v => fmt(v).replace(/\.00$/, "");
     const subTone = s => { const n = subDays(s); return n < 0 ? "var(--danger)" : n <= 3 ? "var(--warning)" : ""; };
-    function subAdvance(dateIso, every) {
-      const d = new Date(dateIso + "T00:00:00"), day = d.getDate();
+    function subAdvance(dateIso, every, anchor) {
+      const d = new Date(dateIso + "T00:00:00"), day = Math.max(anchor || 0, d.getDate());
       if (every === "week") d.setDate(d.getDate() + 7);
       else {
         d.setDate(1);
@@ -6413,8 +6525,9 @@ html.gated, html.gated body { overflow: hidden; }
       const today = iso(new Date());
       const item = { id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 4), amount: Number(s.amount) || 0, currency: S.cur, category: s.cat || "Subscriptions", description: s.name, payment: "UPI", date: today, type: "expense", createdAt: Date.now(), fromSub: s.id };
       S.items.unshift(item);
-      let n = subAdvance(s.next, s.every), guard = 0;
-      while (n <= today && guard++ < 60) n = subAdvance(n, s.every);   // skip periods already passed
+      const anc = s.day || Number(String(s.next).slice(8)) || 0;
+      let n = subAdvance(s.next, s.every, anc), guard = 0;
+      while (n <= today && guard++ < 60) n = subAdvance(n, s.every, anc);   // skip periods already passed
       s.next = n;
       saveStorage(); render(); try { renderSubsList(); } catch (e) {}
       showToast(`Logged ${s.name}. Next on ${new Date(n + "T00:00:00").toLocaleDateString(undefined, { day: "numeric", month: "short" })}.`);
@@ -6435,7 +6548,7 @@ html.gated, html.gated body { overflow: hidden; }
       $("subs-suggest").innerHTML = sug.length ? `<h4 class="group-title">Found in your entries</h4><div class="rows">${sug.map((r, i) => `<div class="row row-static"><span class="row-ic" aria-hidden="true">${getCatIcon(r.cat)}</span><span class="row-main"><span class="row-title">${escapeHtml(r.name)}</span><span class="row-sub">${escapeHtml(fmt0(r.amount))} monthly</span></span><button type="button" class="btn-ghost" data-sug="${i}" style="min-height:44px">Track</button></div>`).join("")}</div>` : "";
       $("subs-suggest").querySelectorAll("button[data-sug]").forEach(b => b.onclick = () => {
         const r = sug[Number(b.dataset.sug)]; if (!r) return;
-        planList("subs").push({ id: planId("sub"), name: r.name, amount: Math.round(r.amount * 100) / 100, every: "month", next: r.next, cat: r.cat || "Subscriptions" });
+        planList("subs").push({ id: planId("sub"), name: r.name, amount: Math.round(r.amount * 100) / 100, every: "month", next: r.next, day: Number(String(r.next).slice(8)), cat: r.cat || "Subscriptions" });
         saveStorage(); renderSubsList(); render();
       });
     }
@@ -6468,7 +6581,7 @@ html.gated, html.gated body { overflow: hidden; }
       if (!name) return bad("Give it a name.");
       if (!(amt > 0)) return bad("Enter the amount.");
       if (!/^\d{4}-\d{2}-\d{2}$/.test(next)) return bad("Pick the next due date.");
-      const rec = { name: name.slice(0, 40), amount: amt, every: $("sub-every").value, next, cat: $("sub-cat").value };
+      const rec = { name: name.slice(0, 40), amount: amt, every: $("sub-every").value, next, day: Number(next.slice(8)), cat: $("sub-cat").value };
       if (subEditing) Object.assign(planList("subs").find(x => x.id === subEditing) || {}, rec);
       else planList("subs").push(Object.assign({ id: planId("sub") }, rec));
       saveStorage(); showToast(subEditing ? "Saved" : "Subscription added"); resetSubForm(); render();
@@ -6555,6 +6668,25 @@ html.gated, html.gated body { overflow: hidden; }
       saveStorage(); $("goal-amt").value = ""; $("goal-error").classList.add("hidden"); renderGoalsList();
       showToast(sign > 0 && g.saved >= g.target && was < g.target ? `🎉 ${g.name} reached!` : (sign > 0 ? "Added to " : "Taken from ") + g.name);
     }
+
+    // v4.11.2: iPhone Shortcuts setup guide (opens Fisc with ?sms=<message>, handled by the existing decoder)
+    function initShortcutGuide() {
+      const open = $("btn-open-shortcut"); if (!open) return;
+      const base = () => window.location.origin + window.location.pathname.replace(/index\.html$/, "") + "?sms=";
+      open.onclick = () => { $("sc-link").value = base(); openSheet("shortcut-sheet"); };
+      $("close-shortcut-x").onclick = () => closeSheet("shortcut-sheet");
+      $("sc-link").onfocus = () => { try { $("sc-link").select(); } catch (e) {} };
+      $("btn-sc-copy").onclick = async () => {
+        const v = $("sc-link").value;
+        try { await navigator.clipboard.writeText(v); showToast("Link copied"); }
+        catch (e) { try { $("sc-link").select(); document.execCommand("copy"); showToast("Link copied"); } catch (e2) { showToast("Press and hold the link to copy"); } }
+      };
+      $("btn-sc-test").onclick = () => {
+        const sample = "Rs.349.00 debited from A/c XX1234 on " + iso(new Date()).split("-").reverse().join("-") + " to VPA swiggy@icici (UPI Ref 412345678901). -Sample Bank";
+        window.location.href = base() + encodeURIComponent(sample);
+      };
+    }
+
     function initPlans() {
       const gc = $("plans-goals-card"); if (gc) { gc.onclick = () => { resetGoalForm(); openSheet("goals-sheet"); }; gc.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); gc.onclick(); } }; }
       const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
@@ -6572,15 +6704,53 @@ html.gated, html.gated body { overflow: hidden; }
       on("btn-goal-add", () => goalMoney(1)); on("btn-goal-take", () => goalMoney(-1));
       renderPlansRows = () => {
         const act = planList("subs").filter(s => !s.paused);
-        $("subs-row-sub").textContent = act.length ? `${act.length} active · about ${fmt(Math.round(act.reduce((a, s) => a + subPerMonth(s), 0)))} a month` : "Netflix, rent, EMIs and other repeating bills";
+        $("subs-row-sub").textContent = act.length ? `${act.length} active · ${fmt0(Math.round(act.reduce((a, s) => a + subPerMonth(s), 0)))} a month` : "Netflix, rent, EMIs, repeating bills";
         const gl = planList("goals");
-        $("goals-row-sub").textContent = gl.length ? `${gl.length} goal${gl.length === 1 ? "" : "s"} · ${fmt(gl.reduce((a, g) => a + (Number(g.saved) || 0), 0))} saved` : "Save towards a trip, gadget or emergency fund";
+        $("goals-row-sub").textContent = gl.length ? `${gl.length} goal${gl.length === 1 ? "" : "s"} · ${fmt0(gl.reduce((a, g) => a + (Number(g.saved) || 0), 0))} saved` : "Trips, gadgets, emergency fund";
       };
     }
     let renderPlansRows = () => {};
     function renderPlans() { try { renderPlansHome(); renderPlansRows(); } catch (e) { console.error("[fiscc] plans", e); } }
 
+    function labelOrphans() {
+      document.querySelectorAll("input:not([type=hidden]), select, textarea").forEach(el => {
+        if (el.getAttribute("aria-label") || el.getAttribute("aria-labelledby") || el.title || el.closest("label") || (el.id && document.querySelector('label[for="' + el.id + '"]'))) return;
+        let t = "";
+        const row = el.closest("div");
+        const b = row && row.querySelector("b, h4, .row-title"); if (b && b.textContent.trim()) t = b.textContent.trim();
+        if (!t) t = el.placeholder || el.id.replace(/^(setting|new|btn)-/, "").replace(/[-_]/g, " ");
+        el.setAttribute("aria-label", t.replace(/\s+/g, " ").slice(0, 60));
+      });
+    }
+
+    // =========================================================================
+    // v4.11: Playful interface style (opt-in)
+    // =========================================================================
+    function catTint(c) {
+      let h = 0; String(c || "").split("").forEach(ch => { h = (h * 31 + ch.charCodeAt(0)) % 360; });
+      return `hsl(${h} 70% 55% / .24)`;
+    }
+    function applyUiStyle() {
+      const v = S.settings && S.settings.uiStyle === "playful" ? "playful" : "classic";
+      if (document.documentElement.dataset.style !== v) document.documentElement.dataset.style = v;
+      document.querySelectorAll(".style-seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.st === v)));
+    }
+    function initUiStyle() {
+      document.querySelectorAll(".style-seg button").forEach(b => b.addEventListener("click", () => {
+        S.settings.uiStyle = b.dataset.st === "playful" ? "playful" : "";
+        saveStorage(); applyUiStyle(); render();
+        showToast(b.dataset.st === "playful" ? "Playful style on" : "Classic style on");
+      }));
+      const qa = $("quick-actions");
+      if (qa) qa.addEventListener("click", e => {
+        const b = e.target.closest("button[data-qa]"); if (!b) return;
+        const go = { add: () => openAddSheet(), sms: () => $("btn-open-sms").click(), subs: () => $("btn-open-subs").click(), goals: () => $("btn-open-goals").click(), cards: () => $("btn-open-accounts").click() }[b.dataset.qa];
+        if (go) go();
+      });
+      applyUiStyle();
+    }
     function initAccounts() {
+      labelOrphans();
       // typed lines: attach the account named in the text, and tidy the name out of the description
       const origParse = parseExpenseText;
       parseExpenseText = function (text) {
@@ -6610,7 +6780,7 @@ html.gated, html.gated body { overflow: hidden; }
       $("btn-acct-remove").onclick = removeAcct;
       $("acct-last4").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4); });
       // about
-      const VER = "4.10.1";
+      const VER = "4.11.2";
       const badge = $("about-new-badge"), seen = () => { try { return localStorage.getItem("fisc_seen_ver"); } catch (e) { return VER; } };
       if (badge && seen() !== VER) badge.classList.add("on");
       $("about-version").textContent = VER;
@@ -6975,7 +7145,7 @@ html.gated, html.gated body { overflow: hidden; }
           const snap = await getDocs(userRef);
           if (window.__fisccAcctPull) window.__fisccAcctPull();
           const cloudItems = [];
-          snap.forEach(d => cloudItems.push({ id: d.id, ...d.data() }));
+          snap.forEach(d => { if (!String(d.id).startsWith(META_PREFIX)) cloudItems.push({ id: d.id, ...d.data() }); });
 
           const manualPull = !!window.__manualPull; window.__manualPull = false;
           if (cloudItems.length > 0) {
@@ -7072,7 +7242,7 @@ html.gated, html.gated body { overflow: hidden; }
         if (unsub) unsub();
         unsub = onSnapshot(userRef, snap => {
           const cloudItems = [];
-          snap.forEach(d => cloudItems.push({ id: d.id, ...d.data() }));
+          snap.forEach(d => { if (!String(d.id).startsWith(META_PREFIX)) cloudItems.push({ id: d.id, ...d.data() }); });
 
           if (cloudItems.length > 0) {
             // If banner is not currently open, update live
@@ -7164,53 +7334,42 @@ html.gated, html.gated body { overflow: hidden; }
         }
       };
 
-      // v4.9: saved cards, one small document per user
-      window.cloudSyncAccounts = async (list, updated) => {
+
+      // v4.11.2: settings documents. Normally users/{uid}/settings/{name}. If the published rules only
+      // cover users/{uid}/expenses, the same small document is kept there instead (hidden from the entry list).
+      const META_PREFIX = "__fisc_";
+      const metaFallback = name => doc(db, "users", auth.currentUser.uid, "expenses", META_PREFIX + name);
+      async function metaWrite(name, payload) {
         const u = auth.currentUser;
         if (!u || !u.uid) return "offline";
-        try {
-          await setDoc(doc(db, "users", u.uid, "settings", "accounts"), { list: list || [], updated: updated || Date.now() });
-          return "ok";
-        } catch (e) {
-          console.warn("Cards sync failed", e);
-          return e && e.code === "permission-denied" ? "denied" : "error";
+        try { await setDoc(doc(db, "users", u.uid, "settings", name), payload); return "ok"; }
+        catch (e) {
+          if (!(e && e.code === "permission-denied")) { console.warn(name + " sync failed", e); return "error"; }
+          try { await setDoc(metaFallback(name), Object.assign({ date: "1970-01-01", amount: 0, type: "meta", category: "Other", description: "Fisc settings (ignore)" }, payload)); return "ok"; }
+          catch (e2) { console.warn(name + " fallback failed", e2); return e2 && e2.code === "permission-denied" ? "denied" : "error"; }
         }
-      };
-      window.cloudPullAccounts = async () => {
+      }
+      async function metaRead(name) {
         const u = auth.currentUser;
         if (!u || !u.uid) return null;
-        try {
-          const d = await getDoc(doc(db, "users", u.uid, "settings", "accounts"));
-          return d.exists() ? d.data() : null;
-        } catch (e) {
-          console.warn("Cards pull failed", e);
-          return e && e.code === "permission-denied" ? "denied" : null;
-        }
-      };
+        let main = null, denied = false;
+        try { const d = await getDoc(doc(db, "users", u.uid, "settings", name)); if (d.exists()) main = d.data(); }
+        catch (e) { denied = !!(e && e.code === "permission-denied"); if (!denied) console.warn(name + " pull failed", e); }
+        let fb = null;
+        try { const d = await getDoc(metaFallback(name)); if (d.exists()) fb = d.data(); }
+        catch (e) { if (e && e.code === "permission-denied" && denied && !main) return "denied"; }
+        const pick = (main && fb) ? ((fb.updated || 0) > (main.updated || 0) ? fb : main) : (main || fb);
+        if (!pick && denied) return "denied";
+        return pick || null;
+      }
+
+      // v4.9: saved cards, one small document per user
+      window.cloudSyncAccounts = (list, updated) => metaWrite("accounts", { list: list || [], updated: updated || Date.now() });
+      window.cloudPullAccounts = () => metaRead("accounts");
 
       // v4.9.1: budgets, goals, categories, merchant memory, currency and theme (never the app lock)
-      window.cloudSyncPrefs = async (data, updated) => {
-        const u = auth.currentUser;
-        if (!u || !u.uid) return "offline";
-        try {
-          await setDoc(doc(db, "users", u.uid, "settings", "prefs"), { data: JSON.parse(JSON.stringify(data || {})), updated: updated || Date.now() });
-          return "ok";
-        } catch (e) {
-          console.warn("Settings sync failed", e);
-          return e && e.code === "permission-denied" ? "denied" : "error";
-        }
-      };
-      window.cloudPullPrefs = async () => {
-        const u = auth.currentUser;
-        if (!u || !u.uid) return null;
-        try {
-          const d = await getDoc(doc(db, "users", u.uid, "settings", "prefs"));
-          return d.exists() ? d.data() : null;
-        } catch (e) {
-          console.warn("Settings pull failed", e);
-          return e && e.code === "permission-denied" ? "denied" : null;
-        }
-      };
+      window.cloudSyncPrefs = (data, updated) => metaWrite("prefs", { data: JSON.parse(JSON.stringify(data || {})), updated: updated || Date.now() });
+      window.cloudPullPrefs = () => metaRead("prefs");
 
       window.cloudSyncDelete = async (id) => {
         const u = auth.currentUser;
