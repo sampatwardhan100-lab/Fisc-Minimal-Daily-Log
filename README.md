@@ -5,7 +5,7 @@ Say what you spent in plain words ("tea 40, auto 80") or paste a bank or UPI mes
 - **Live app:** https://sampatwardhan100-lab.github.io/Fisc-Minimal-Daily-Log/
 - **Test version:** https://sampatwardhan100-lab.github.io/Fisc-Minimal-Daily-Log/beta/ — new changes land here first. It uses the same sign-in and cloud data as the live app, so test with care.
 
-Current version: **v4.9.2**
+Current version: **v4.10.0**
 
 ## Releasing a change
 
@@ -49,6 +49,7 @@ The live app and the test version keep separate offline caches, so one never ove
 
 ## Version history
 
+- **v4.10.0**: Subscriptions (due dates, one-tap Log, found from your entries) and multiple savings goals.
 - **v4.9.2**: Android app (see below). Exports use the share sheet inside it.
 - **v4.9.1**: privacy. Fisc opens on a sign-in screen when you are signed out; signing out lets you remove your data from the device or keep it; budgets, goals and categories now sync with your account.
 - **v4.9.0**: saved cards sync with your account, the exchange rate of the entry's own day for past foreign payments, card statement day and limit, lent money stays out of spending.
