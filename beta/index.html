@@ -47,7 +47,7 @@
   <!-- Embedded Web App Manifest for Android APK / TWA -->
   <link rel="manifest" href="manifest.json">
 
-  <title>Fisc Money Logs v4.11.2 beta</title>
+  <title>Fisc Money Logs v4.12.0 beta</title>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -575,6 +575,7 @@
     .donut .seg { transition: stroke-dasharray 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
     .donut-legend { width: 100%; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; row-gap: 0; }
     .donut-legend button { display: flex; align-items: center; gap: 6px; min-height: 44px; min-width: 0; background: transparent; border: 0; color: var(--ink); text-align: left; font-size: 13px; padding: 0 4px; border-radius: var(--r1); }
+    .donut-legend .leg-label { min-width: 0; overflow-wrap: anywhere; line-height: 1.15; }
     .donut-legend .dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
     .donut-legend .pct { margin-left: auto; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
     #daily-bars { display: flex; align-items: flex-end; gap: 2px; height: 120px; position: relative; touch-action: pan-y; }
@@ -1150,6 +1151,22 @@ html.gated, html.gated body { overflow: hidden; }
             </div>
           </div>
 
+          <div id="reminders-group" class="hidden">
+            <h3 class="group-title">Reminders</h3>
+            <div class="rows">
+              <button id="btn-rem-bills" type="button" class="row" aria-pressed="false">
+                <span class="row-ic" aria-hidden="true">🔔</span>
+                <span class="row-main"><span class="row-title">Bill reminders</span><span id="rem-bills-sub" class="row-sub">Off</span></span>
+                <span id="rem-bills-state" class="row-title" style="font-size:13px"></span>
+              </button>
+              <button id="btn-rem-daily" type="button" class="row" aria-pressed="false">
+                <span class="row-ic" aria-hidden="true">🌙</span>
+                <span class="row-main"><span class="row-title">Evening nudge</span><span id="rem-daily-sub" class="row-sub">Off</span></span>
+                <span id="rem-daily-state" class="row-title" style="font-size:13px"></span>
+              </button>
+            </div>
+          </div>
+
           <h3 class="group-title">Style</h3>
           <div class="fiscc-card p-3">
             <div class="pal-grid style-seg" role="group" aria-label="Interface style">
@@ -1218,7 +1235,7 @@ html.gated, html.gated body { overflow: hidden; }
             </button>
           </div>
 
-          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fisc Money Log v4.11.2 · by Sameer Patwardhan</p>
+          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fisc Money Log v4.12.0 · by Sameer Patwardhan</p>
         </section>
       </main>
     </div>
@@ -1574,11 +1591,17 @@ html.gated, html.gated body { overflow: hidden; }
       </div>
       <div class="about-hero">
         <span class="wordmark center" role="img" aria-label="Fisc"><img class="wm-dark" src="icons/fisc-wordmark-for-dark-bg.png" alt="" height="47"><img class="wm-light" src="icons/fisc-wordmark-for-light-bg.png" alt="" height="47"></span>
-        <p class="text-xs" style="color: var(--ink-muted); text-align:center">Version <b id="about-version">4.11.2</b> · Made by Sameer Patwardhan</p>
+        <p class="text-xs" style="color: var(--ink-muted); text-align:center">Version <b id="about-version">4.12.0</b> · Made by Sameer Patwardhan</p>
         <p style="text-align:center; margin-top:8px">Type what you spent. Fisc sorts it into amount, category, payment method and date.</p>
       </div>
 
-      <h4 class="group-title">What's new in 4.11.2</h4>
+      <h4 class="group-title">What's new in 4.12.0</h4>
+      <ul class="about-list">
+        <li><b>Reminders in the Android app.</b> More → Reminders: get a notice when a subscription is due, on card statement days, and an evening nudge to log your day. They work offline.</li>
+        <li><b>Fixes.</b> "5L" now reads as five lakh, and long category names wrap in the Insights legend.</li>
+      </ul>
+
+      <h4 class="group-title">Also in 4.11.2</h4>
       <ul class="about-list">
         <li><b>iPhone auto-log guide.</b> More → iPhone auto-log walks you through a Shortcuts automation that sends bank messages to Fisc.</li>
       </ul>
@@ -2040,7 +2063,7 @@ html.gated, html.gated body { overflow: hidden; }
             <div class="flex justify-between items-center">
               <span class="font-serif font-semibold text-sm">Fisc Money Logs</span>
               <span class="font-mono text-[10px] px-2.5 py-0.5 rounded-full font-semibold border" style="background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent)">
-                v4.11.2
+                v4.12.0
               </span>
             </div>
             <p style="color: var(--text-muted);">
@@ -3017,10 +3040,11 @@ html.gated, html.gated body { overflow: hidden; }
 
     // Bare numbers (no currency). Skips times, ref numbers, quantities ("4 people", "5 kg") and picks the largest.
     function plainAmount(text) {
-      const re = /(\d[\d,]*(?:\.\d+)?)(?:\s*(k|lakhs?|lacs?|crores?|cr)(?![a-z]))?/gi;
+      const re = /(\d[\d,]*(?:\.\d+)?)(?:\s*(k|lakhs?|lacs?|crores?|cr)(?![a-z])|(L)(?![a-z]))?/gi;
       let m, best = null;
       while ((m = re.exec(text))) {
-        const start = m.index, end = start + m[0].length;
+        let end = m.index + m[0].length; const start = m.index, big = m[3] === "L";
+        if (m[3] && !big) end -= 1;   // lower-case "5l" is litres, not lakh
         const prev = start > 0 ? text[start - 1] : "";
         const next = text.slice(end, end + 14);
         if (/[A-Za-z#:\/@.]/.test(prev)) continue;
@@ -3028,7 +3052,7 @@ html.gated, html.gated body { overflow: hidden; }
         if (/^\s*(?:am|pm)\b/i.test(next)) continue;
         if (UNIT_AFTER.test(next)) continue;
         if (m[1].replace(/\D/g, "").length > 9) continue;
-        const val = toNumber(m[1], m[2]);
+        const val = toNumber(m[1], m[2] || (big ? "L" : ""));
         if (!(val > 0)) continue;
         if (!best || val > best.amount) best = { amount: val, currency: S.cur, start, end, marked: false };
       }
@@ -5424,7 +5448,7 @@ html.gated, html.gated body { overflow: hidden; }
       }).join("");
       const legend = parts.map(p => {
         const pct = Math.round((p.v / st.total) * 100);
-        const inner = `<span class="dot" style="background:${p.color}"></span><span class="truncate">${p.filter ? getCatIcon(p.c) + " " : ""}${escapeHtml(p.c)}</span><span class="pct">${pct}%</span>`;
+        const inner = `<span class="dot" style="background:${p.color}"></span><span class="leg-label">${p.filter ? getCatIcon(p.c) + " " : ""}${escapeHtml(p.c)}</span><span class="pct">${pct}%</span>`;
         return p.filter ? `<button type="button" onclick="window.toggleCategoryFilter(${JSON.stringify(p.c).replace(/"/g, "&quot;")})" aria-label="${escapeHtml(p.c)} ${pct} percent, ${escapeHtml(fmt(p.v))}. Show in ledger">${inner}</button>` : `<div class="flex items-center gap-2" style="min-height:44px; min-width:0; padding: 0 4px; font-size:14px">${inner}</div>`;
       }).join("");
       box.innerHTML = `<div class="donut-wrap">
@@ -5704,6 +5728,7 @@ html.gated, html.gated body { overflow: hidden; }
       initAccounts();
       initPlans();
       initShortcutGuide();
+      initReminders();
       initUiStyle();
       initFx();
       initSafety();
@@ -6669,7 +6694,97 @@ html.gated, html.gated body { overflow: hidden; }
       showToast(sign > 0 && g.saved >= g.target && was < g.target ? `🎉 ${g.name} reached!` : (sign > 0 ? "Added to " : "Taken from ") + g.name);
     }
 
-    // v4.11.2: iPhone Shortcuts setup guide (opens Fisc with ?sms=<message>, handled by the existing decoder)
+    // v4.12.0: iPhone Shortcuts setup guide (opens Fisc with ?sms=<message>, handled by the existing decoder)
+
+    // v4.12: Android app reminders (local notifications, no server). Subscriptions due, card statement days, evening nudge.
+    const REM_KEY = "fisc_rem", REM_SIG = "fisc_rem_sig", REM_CH = "fisc-reminders";
+    function remPrefs() { try { return Object.assign({ bills: false, daily: false }, JSON.parse(localStorage.getItem(REM_KEY) || "{}")); } catch (e) { return { bills: false, daily: false }; } }
+    function remPlugin() {
+      const cap = window.Capacitor;
+      try { if (cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform() && typeof cap.registerPlugin === "function") return cap.registerPlugin("LocalNotifications"); } catch (e) {}
+      return null;
+    }
+    function remId(str) { let h = 7; for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0; return 1000 + (Math.abs(h) % 2000000000); }
+    function remAt(isoDate) { const p = String(isoDate).split("-").map(Number); return new Date(p[0], p[1] - 1, p[2], 9, 0, 0); }
+    function buildReminders(now, prefs) {
+      const out = [], horizon = new Date(now.getTime() + 75 * 864e5);
+      const add = (key, title, body, at) => { if (at > now && at < horizon) out.push({ id: remId(key), title, body, schedule: { at, allowWhileIdle: true }, channelId: REM_CH }); };
+      if (prefs.bills) {
+        planList("subs").filter(s => !s.paused && s.next).forEach(s => {
+          let d = s.next;
+          for (let n = 0; n < 4 && d && remAt(d) < horizon; n++) {
+            const dt = remAt(d), eve = new Date(dt.getTime() - 864e5);
+            add("sub:" + s.id + ":" + d + ":d", (s.name || "Subscription") + " is due today", fmt0(Number(s.amount) || 0) + " · tap to open Fisc and log it", dt);
+            add("sub:" + s.id + ":" + d + ":e", (s.name || "Subscription") + " is due tomorrow", fmt0(Number(s.amount) || 0), eve);
+            d = subAdvance(d, s.every, s.day);
+          }
+        });
+        acctList().filter(a => Number(a.cycleDay) >= 1).forEach(a => {
+          for (let k = 0; k < 3; k++) {
+            const base = new Date(now.getFullYear(), now.getMonth() + k, 1);
+            const dim = new Date(base.getFullYear(), base.getMonth() + 1, 0).getDate();
+            const day = Math.min(Number(a.cycleDay), dim);
+            const at = new Date(base.getFullYear(), base.getMonth(), day, 9, 0, 0);
+            add("card:" + a.id + ":" + iso(at), acctLabel(a) + " statement day", "Check what you owe and log any payments", at);
+          }
+        });
+      }
+      out.sort((x, y) => x.schedule.at - y.schedule.at);
+      if (prefs.daily) out.push({ id: 1, title: "Anything to log today?", body: "Add today's spending in a few seconds.", schedule: { on: { hour: 21, minute: 0 }, allowWhileIdle: true }, channelId: REM_CH });
+      return out;
+    }
+    let remTimer = null;
+    function syncReminders(force) {
+      clearTimeout(remTimer);
+      remTimer = setTimeout(async () => {
+        const pl = remPlugin(); if (!pl) return;
+        try {
+          const prefs = remPrefs();
+          const pending = ((await pl.getPending()) || {}).notifications || [];
+          if (!prefs.bills && !prefs.daily) { if (pending.length) await pl.cancel({ notifications: pending.map(n => ({ id: n.id })) }); localStorage.removeItem(REM_SIG); return; }
+          const perm = await pl.checkPermissions();
+          if (!perm || perm.display !== "granted") return;
+          const list = buildReminders(new Date(), prefs);
+          const sig = JSON.stringify(list.map(n => [n.id, n.title, n.body, n.schedule.at ? +n.schedule.at : "d"]));
+          if (!force && sig === localStorage.getItem(REM_SIG) && pending.length === list.length) return;
+          try { await pl.createChannel({ id: REM_CH, name: "Fisc reminders", description: "Bills due and daily nudge", importance: 3 }); } catch (e) {}
+          if (pending.length) await pl.cancel({ notifications: pending.map(n => ({ id: n.id })) });
+          if (list.length) await pl.schedule({ notifications: list });
+          localStorage.setItem(REM_SIG, sig);
+        } catch (e) { console.warn("[fiscc] reminders", e); }
+      }, 1500);
+    }
+    function renderRemRows() {
+      const g = $("reminders-group"); if (!g) return;
+      const pr = remPrefs();
+      [["bills", "Subscriptions due, card statement days", "rem-bills"], ["daily", "A nudge at 9 pm to log your day", "rem-daily"]].forEach(([k, txt, id]) => {
+        $(id + "-sub").textContent = pr[k] ? txt : "Off";
+        $(id + "-state").textContent = pr[k] ? "On" : "Off";
+        $("btn-" + (k === "bills" ? "rem-bills" : "rem-daily")).setAttribute("aria-pressed", pr[k] ? "true" : "false");
+      });
+    }
+    function initReminders() {
+      const pl = remPlugin(); const g = $("reminders-group");
+      if (!pl || !g) return;
+      g.classList.remove("hidden"); renderRemRows();
+      const flip = async k => {
+        const pr = remPrefs(), turningOn = !pr[k];
+        if (turningOn) {
+          try {
+            let perm = await pl.checkPermissions();
+            if (!perm || perm.display !== "granted") perm = await pl.requestPermissions();
+            if (!perm || perm.display !== "granted") { showToast("Allow notifications for Fisc in Android settings"); return; }
+          } catch (e) { showToast("Couldn't turn on reminders"); return; }
+        }
+        pr[k] = turningOn; localStorage.setItem(REM_KEY, JSON.stringify(pr)); renderRemRows(); syncReminders(true);
+        showToast(turningOn ? "Reminder on" : "Reminder off");
+      };
+      $("btn-rem-bills").onclick = () => flip("bills");
+      $("btn-rem-daily").onclick = () => flip("daily");
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") syncReminders(); });
+      syncReminders();
+    }
+
     function initShortcutGuide() {
       const open = $("btn-open-shortcut"); if (!open) return;
       const base = () => window.location.origin + window.location.pathname.replace(/index\.html$/, "") + "?sms=";
@@ -6710,7 +6825,7 @@ html.gated, html.gated body { overflow: hidden; }
       };
     }
     let renderPlansRows = () => {};
-    function renderPlans() { try { renderPlansHome(); renderPlansRows(); } catch (e) { console.error("[fiscc] plans", e); } }
+    function renderPlans() { try { renderPlansHome(); renderPlansRows(); syncReminders(); } catch (e) { console.error("[fiscc] plans", e); } }
 
     function labelOrphans() {
       document.querySelectorAll("input:not([type=hidden]), select, textarea").forEach(el => {
@@ -6780,7 +6895,7 @@ html.gated, html.gated body { overflow: hidden; }
       $("btn-acct-remove").onclick = removeAcct;
       $("acct-last4").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4); });
       // about
-      const VER = "4.11.2";
+      const VER = "4.12.0";
       const badge = $("about-new-badge"), seen = () => { try { return localStorage.getItem("fisc_seen_ver"); } catch (e) { return VER; } };
       if (badge && seen() !== VER) badge.classList.add("on");
       $("about-version").textContent = VER;
@@ -7335,7 +7450,7 @@ html.gated, html.gated body { overflow: hidden; }
       };
 
 
-      // v4.11.2: settings documents. Normally users/{uid}/settings/{name}. If the published rules only
+      // v4.12.0: settings documents. Normally users/{uid}/settings/{name}. If the published rules only
       // cover users/{uid}/expenses, the same small document is kept there instead (hidden from the entry list).
       const META_PREFIX = "__fisc_";
       const metaFallback = name => doc(db, "users", auth.currentUser.uid, "expenses", META_PREFIX + name);

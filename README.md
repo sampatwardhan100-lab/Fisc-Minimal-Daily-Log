@@ -5,7 +5,7 @@ Say what you spent in plain words ("tea 40, auto 80") or paste a bank or UPI mes
 - **Live app:** https://sampatwardhan100-lab.github.io/Fisc-Minimal-Daily-Log/
 - **Test version:** https://sampatwardhan100-lab.github.io/Fisc-Minimal-Daily-Log/beta/ — new changes land here first. It uses the same sign-in and cloud data as the live app, so test with care.
 
-Current version: **v4.11.2**
+Current version: **v4.12.0**
 
 ## Releasing a change
 
@@ -49,6 +49,7 @@ The live app and the test version keep separate offline caches, so one never ove
 
 ## Version history
 
+- **v4.12.0**: Android reminders (bills due, statement days, evening nudge), "5L" lakh fix, legend wrap.
 - **v4.11.2**: iPhone auto-log guide (Shortcuts → ?sms= link) in More.
 - **v4.11.1**: cards and settings sync even with entries-only Firestore rules; refresh every minute.
 - **v4.11.0**: optional Playful style (quick-action row on Home, round coloured category icons, softer corners).
