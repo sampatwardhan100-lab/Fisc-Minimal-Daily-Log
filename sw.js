@@ -1,5 +1,5 @@
 /* Fiscc service worker v4.7.0: caches the app shell so the app opens offline. */
-const VERSION = "fiscc-v4.12.0";
+const VERSION = "fiscc-v4.12.1";
 const SHELL = [
   "./", "index.html", "manifest.json",
   "icons/fisc-icon-light-32.png", "icons/fisc-icon-light-180.png", "icons/fisc-icon-light-192.png",
@@ -27,6 +27,8 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
 
   // Page loads: network first so updates arrive, cache as the offline fallback.
+  // The /download/ page is its own page: never let it become the offline fallback for the app.
+  if (req.mode === "navigate" && url.pathname.indexOf("/download/") !== -1) return;
   if (req.mode === "navigate") {
     e.respondWith(
       fetch(req).then(res => {
