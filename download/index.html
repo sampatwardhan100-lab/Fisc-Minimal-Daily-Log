@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Get Fisc for Android</title>
+<meta name="description" content="Download the Fisc Money Log Android app, or add it to your iPhone home screen.">
+<meta name="theme-color" content="#0f766e">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/fisc-icon-light-32.png">
+<link rel="apple-touch-icon" href="../icons/fisc-icon-light-180.png">
+<style>
+  :root { --bg:#f6f7f6; --card:#fff; --ink:#14201e; --muted:#5b6b68; --line:#dfe5e3; --brand:#0f766e; --brand-ink:#fff; --soft:#e7f3f1; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0e0f10; --card:#171918; --ink:#eef2f1; --muted:#9aa8a5; --line:#2a2f2e; --brand:#2dd4bf; --brand-ink:#04211e; --soft:#12302c; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding:max(20px, env(safe-area-inset-top)) 16px 40px; }
+  main { max-width:520px; margin:0 auto; }
+  .hero { text-align:center; padding:28px 0 20px; }
+  .hero img { width:84px; height:84px; border-radius:20px; box-shadow:0 6px 24px rgba(0,0,0,.18); }
+  h1 { font-size:26px; margin:14px 0 4px; letter-spacing:-.01em; }
+  .tag { color:var(--muted); margin:0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; margin-top:16px; }
+  .dl { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:56px; border-radius:14px; background:var(--brand); color:var(--brand-ink); font-weight:700; font-size:18px; text-decoration:none; }
+  .dl:focus-visible, a:focus-visible, summary:focus-visible { outline:3px solid var(--brand); outline-offset:3px; }
+  .meta { text-align:center; color:var(--muted); font-size:14px; margin:10px 0 0; min-height:21px; }
+  h2 { font-size:17px; margin:0 0 10px; }
+  ol { margin:0; padding-left:22px; } li { margin:7px 0; }
+  .note { background:var(--soft); border-radius:12px; padding:12px 14px; font-size:14px; margin-top:12px; }
+  details { border-top:1px solid var(--line); padding:12px 0 2px; margin-top:12px; } summary { cursor:pointer; font-weight:600; }
+  a { color:var(--brand); } .web { display:block; text-align:center; margin-top:18px; }
+  small { color:var(--muted); display:block; text-align:center; margin-top:22px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <img src="../icons/fisc-icon-light-192.png" alt="Fisc app icon" width="84" height="84">
+    <h1>Fisc for Android</h1>
+    <p class="tag">Your money log. Fast, private, in sync across devices.</p>
+  </div>
+
+  <div class="card">
+    <a id="dl" class="dl" href="https://github.com/sampatwardhan100-lab/Fisc-Minimal-Daily-Log/releases/download/android-latest/fisc-android.apk" download>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>
+      Download the app (APK)
+    </a>
+    <p id="meta" class="meta">Android 6 or newer · about 4 MB</p>
+
+    <h2 style="margin-top:20px">Install in 4 steps</h2>
+    <ol>
+      <li>Tap <b>Download the app</b>. If Chrome warns that this type of file can be harmful, tap <b>Download anyway</b>.</li>
+      <li>Open the downloaded file <b>fisc-android.apk</b>.</li>
+      <li>If Android asks, allow <b>Install unknown apps</b> for your browser or Files app, then go back and tap <b>Install</b>.</li>
+      <li>Open Fisc and sign in with your email. Your entries, cards and settings come back from the cloud.</li>
+    </ol>
+    <div class="note"><b>Updating from an older install?</b> Uninstall the old Fisc first. Every build is signed with a temporary key, so Android won't install over it. Your data is safe in the cloud. The app itself updates automatically when the website changes, so you only reinstall when new phone features are added.</div>
+
+    <details>
+      <summary>What does the Android app add?</summary>
+      <p style="margin:8px 0 0">The same Fisc you use on the web, plus reminders for subscriptions due and card statement days, an evening nudge to log your day, and saving exports to Files or Drive. Turn reminders on in <b>More → Reminders</b>.</p>
+    </details>
+    <details>
+      <summary>Why isn't this on the Play Store?</summary>
+      <p style="margin:8px 0 0">It is a personal build, shared directly. A Play Store release is a separate step.</p>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2>On iPhone or iPad?</h2>
+    <ol>
+      <li>Open <a href="../">the Fisc web app</a> in <b>Safari</b>.</li>
+      <li>Tap <b>Share</b>, then <b>Add to Home Screen</b>.</li>
+      <li>Open it from your home screen and sign in.</li>
+    </ol>
+    <div class="note">To log bank messages automatically, open <b>More → iPhone auto-log</b> in the app for a 2-minute setup.</div>
+  </div>
+
+  <a class="web" href="../">Or just use Fisc in your browser</a>
+  <small>Only download apps from sources you trust. This one comes straight from the project's own GitHub release.</small>
+</main>
+<script>
+  // Show when the current build was published and its size. Falls back silently if GitHub can't be reached.
+  (function () {
+    var m = document.getElementById("meta");
+    try {
+      fetch("https://api.github.com/repos/sampatwardhan100-lab/Fisc-Minimal-Daily-Log/releases/tags/android-latest")
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+        .then(function (j) {
+          var a = (j.assets || [])[0]; if (!a) return;
+          var d = new Date(j.published_at);
+          m.textContent = "Android 6 or newer · " + (a.size / 1048576).toFixed(1) + " MB · built " + d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+          document.getElementById("dl").href = a.browser_download_url;
+        }).catch(function () {});
+    } catch (e) {}
+  })();
+</script>
+</body>
+</html>
