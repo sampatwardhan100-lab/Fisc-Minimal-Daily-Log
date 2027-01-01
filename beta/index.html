@@ -47,7 +47,7 @@
   <!-- Embedded Web App Manifest for Android APK / TWA -->
   <link rel="manifest" href="manifest.json">
 
-  <title>Fisc Money Logs v4.12.0 beta</title>
+  <title>Fisc Money Logs v4.13.0 beta</title>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -1235,7 +1235,7 @@ html.gated, html.gated body { overflow: hidden; }
             </button>
           </div>
 
-          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fisc Money Log v4.12.0 · by Sameer Patwardhan</p>
+          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fisc Money Log v4.13.0 · by Sameer Patwardhan</p>
         </section>
       </main>
     </div>
@@ -1591,11 +1591,16 @@ html.gated, html.gated body { overflow: hidden; }
       </div>
       <div class="about-hero">
         <span class="wordmark center" role="img" aria-label="Fisc"><img class="wm-dark" src="icons/fisc-wordmark-for-dark-bg.png" alt="" height="47"><img class="wm-light" src="icons/fisc-wordmark-for-light-bg.png" alt="" height="47"></span>
-        <p class="text-xs" style="color: var(--ink-muted); text-align:center">Version <b id="about-version">4.12.0</b> · Made by Sameer Patwardhan</p>
+        <p class="text-xs" style="color: var(--ink-muted); text-align:center">Version <b id="about-version">4.13.0</b> · Made by Sameer Patwardhan</p>
         <p style="text-align:center; margin-top:8px">Type what you spent. Fisc sorts it into amount, category, payment method and date.</p>
       </div>
 
-      <h4 class="group-title">What's new in 4.12.0</h4>
+      <h4 class="group-title">What's new in 4.13.0</h4>
+      <ul class="about-list">
+        <li><b>Payment mode and card work together.</b> Pick Credit Card and only your credit cards show; a single match is chosen for you. Pick a card first and the mode fills in.</li>
+      </ul>
+
+      <h4 class="group-title">Also in 4.12.0</h4>
       <ul class="about-list">
         <li><b>Reminders in the Android app.</b> More → Reminders: get a notice when a subscription is due, on card statement days, and an evening nudge to log your day. They work offline.</li>
         <li><b>Fixes.</b> "5L" now reads as five lakh, and long category names wrap in the Insights legend.</li>
@@ -2063,7 +2068,7 @@ html.gated, html.gated body { overflow: hidden; }
             <div class="flex justify-between items-center">
               <span class="font-serif font-semibold text-sm">Fisc Money Logs</span>
               <span class="font-mono text-[10px] px-2.5 py-0.5 rounded-full font-semibold border" style="background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent)">
-                v4.12.0
+                v4.13.0
               </span>
             </div>
             <p style="color: var(--text-muted);">
@@ -4011,6 +4016,7 @@ html.gated, html.gated body { overflow: hidden; }
       $("edit-date").value = itm.date || iso(new Date());
       $("edit-pay").value = itm.payment || "";
       fillEditAcct(itm);
+      if (window.__wireEditPayAcct) window.__wireEditPayAcct();
       fillEditFx(itm);
       $("edit-type").value = itm.type || "expense";
       $("edit-borrower").value = itm.borrower || "";
@@ -6504,20 +6510,49 @@ html.gated, html.gated body { overflow: hidden; }
     }
     function openAccounts() { resetAcctForm(); openSheet("accounts-sheet"); }
 
-    // Account picker inside the edit-entry sheet
-    function fillEditAcct(itm) {
+    // Account picker inside the edit-entry sheet. v4.13: filtered by the chosen payment mode.
+    const MODE_KINDS = { "Credit Card": ["credit"], "Debit Card": ["debit"], "UPI": ["upi"], "Bank Transfer": ["bank"], "NetBanking": ["bank"], "Wallet": ["wallet"], "Cheque": ["bank"] };
+    const KIND_MODE = { credit: "Credit Card", debit: "Debit Card", upi: "UPI", bank: "Bank Transfer", wallet: "Wallet" };
+    const KIND_NOUN = { credit: "credit card", debit: "debit card", upi: "UPI account", bank: "bank account", wallet: "wallet" };
+    // userPick: true when the person just changed the mode (then a single match is chosen for them)
+    function fillEditAcct(itm, userPick) {
       const wrap = $("edit-acct-wrap"), sel = $("edit-acct"); if (!wrap || !sel) return;
-      const list = acctList();
-      wrap.style.display = list.length || itm.acctName ? "" : "none";
-      let h = `<option value="">(None)</option>` + list.map(a => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.name + (a.last4 ? " ••" + a.last4 : ""))}</option>`).join("");
-      if (itm.acctName && !acctOf(itm)) h += `<option value="__keep__">${escapeHtml(itm.acctName)} (not saved here)</option>`;
-      sel.innerHTML = h; sel.value = acctOf(itm) ? itm.acct : (itm.acctName ? "__keep__" : "");
+      const all = acctList(), mode = $("edit-pay") ? $("edit-pay").value : "";
+      const kinds = MODE_KINDS[mode];                       // undefined: every account (no mode / unknown)
+      const noAcctMode = mode === "Cash";
+      const cur = userPick ? sel.value : (acctOf(itm) ? itm.acct : "");
+      const list = kinds ? all.filter(a => kinds.includes(a.kind)) : all;
+      const own = acctOf(itm);
+      wrap.style.display = noAcctMode ? "none" : (all.length || itm.acctName ? "" : "none");
+      let h = `<option value="">(None)</option>` + list.map(a => `<option value="${escapeHtml(a.id)}">${escapeHtml(acctLabel(a))}</option>`).join("");
+      if (!userPick && own && !list.includes(own)) h += `<option value="${escapeHtml(own.id)}">${escapeHtml(acctLabel(own))} (other type)</option>`;
+      if (itm.acctName && !own && !userPick) h += `<option value="__keep__">${escapeHtml(itm.acctName)} (not saved here)</option>`;
+      if (kinds && !list.length && all.length) h += `<option value="" disabled>No ${KIND_NOUN[kinds[0]]} saved yet. Add one in More → Cards & accounts</option>`;
+      sel.innerHTML = h;
+      let pick = "";
+      if (list.some(a => a.id === cur) || (!userPick && own && cur === own.id)) pick = cur;
+      else if (!userPick && itm.acctName && !own) pick = "__keep__";
+      else if (kinds && list.length === 1 && (userPick || !itm.id)) pick = list[0].id;   // one match: pick it
+      sel.value = pick;
     }
     function applyEditAcct(itm) {
+      if ($("edit-pay") && $("edit-pay").value === "Cash") { delete itm.acct; delete itm.acctName; return; }
       const sel = $("edit-acct"); if (!sel || ($("edit-acct-wrap").style.display === "none")) return;
       if (sel.value === "__keep__") return;
       if (!sel.value) { delete itm.acct; delete itm.acctName; } else tagAcct(itm, acctById(sel.value));
     }
+    // Picking an account first sets the payment mode to match (a bank account keeps NetBanking / Cheque if already chosen)
+    function wireEditPayAcct() {
+      const pay = $("edit-pay"), sel = $("edit-acct"); if (!pay || !sel || pay.__wired) return; pay.__wired = true;
+      pay.addEventListener("change", () => fillEditAcct(S.items.find(x => String(x.id) === String($("edit-id").value)) || {}, true));
+      sel.addEventListener("change", () => {
+        const a = acctById(sel.value); if (!a) return;
+        const want = KIND_MODE[a.kind]; if (!want) return;
+        const k = MODE_KINDS[pay.value];
+        if (!k || !k.includes(a.kind)) { pay.value = want; fillEditAcct(S.items.find(x => String(x.id) === String($("edit-id").value)) || {}, true); sel.value = a.id; }
+      });
+    }
+    window.__wireEditPayAcct = wireEditPayAcct;
     window.__fillEditAcct = fillEditAcct; window.__applyEditAcct = applyEditAcct; window.__matchAccountSms = matchAccountSms; window.__tagAcct = tagAcct;
 
 
@@ -6694,7 +6729,7 @@ html.gated, html.gated body { overflow: hidden; }
       showToast(sign > 0 && g.saved >= g.target && was < g.target ? `🎉 ${g.name} reached!` : (sign > 0 ? "Added to " : "Taken from ") + g.name);
     }
 
-    // v4.12.0: iPhone Shortcuts setup guide (opens Fisc with ?sms=<message>, handled by the existing decoder)
+    // v4.13.0: iPhone Shortcuts setup guide (opens Fisc with ?sms=<message>, handled by the existing decoder)
 
     // v4.12: Android app reminders (local notifications, no server). Subscriptions due, card statement days, evening nudge.
     const REM_KEY = "fisc_rem", REM_SIG = "fisc_rem_sig", REM_CH = "fisc-reminders";
@@ -6895,7 +6930,7 @@ html.gated, html.gated body { overflow: hidden; }
       $("btn-acct-remove").onclick = removeAcct;
       $("acct-last4").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4); });
       // about
-      const VER = "4.12.0";
+      const VER = "4.13.0";
       const badge = $("about-new-badge"), seen = () => { try { return localStorage.getItem("fisc_seen_ver"); } catch (e) { return VER; } };
       if (badge && seen() !== VER) badge.classList.add("on");
       $("about-version").textContent = VER;
@@ -7450,7 +7485,7 @@ html.gated, html.gated body { overflow: hidden; }
       };
 
 
-      // v4.12.0: settings documents. Normally users/{uid}/settings/{name}. If the published rules only
+      // v4.13.0: settings documents. Normally users/{uid}/settings/{name}. If the published rules only
       // cover users/{uid}/expenses, the same small document is kept there instead (hidden from the entry list).
       const META_PREFIX = "__fisc_";
       const metaFallback = name => doc(db, "users", auth.currentUser.uid, "expenses", META_PREFIX + name);
