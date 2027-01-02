@@ -47,7 +47,7 @@
   <!-- Embedded Web App Manifest for Android APK / TWA -->
   <link rel="manifest" href="manifest.json">
 
-  <title>Fisc Money Logs v4.13.0</title>
+  <title>Fisc Money Logs v4.13.1</title>
   
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -1235,7 +1235,7 @@ html.gated, html.gated body { overflow: hidden; }
             </button>
           </div>
 
-          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fisc Money Log v4.13.0 · by Sameer Patwardhan</p>
+          <p class="text-xs text-center" style="color: var(--ink-muted); margin-top: var(--s6)">Fisc Money Log v4.13.1 · by Sameer Patwardhan</p>
         </section>
       </main>
     </div>
@@ -1591,11 +1591,16 @@ html.gated, html.gated body { overflow: hidden; }
       </div>
       <div class="about-hero">
         <span class="wordmark center" role="img" aria-label="Fisc"><img class="wm-dark" src="icons/fisc-wordmark-for-dark-bg.png" alt="" height="47"><img class="wm-light" src="icons/fisc-wordmark-for-light-bg.png" alt="" height="47"></span>
-        <p class="text-xs" style="color: var(--ink-muted); text-align:center">Version <b id="about-version">4.13.0</b> · Made by Sameer Patwardhan</p>
+        <p class="text-xs" style="color: var(--ink-muted); text-align:center">Version <b id="about-version">4.13.1</b> · Made by Sameer Patwardhan</p>
         <p style="text-align:center; margin-top:8px">Type what you spent. Fisc sorts it into amount, category, payment method and date.</p>
       </div>
 
-      <h4 class="group-title">What's new in 4.13.0</h4>
+      <h4 class="group-title">What's new in 4.13.1</h4>
+      <ul class="about-list">
+        <li><b>Quick log picks the payment mode from the card.</b> Tap a credit card chip and the entry is saved as Credit Card. Type "credit card" and, if you have just one, it's chosen for you. The preview shows the mode.</li>
+      </ul>
+
+      <h4 class="group-title">Also in 4.13.0</h4>
       <ul class="about-list">
         <li><b>Payment mode and card work together.</b> Pick Credit Card and only your credit cards show; a single match is chosen for you. Pick a card first and the mode fills in.</li>
       </ul>
@@ -2068,7 +2073,7 @@ html.gated, html.gated body { overflow: hidden; }
             <div class="flex justify-between items-center">
               <span class="font-serif font-semibold text-sm">Fisc Money Logs</span>
               <span class="font-mono text-[10px] px-2.5 py-0.5 rounded-full font-semibold border" style="background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent)">
-                v4.13.0
+                v4.13.1
               </span>
             </div>
             <p style="color: var(--text-muted);">
@@ -5998,12 +6003,25 @@ html.gated, html.gated body { overflow: hidden; }
       t._timer = setTimeout(() => t.classList.remove("show"), 5000);
     }
 
+    // v4.13.1: a chosen card or account decides the payment mode (text like "cash" or "upi" still wins when typed)
+    function modeForAcct(payment, a) {
+      const km = (typeof KIND_MODE === "object" && KIND_MODE) || {}, mk = (typeof MODE_KINDS === "object" && MODE_KINDS) || {};
+      const want = a && km[a.kind]; if (!want) return payment || "";
+      const ks = mk[payment], explicit = payment === "Cash" || payment === "UPI";
+      return (!payment || (!(ks && ks.includes(a.kind)) && !explicit)) ? want : payment;
+    }
+    function acctsForText(text) {
+      const all = acctList(), mk = (typeof MODE_KINDS === "object" && MODE_KINDS) || {};
+      let m = ""; try { m = extractPaymentMode(text); } catch (e) {}
+      const ks = mk[m]; if (!ks) return all;
+      const f = all.filter(a => ks.includes(a.kind)); return f.length ? f : all;
+    }
     function initQuickBar() {
       const bar = $("quickbar"), input = $("qb-input"), form = $("qb-form"), prev = $("qb-preview"), fab = $("fab");
       const grow = () => { input.style.height = "auto"; input.style.height = Math.min(112, input.scrollHeight) + "px"; };
 
       function appendAcctChips() {
-        const list = acctList(); if (!list.length) return;
+        const list = acctsForText(input.value); if (!list.length) return;
         prev.insertAdjacentHTML("beforeend", list.slice(0, 5).map(a => `<button type="button" class="qb-pill acct${window.__qbAcct === a.id ? " on" : ""}" data-a="${escapeHtml(a.id)}" aria-pressed="${window.__qbAcct === a.id}">${ACCT_KINDS[a.kind][0]} ${escapeHtml(acctLabel(a))}</button>`).join(""));
         prev.querySelectorAll("button.acct").forEach(b => b.onclick = () => { window.__qbAcct = window.__qbAcct === b.dataset.a ? null : b.dataset.a; buzz(8); renderPreview(); input.focus(); });
       }
@@ -6021,7 +6039,7 @@ html.gated, html.gated body { overflow: hidden; }
         try { parsed = parseExpenseText(v) || []; } catch (e) {}
         parsed = parsed.filter(x => !x.isOffsetAction);
         if (!parsed.length) { prev.innerHTML = `<span class="qb-pill hint">Add an amount, e.g. tea 40</span>`; return; }
-        prev.innerHTML = parsed.slice(0, 3).map(x => `<span class="qb-pill">${x.type === "income" ? "💰" : getCatIcon(x.category)} ${escapeHtml(x.description || x.category)} · ${escapeHtml(fmt(x.amount, x.currency))}</span>`).join("") + (parsed.length > 3 ? `<span class="qb-pill hint">+${parsed.length - 3} more</span>` : "");
+        prev.innerHTML = parsed.slice(0, 3).map(x => `<span class="qb-pill">${x.type === "income" ? "💰" : getCatIcon(x.category)} ${escapeHtml(x.description || x.category)} · ${escapeHtml(fmt(x.amount, x.currency))}${(() => { const md = modeForAcct(x.payment, window.__qbAcct ? acctById(window.__qbAcct) : null); return md ? " · " + escapeHtml(md) : ""; })()}</span>`).join("") + (parsed.length > 3 ? `<span class="qb-pill hint">+${parsed.length - 3} more</span>` : "");
         appendAcctChips();
       }
 
@@ -6053,9 +6071,17 @@ html.gated, html.gated body { overflow: hidden; }
         updateLiveBadge();
         const added = S.items.filter(i => !before.has(String(i.id)));
         if (failed) return;                       // addExpense already explained what is missing; keep the text to fix
-        if (window.__qbAcct && added.length) {
-          const pa = acctById(window.__qbAcct);
-          if (pa) { added.forEach(it => { if (!it.acct) tagAcct(it, pa); }); saveStorage(); if (window.cloudSyncAdd) window.cloudSyncAdd(added); }
+        if (added.length) {
+          const pa = window.__qbAcct ? acctById(window.__qbAcct) : null, mk = (typeof MODE_KINDS === "object" && MODE_KINDS) || {};
+          let touched = false;
+          added.forEach(it => {
+            if (pa) { tagAcct(it, pa); it.payment = modeForAcct(it.payment, pa); touched = true; }   // a tapped chip beats a name guess from the text
+            else if (!it.acct && mk[it.payment]) {            // mode typed in the text and only one such card: use it
+              const m = acctList().filter(a => mk[it.payment].includes(a.kind));
+              if (m.length === 1) { tagAcct(it, m[0]); touched = true; }
+            }
+          });
+          if (touched) { saveStorage(); if (window.cloudSyncAdd) window.cloudSyncAdd(added); }
         }
         window.__qbAcct = null;
         input.value = ""; grow(); renderPreview();
@@ -6511,8 +6537,8 @@ html.gated, html.gated body { overflow: hidden; }
     function openAccounts() { resetAcctForm(); openSheet("accounts-sheet"); }
 
     // Account picker inside the edit-entry sheet. v4.13: filtered by the chosen payment mode.
-    const MODE_KINDS = { "Credit Card": ["credit"], "Debit Card": ["debit"], "UPI": ["upi"], "Bank Transfer": ["bank"], "NetBanking": ["bank"], "Wallet": ["wallet"], "Cheque": ["bank"] };
-    const KIND_MODE = { credit: "Credit Card", debit: "Debit Card", upi: "UPI", bank: "Bank Transfer", wallet: "Wallet" };
+    var MODE_KINDS = { "Credit Card": ["credit"], "Debit Card": ["debit"], "UPI": ["upi"], "Bank Transfer": ["bank"], "NetBanking": ["bank"], "Wallet": ["wallet"], "Cheque": ["bank"] };
+    var KIND_MODE = { credit: "Credit Card", debit: "Debit Card", upi: "UPI", bank: "Bank Transfer", wallet: "Wallet" };
     const KIND_NOUN = { credit: "credit card", debit: "debit card", upi: "UPI account", bank: "bank account", wallet: "wallet" };
     // userPick: true when the person just changed the mode (then a single match is chosen for them)
     function fillEditAcct(itm, userPick) {
@@ -6729,7 +6755,7 @@ html.gated, html.gated body { overflow: hidden; }
       showToast(sign > 0 && g.saved >= g.target && was < g.target ? `🎉 ${g.name} reached!` : (sign > 0 ? "Added to " : "Taken from ") + g.name);
     }
 
-    // v4.13.0: iPhone Shortcuts setup guide (opens Fisc with ?sms=<message>, handled by the existing decoder)
+    // v4.13.1: iPhone Shortcuts setup guide (opens Fisc with ?sms=<message>, handled by the existing decoder)
 
     // v4.12: Android app reminders (local notifications, no server). Subscriptions due, card statement days, evening nudge.
     const REM_KEY = "fisc_rem", REM_SIG = "fisc_rem_sig", REM_CH = "fisc-reminders";
@@ -6930,7 +6956,7 @@ html.gated, html.gated body { overflow: hidden; }
       $("btn-acct-remove").onclick = removeAcct;
       $("acct-last4").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 4); });
       // about
-      const VER = "4.13.0";
+      const VER = "4.13.1";
       const badge = $("about-new-badge"), seen = () => { try { return localStorage.getItem("fisc_seen_ver"); } catch (e) { return VER; } };
       if (badge && seen() !== VER) badge.classList.add("on");
       $("about-version").textContent = VER;
@@ -7485,7 +7511,7 @@ html.gated, html.gated body { overflow: hidden; }
       };
 
 
-      // v4.13.0: settings documents. Normally users/{uid}/settings/{name}. If the published rules only
+      // v4.13.1: settings documents. Normally users/{uid}/settings/{name}. If the published rules only
       // cover users/{uid}/expenses, the same small document is kept there instead (hidden from the entry list).
       const META_PREFIX = "__fisc_";
       const metaFallback = name => doc(db, "users", auth.currentUser.uid, "expenses", META_PREFIX + name);

@@ -5,7 +5,7 @@ Say what you spent in plain words ("tea 40, auto 80") or paste a bank or UPI mes
 - **Live app:** https://sampatwardhan100-lab.github.io/Fisc-Minimal-Daily-Log/
 - **Test version:** https://sampatwardhan100-lab.github.io/Fisc-Minimal-Daily-Log/beta/ — new changes land here first. It uses the same sign-in and cloud data as the live app, so test with care.
 
-Current version: **v4.13.0** · Android download page: `/download/`
+Current version: **v4.13.1** · Android download page: `/download/`
 
 ## Releasing a change
 
@@ -49,6 +49,7 @@ The live app and the test version keep separate offline caches, so one never ove
 
 ## Version history
 
+- **v4.13.1**: quick log latches payment mode from the chosen card; typed mode picks the single matching card.
 - **v4.13.0**: payment mode filters the card/account list (and the reverse); single match auto-picked.
 - **v4.12.1**: Android download page at `/download/` (service worker leaves it alone).
 - **v4.12.0**: Android reminders (bills due, statement days, evening nudge), "5L" lakh fix, legend wrap.
